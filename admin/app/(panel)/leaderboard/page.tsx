@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { Badge, Card, Empty, ErrorNote, Loading, PageHeader, pill } from '@/components/ui';
+import { Badge, Card, Empty, ErrorNote, Loading, PageHeader, pill, pillRow } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDate, timeAgo } from '@/lib/format';
 import type { Leaderboard, LeaderFeature, LeaderRow } from '@/lib/types';
@@ -48,7 +48,7 @@ export default function LeaderboardPage() {
         title="Leaderboard"
         subtitle="Who uses Rolesetu most, and which features they use. Counted from what each feature already records."
       >
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Period">
+        <div className={pillRow} role="group" aria-label="Period">
           {PERIODS.map((period) => (
             <button
               key={period.label}

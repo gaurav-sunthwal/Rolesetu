@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { ExtensionTimeline } from '@/components/ExtensionTimeline';
-import { Card, Empty, ErrorNote, Loading, PageHeader, td, th } from '@/components/ui';
+import { Card, Empty, ErrorNote, Loading, PageHeader, pillRow, td, th } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import type { InstallStats } from '@/lib/types';
@@ -82,12 +82,15 @@ function Funnel({ steps }: { steps: InstallStats['funnel'] }) {
   return (
     <ol className="space-y-3 px-4 pb-4">
       {steps.map((step, index) => (
-        <li key={step.step} className="flex flex-wrap items-center gap-3 text-sm sm:flex-nowrap">
-          <span className="w-64 shrink-0">
+        <li
+          key={step.step}
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:flex-nowrap"
+        >
+          <span className="w-full sm:w-64 sm:shrink-0">
             {index + 1}. {step.label}
           </span>
           <Bar value={step.installs} max={first} />
-          <span className="w-36 shrink-0 text-right text-zinc-600 tabular-nums">
+          <span className="shrink-0 text-right text-zinc-600 tabular-nums sm:w-36">
             {n(step.installs)} · {pct(step.installs, first)}
           </span>
         </li>
@@ -443,7 +446,7 @@ export default function ExtensionInstallsPage() {
         title="Installs"
         subtitle="What happens after someone installs the extension, whether or not they ever sign in. Followed by a random id per install; no names, no addresses."
       >
-        <div className="flex gap-2" role="group" aria-label="Period">
+        <div className={pillRow} role="group" aria-label="Period">
           {PRESETS.map((preset) => (
             <button
               key={preset.hours}

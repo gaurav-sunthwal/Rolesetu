@@ -4,7 +4,18 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { Badge, Card, Empty, ErrorNote, Loading, PageHeader, pill, td, th } from '@/components/ui';
+import {
+  Badge,
+  Card,
+  Empty,
+  ErrorNote,
+  Loading,
+  PageHeader,
+  pill,
+  pillRow,
+  td,
+  th,
+} from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime, timeAgo } from '@/lib/format';
 import type { DroppedUser, FunnelEvent, PaymentFunnel } from '@/lib/types';
@@ -56,7 +67,7 @@ export default function PaymentFunnelPage() {
         title="Payment funnel"
         subtitle="Every step people take toward paying, why payments fail, and who left halfway."
       >
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Period">
+        <div className={pillRow} role="group" aria-label="Period">
           {PERIODS.map((period) => (
             <button
               key={period.days}

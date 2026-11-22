@@ -9,19 +9,19 @@ const SERIES = [
   {
     key: 'signups',
     label: 'Sign-ups',
-    color: 'bg-zinc-900',
+    color: 'bg-indigo-500',
     list: (day: string) => `/users?joined_on=${day}`,
   },
   {
     key: 'job_checks',
     label: 'Job checks',
-    color: 'bg-blue-500',
+    color: 'bg-sky-400',
     list: (day: string) => `/job-checks?day=${day}`,
   },
   {
     key: 'applications',
     label: 'Applications',
-    color: 'bg-emerald-500',
+    color: 'bg-emerald-400',
     list: (day: string) => `/applications?day=${day}`,
   },
 ] as const;
@@ -40,7 +40,7 @@ export function ActivityChart({ days }: { days: Day[] }) {
       <p className="flex flex-wrap gap-4 text-xs text-zinc-500">
         {series.map((item) => (
           <span key={item.key} className="flex items-center gap-1.5">
-            <span className={`size-2.5 rounded-sm ${item.color}`} /> {item.label}
+            <span className={`size-2 rounded-full ${item.color}`} /> {item.label}
           </span>
         ))}
         <span>Click a bar to see that day.</span>
@@ -53,7 +53,7 @@ export function ActivityChart({ days }: { days: Day[] }) {
                 const value = day[item.key] ?? 0;
                 const bar = (
                   <span
-                    className={`block w-full rounded-t ${item.color}`}
+                    className={`block w-full rounded-t-[3px] ${item.color}`}
                     style={{ height: `${(value / top) * 100}%` }}
                   />
                 );

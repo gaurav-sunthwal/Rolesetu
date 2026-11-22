@@ -106,7 +106,7 @@ export default function ResumeViewer({
           <div
             role="status"
             aria-label="Loading resume"
-            className="mx-auto aspect-[1/1.414] w-full max-w-[820px] animate-pulse rounded bg-white motion-reduce:animate-none"
+            className="skeleton mx-auto aspect-[1/1.414] w-full max-w-[820px] rounded"
           />
         ) : file.isError ? (
           <p role="alert" className="py-10 text-center text-sm text-red-700">

@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { Card, Empty, ErrorNote, Loading, PageHeader, td, th } from '@/components/ui';
+import { Card, Empty, ErrorNote, Loading, PageHeader, pillRow, td, th } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDay } from '@/lib/format';
 import type { ExtAnalytics } from '@/lib/types';
@@ -112,12 +112,15 @@ function Funnel({ steps }: { steps: ExtAnalytics['funnel'] }) {
   return (
     <ol className="space-y-3 px-4 pb-4">
       {steps.map((step, index) => (
-        <li key={step.step} className="flex items-center gap-3 text-sm">
-          <span className="w-56 shrink-0">
+        <li
+          key={step.step}
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:flex-nowrap"
+        >
+          <span className="w-full sm:w-56 sm:shrink-0">
             {index + 1}. {step.label}
           </span>
           <Bar value={step.users} max={first} />
-          <span className="w-40 shrink-0 text-right text-zinc-600 tabular-nums">
+          <span className="shrink-0 text-right text-zinc-600 tabular-nums sm:w-40">
             {n(step.users)} people · {pct(step.users, first)}
           </span>
         </li>
@@ -294,10 +297,12 @@ function Popup({ popup }: { popup: ExtAnalytics['popup'] }) {
         {POPUP_TARGETS.map(([target, label]) => {
           const count = clicks.get(target) ?? 0;
           return (
-            <li key={target} className="flex items-center gap-3">
-              <span className={`w-48 shrink-0 ${count === 0 ? 'text-zinc-400' : ''}`}>{label}</span>
+            <li key={target} className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
+              <span className={`w-full sm:w-48 sm:shrink-0 ${count === 0 ? 'text-zinc-400' : ''}`}>
+                {label}
+              </span>
               <Bar value={count} max={top} color="bg-violet-500" />
-              <span className="w-28 shrink-0 text-right tabular-nums">
+              <span className="shrink-0 text-right tabular-nums sm:w-28">
                 {n(count)} · {pct(count, popup.opened)} of opens
               </span>
             </li>
@@ -331,10 +336,10 @@ function Reviews({ reviews }: { reviews: ExtAnalytics['reviews'] }) {
       </p>
       <ul className="space-y-2">
         {rows.map(([label, count]) => (
-          <li key={label} className="flex items-center gap-3">
-            <span className="w-64 shrink-0">{label}</span>
+          <li key={label} className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
+            <span className="w-full sm:w-64 sm:shrink-0">{label}</span>
             <Bar value={count} max={reviews.asked} color="bg-amber-500" />
-            <span className="w-24 shrink-0 text-right tabular-nums">
+            <span className="shrink-0 text-right tabular-nums sm:w-24">
               {n(count)} · {pct(count, reviews.asked)}
             </span>
           </li>
@@ -390,10 +395,10 @@ function Features({ rows }: { rows: ExtAnalytics['features'] }) {
   return (
     <ul className="space-y-2 px-4 pb-4 text-sm">
       {rows.map((row) => (
-        <li key={row.name} className="flex items-center gap-3">
-          <span className="w-56 shrink-0">{EVENT_NAMES[row.name] ?? row.name}</span>
+        <li key={row.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
+          <span className="w-full sm:w-56 sm:shrink-0">{EVENT_NAMES[row.name] ?? row.name}</span>
           <Bar value={row.events} max={top} color="bg-emerald-500" />
-          <span className="w-44 shrink-0 text-right text-zinc-600 tabular-nums">
+          <span className="shrink-0 text-right text-zinc-600 tabular-nums sm:w-44">
             {n(row.events)} times · {n(row.users)} people
           </span>
         </li>
@@ -461,7 +466,7 @@ export default function ExtensionUsagePage() {
         title="Extension usage"
         subtitle="Who uses the extension, how far they get, what AI costs, and where it breaks. Counts only: never page content or what users type."
       >
-        <div className="flex gap-2" role="group" aria-label="Period">
+        <div className={pillRow} role="group" aria-label="Period">
           {PRESETS.map((preset) => (
             <button
               key={preset.hours}

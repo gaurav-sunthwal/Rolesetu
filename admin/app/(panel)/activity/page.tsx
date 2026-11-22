@@ -5,7 +5,17 @@ import Link from 'next/link';
 import { Suspense, useState } from 'react';
 
 import { ActivityChart } from '@/components/ActivityChart';
-import { Card, Empty, ErrorNote, Loading, PageHeader, pill, td, th } from '@/components/ui';
+import {
+  Card,
+  Empty,
+  ErrorNote,
+  Loading,
+  PageHeader,
+  pill,
+  pillRow,
+  td,
+  th,
+} from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import type { DailyActivity } from '@/lib/types';
@@ -69,7 +79,7 @@ function Activity() {
         subtitle="Sign-ups, job checks and applications per day, for any dates you pick. Days are in UTC."
       />
 
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Quick ranges">
+      <div className={`${pillRow} mb-4`} role="group" aria-label="Quick ranges">
         {PRESETS.map((preset) => {
           const active = end === today() && days === preset;
           return (

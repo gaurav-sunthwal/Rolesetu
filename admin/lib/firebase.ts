@@ -1,7 +1,7 @@
 'use client';
 
 import { getApp, getApps, initializeApp } from 'firebase/app';
-import { browserSessionPersistence, getAuth, setPersistence } from 'firebase/auth';
+import { browserLocalPersistence, getAuth, setPersistence } from 'firebase/auth';
 import { z } from 'zod';
 
 const env = z
@@ -20,5 +20,7 @@ const env = z
 
 export const firebaseAuth = getAuth(getApps().length ? getApp() : initializeApp(env));
 
-// An admin stays signed in for this browser tab only: closing it signs them out.
-void setPersistence(firebaseAuth, browserSessionPersistence);
+// An admin stays signed in on this device until they press Sign out, so the
+// panel opens straight to the dashboard. The API still checks ADMIN_EMAILS on
+// every request, so removing an address there locks that account out at once.
+void setPersistence(firebaseAuth, browserLocalPersistence);

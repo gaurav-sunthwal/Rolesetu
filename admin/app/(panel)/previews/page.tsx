@@ -3,7 +3,7 @@
 import { Suspense } from 'react';
 
 import { PreviewsList } from '@/components/lists/PreviewsList';
-import { PageHeader, pill } from '@/components/ui';
+import { PageHeader, pill, pillRow } from '@/components/ui';
 import { useUrlFilter } from '@/lib/url-filter';
 
 const SHOW = [
@@ -22,7 +22,7 @@ function Previews() {
         title="Landing previews"
         subtitle="Job links visitors pasted on the landing page in the last 24 hours, newest first. Kept for a day."
       />
-      <div className="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
+      <div className={`${pillRow} mb-6 items-center`} role="group" aria-label="Filters">
         {SHOW.map((option) => (
           <button
             key={option.label}

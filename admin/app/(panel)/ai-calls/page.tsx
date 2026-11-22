@@ -9,9 +9,10 @@ import {
   Card,
   Empty,
   ErrorNote,
-  Loading,
   LoadMore,
+  Loading,
   PageHeader,
+  pillRow,
   td,
   th,
 } from '@/components/ui';
@@ -111,7 +112,7 @@ function AiCalls() {
         subtitle="Every request to the model, newest first: where it came from, who it was for and what it cost."
       />
 
-      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Period">
+      <div className={`${pillRow} mb-3`} role="group" aria-label="Period">
         {PERIODS.map((period) => (
           <button
             key={period.hours}
@@ -123,7 +124,7 @@ function AiCalls() {
           </button>
         ))}
       </div>
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Where it came from">
+      <div className={`${pillRow} mb-6`} role="group" aria-label="Where it came from">
         <button
           onClick={() => setSource(null)}
           aria-pressed={source === null}
