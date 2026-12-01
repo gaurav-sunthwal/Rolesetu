@@ -2,7 +2,7 @@ import uuid
 from collections import defaultdict
 from datetime import datetime
 
-from sqlalchemy import and_, case, delete, func, or_, select, update
+from sqlalchemy import and_, case, delete, exists, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -126,10 +126,17 @@ async def replace_targets(
 
 
 async def claim_due(
-    db: AsyncSession, now: datetime, limit: int, only: list[uuid.UUID] | None = None
+    db: AsyncSession,
+    now: datetime,
+    limit: int,
+    only: list[uuid.UUID] | None = None,
+    *,
+    started_only: bool = False,
 ) -> list[uuid.UUID]:
-    """Takes the posts whose time has come, marking them as being published.
-    `only` narrows it to some posts (tests use it to leave real ones alone).
+    """Takes the posts whose time has come, oldest first, marking them as being
+    published. `only` narrows it to some posts (tests use it to leave real ones
+    alone). `started_only` takes only posts already sent to some account, waiting
+    to be retried on the others, so a retry is never held back by spacing.
 
     Rows another server is claiming at the same moment are skipped, not
     waited for, so two servers never publish the same post.
@@ -139,8 +146,14 @@ async def claim_due(
     )
     if only is not None:
         query = query.where(SocialPost.id.in_(only))
+    if started_only:
+        query = query.where(
+            exists().where(SocialPostTarget.post_id == SocialPost.id, SocialPostTarget.attempts > 0)
+        )
     result = await db.execute(
-        query.order_by(SocialPost.scheduled_at).limit(limit).with_for_update(skip_locked=True)
+        query.order_by(SocialPost.scheduled_at)
+        .limit(limit)
+        .with_for_update(skip_locked=True, of=SocialPost)
     )
     ids = list(result.scalars())
     if ids:
@@ -148,6 +161,14 @@ async def claim_due(
             update(SocialPost).where(SocialPost.id.in_(ids)).values(status="publishing")
         )
     return ids
+
+
+async def last_posted_at(db: AsyncSession, only: list[uuid.UUID] | None = None) -> datetime | None:
+    """When the most recent post went up on any account (among `only`, if given)."""
+    query = select(func.max(SocialPostTarget.posted_at)).where(SocialPostTarget.status == "posted")
+    if only is not None:
+        query = query.where(SocialPostTarget.post_id.in_(only))
+    return (await db.execute(query)).scalar_one_or_none()
 
 
 async def stuck_publishing(
