@@ -33,7 +33,10 @@ from backend.modules.social.platforms.base import (
 logger = logging.getLogger(__name__)
 
 CHECK_EVERY = timedelta(minutes=10)
-MAX_POSTS_PER_ROUND = 10
+# One post per check, and scheduled posts at least two hours apart. After the API
+# was down, the posts that piled up go out one at a time instead of all at once.
+MAX_POSTS_PER_ROUND = 1
+SPACE_POSTS_BY = timedelta(hours=2)
 MAX_ATTEMPTS = 3
 RETRY_AFTER = timedelta(minutes=5)
 # Longer than a publish can take; a post still "publishing" after this was cut off.
@@ -177,15 +180,27 @@ async def _recover_stuck(now: datetime, only: list[uuid.UUID] | None) -> None:
         logger.warning("social posts recovered after an interrupted publish: %d", len(stuck))
 
 
-async def publish_due(now: datetime | None = None, only: list[uuid.UUID] | None = None) -> int:
-    """Publishes every post whose time has come (or only those in `only`).
-    Returns how many were handled.
+async def publish_due(
+    now: datetime | None = None, only: list[uuid.UUID] | None = None, *, spaced: bool = True
+) -> int:
+    """Publishes the oldest post whose time has come (or only from `only`).
+    Returns how many were handled: 0 or 1.
+
+    With `spaced`, a new post waits until SPACE_POSTS_BY has passed since the last
+    one went up. "Post now" is not spaced: the admin asked for it.
     """
     now = now or datetime.now(UTC)
     await _recover_stuck(now, only)
     async with get_sessionmaker()() as db:
-        claimed = await repository.claim_due(db, now, MAX_POSTS_PER_ROUND, only)
+        last = await repository.last_posted_at(db, only) if spaced else None
+        held = last is not None and now - last < SPACE_POSTS_BY
+        claimed = await repository.claim_due(db, now, MAX_POSTS_PER_ROUND, only, started_only=held)
         await db.commit()
+    if held and not claimed and last is not None:
+        logger.info(
+            "social posts due are held until %s, two hours after the last post",
+            (last + SPACE_POSTS_BY).isoformat(),
+        )
     for post_id in claimed:
         try:
             status = await publish_post(post_id, now)

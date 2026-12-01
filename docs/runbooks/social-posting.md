@@ -82,19 +82,34 @@ YouTube Studio. Quota: 10,000 units a day; one upload costs 1,600.
 ## 3c. Posting on time: the hourly wake-up
 
 Render's free plan puts the API to sleep when idle, and a sleeping API cannot
-post at 8 pm. The GitHub Actions workflow `.github/workflows/social-tick.yml`
-calls `POST /api/v1/internal/social/tick` every hour from 08:00 to 23:00 India
-time. It posts what is due and refreshes numbers (each post at most every 6
-hours, for 30 days).
+post at 8 pm. Something outside has to call `POST /api/v1/internal/social/tick`
+(header `X-Cron-Secret`) every hour. The call posts what is due and refreshes
+numbers (each post at most every 6 hours, for 30 days).
 
-1. GitHub → the repository → Settings → Secrets and variables → Actions →
-   **New repository secret** `CRON_SECRET`, the same value as on Render.
-2. Optional variable `API_URL` if the API is not reached through
-   `https://rolesetu.vercel.app`.
-3. Actions → social-tick → **Run workflow** once to check it answers 202.
+**Use cron-job.org as the main wake-up.** GitHub Actions schedules are
+best-effort: in late November 2026 `social-tick` was meant to run 19 times a
+day but started only about 3 times, often hours late, so reels went out late or
+in the middle of the night. cron-job.org (free) runs on the minute:
 
-A post scheduled for 20:00 goes out between 20:00 and about 20:10. Pick times
-on the hour, between 08:00 and 23:00.
+1. Sign up at https://cron-job.org and **Create cronjob**.
+2. URL: `https://API/api/v1/internal/social/tick` (the Render address, so the
+   call does not wait on Vercel). Schedule: every hour at minute 2,
+   08:00–23:00, time zone **Asia/Kolkata**.
+3. Advanced → Request method **POST**, header `X-Cron-Secret` = the
+   `CRON_SECRET` value on Render. Timeout: the maximum (a sleeping API takes up
+   to a minute to start).
+4. **Test run**: the answer is `202 {"started":true}`. Turn on failure emails.
+
+Keep the GitHub workflow `.github/workflows/social-tick.yml` as a backup; two
+wake-ups in the same hour do no harm. It needs the repository secret
+`CRON_SECRET` (Settings → Secrets and variables → Actions), and optionally the
+variable `API_URL`.
+
+**One post at a time.** Each check sends at most one post, the oldest that is
+due, and a scheduled post waits until two hours after the last one went up.
+After the API was down, the posts that piled up go out one by one, two hours
+apart, instead of all at once. Schedule posts at least two hours apart (e.g.
+14:00, 17:00, 20:00). "Post now" and "Retry where it failed" are not held back.
 
 ## 3d. Reel uploads straight to R2 (recommended)
 
