@@ -59,6 +59,10 @@ jobs:
     env:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/rolesetu
       ENVIRONMENT: local
+      # A key made only for CI. It encrypts fake tokens in the throwaway database and
+      # is useless anywhere else, so it can sit here in plain text. The real key is
+      # a secret on Render and must never appear in this file.
+      ENCRYPTION_KEY: rutWUkg-_KbrtITA7MYzyM7P3BjLENBFt9DE4q6d2nU=
 
     steps:
       # 1. Get the code of the commit being checked.
