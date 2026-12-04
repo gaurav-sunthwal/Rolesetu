@@ -227,18 +227,18 @@ async def _read(db: AsyncSession, post: SocialPost) -> SocialPostRead:
     return _post_read(post, targets.get(post.id, []), await _preview(post))
 
 
-_VIEWS: dict[str, tuple[str, ...] | None] = {
-    "all": None,
-    "queue": repository.QUEUE_STATUSES,
-    "posted": repository.POSTED_STATUSES,
-}
-
-
 async def list_posts(
     db: AsyncSession, *, cursor: str | None, limit: int, view: PostView = "all"
 ) -> Page[SocialPostRead]:
     after = decode_cursor(cursor) if cursor else None
-    rows = await repository.list_posts(db, after=after, limit=limit + 1, statuses=_VIEWS[view])
+    rows = await repository.list_posts(
+        db,
+        after=after,
+        limit=limit + 1,
+        statuses=repository.QUEUE_STATUSES if view == "queue" else None,
+        # Posted: up on some account, even while it waits to go up on another.
+        up_somewhere=view == "posted",
+    )
     has_more = len(rows) > limit
     rows = rows[:limit]
     targets = await repository.targets_of(db, [row.id for row in rows])

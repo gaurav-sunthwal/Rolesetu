@@ -1,8 +1,9 @@
 import uuid
 from collections import defaultdict
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import and_, case, delete, func, or_, select, update
+from sqlalchemy import and_, case, delete, exists, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -93,9 +94,16 @@ async def get_post(db: AsyncSession, post_id: uuid.UUID) -> SocialPost | None:
     return await db.get(SocialPost, post_id)
 
 
-# The queue: not yet up everywhere it should be. Posted: up somewhere.
+# The queue: not yet up everywhere it should be.
 QUEUE_STATUSES = ("draft", "scheduled", "publishing", "failed")
-POSTED_STATUSES = ("posted", "partly_posted")
+
+
+def _up_somewhere() -> Any:
+    """Up on at least one account, whatever the post's own status: a reel queued to
+    catch up on YouTube is still posted (and counted) on Instagram."""
+    return exists().where(
+        SocialPostTarget.post_id == SocialPost.id, SocialPostTarget.status == "posted"
+    )
 
 
 async def list_posts(
@@ -104,10 +112,13 @@ async def list_posts(
     after: tuple[datetime, uuid.UUID] | None,
     limit: int,
     statuses: tuple[str, ...] | None = None,
+    up_somewhere: bool = False,
 ) -> list[SocialPost]:
     query = select(SocialPost)
     if statuses is not None:
         query = query.where(SocialPost.status.in_(statuses))
+    if up_somewhere:
+        query = query.where(_up_somewhere())
     if after is not None:
         created_at, row_id = after
         query = query.where(
@@ -323,7 +334,7 @@ async def posted_targets(db: AsyncSession, limit: int) -> list[PostedRow]:
     """Every target that went up, with its post and account, for the newest `limit` posts."""
     newest = (
         select(SocialPost.id)
-        .where(SocialPost.status.in_(POSTED_STATUSES))
+        .where(_up_somewhere())
         .order_by(SocialPost.created_at.desc())
         .limit(limit)
         .subquery()

@@ -730,3 +730,18 @@ async def test_upload_now_to_one_platform(
     assert (await admin.post(url, params={"platform": "youtube"})).status_code == 409  # up there
     assert (await admin.post(url, params={"platform": "linkedin"})).status_code == 202
     assert platforms == ["youtube", "linkedin"]
+
+
+async def test_a_reel_up_on_one_platform_counts_while_it_waits_for_another(
+    admin: AsyncClient, sent: list[str]
+) -> None:
+    account_id = await add_account(admin, "linkedin")
+    ours = await scheduled_posts(admin, account_id, ["up on one"])
+    assert await publisher.publish_due(datetime.now(UTC), only=ours) == 1
+    # Queued again to go up on another platform (a catch-up), so it is "scheduled".
+    await _set_status(ours[0], "scheduled")
+
+    posted = (await admin.get(f"{API}/admin/social/posts", params={"view": "posted"})).json()
+    assert str(ours[0]) in [item["id"] for item in posted["items"]]
+    reels = (await admin.get(f"{API}/admin/social/reels")).json()
+    assert str(ours[0]) in [row["id"] for row in reels]
