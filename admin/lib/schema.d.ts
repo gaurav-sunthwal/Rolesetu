@@ -15,7 +15,13 @@ export interface paths {
     get: operations['read_current_user_api_v1_users_me_get'];
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * Delete My Account
+     * @description Deletes the caller's account and everything stored for it, for good.
+     *     Dashboard sign-in only (never the extension's key), and the caller repeats
+     *     their email address. A suspended account can still do this: it is their data.
+     */
+    delete: operations['delete_my_account_api_v1_users_me_delete'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1099,6 +1105,27 @@ export interface paths {
     get: operations['read_gmail_connect_url_api_v1_inbox_gmail_connect_url_get'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/inbox/gmail/connect': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Connect Gmail
+     * @description Finishes connecting with what Google's redirect brought back, for the
+     *     signed-in user only, then starts reading their recent job mail.
+     */
+    post: operations['connect_gmail_api_v1_inbox_gmail_connect_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2369,6 +2396,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/health': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Health */
+    get: operations['health_api_v1_health_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -2648,6 +2692,12 @@ export interface components {
       extension_active_week: number;
       /** Waitlist */
       waitlist: number;
+      /** Active Users Today */
+      active_users_today: number;
+      /** Job Checks Today */
+      job_checks_today: number;
+      /** Applications Today */
+      applications_today: number;
       /** Previews Today */
       previews_today: number;
       /** Errors Today */
@@ -2719,6 +2769,16 @@ export interface components {
       /** Removed */
       removed: string[];
       usage: components['schemas']['AiUsageRead'];
+      /**
+       * Choices
+       * @default []
+       */
+      choices: string[];
+      /**
+       * Ask
+       * @default
+       */
+      ask: string;
     };
     /**
      * AiAnswerRequest
@@ -2756,6 +2816,11 @@ export interface components {
        * @default 2000
        */
       max_length: number;
+      /**
+       * Offer Choices
+       * @default false
+       */
+      offer_choices: boolean;
     };
     /** AiCallRead */
     AiCallRead: {
@@ -4299,6 +4364,16 @@ export interface components {
       label: string;
       /** Users */
       users: number;
+    };
+    /**
+     * GmailConnect
+     * @description What Google's redirect brought back, handed on by the signed-in dashboard.
+     */
+    GmailConnect: {
+      /** Code */
+      code: string;
+      /** State */
+      state: string;
     };
     /** GrantWrite */
     GrantWrite: {
@@ -6235,6 +6310,35 @@ export interface operations {
       };
     };
   };
+  delete_my_account_api_v1_users_me_delete: {
+    parameters: {
+      query: {
+        confirm_email: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   read_my_llm_key_status_api_v1_llm_keys_me_get: {
     parameters: {
       query?: never;
@@ -8083,6 +8187,39 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ConnectUrl'];
+        };
+      };
+    };
+  };
+  connect_gmail_api_v1_inbox_gmail_connect_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GmailConnect'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InboxStatus'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };
@@ -10188,6 +10325,28 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  health_api_v1_health_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            [key: string]: string;
+          };
         };
       };
     };

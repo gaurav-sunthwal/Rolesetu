@@ -69,6 +69,10 @@ async def test_an_admin_gets_in_and_sees_totals(admin: AsyncClient) -> None:
     stats = (await admin.get(f"{ADMIN}/stats")).json()
     assert stats["users"] >= 1 and len(stats["daily"]) == 14
     assert stats["extension_connected"] >= stats["extension_active_week"] >= 0
+    # The admin just signed up, so at least one person was active today.
+    assert stats["active_users_today"] >= 1
+    assert stats["job_checks"] >= stats["job_checks_today"] >= 0
+    assert stats["applications"] >= stats["applications_today"] >= 0
 
 
 async def test_each_dashboard_count_has_a_list_behind_it(
