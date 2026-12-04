@@ -25,6 +25,13 @@ class ConnectUrl(BaseModel):
     url: str
 
 
+class GmailConnect(BaseModel):
+    """What Google's redirect brought back, handed on by the signed-in dashboard."""
+
+    code: Annotated[str, StringConstraints(min_length=1, max_length=2048)]
+    state: Annotated[str, StringConstraints(min_length=1, max_length=2048)]
+
+
 class EmailRead(BaseModel):
     """A job-related mail. The body is never stored or returned."""
 

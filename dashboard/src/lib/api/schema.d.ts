@@ -1105,6 +1105,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/inbox/gmail/connect': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Connect Gmail
+     * @description Finishes connecting with what Google's redirect brought back, for the
+     *     signed-in user only, then starts reading their recent job mail.
+     */
+    post: operations['connect_gmail_api_v1_inbox_gmail_connect_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/inbox/gmail': {
     parameters: {
       query?: never;
@@ -4065,6 +4086,16 @@ export interface components {
       label: string;
       /** Users */
       users: number;
+    };
+    /**
+     * GmailConnect
+     * @description What Google's redirect brought back, handed on by the signed-in dashboard.
+     */
+    GmailConnect: {
+      /** Code */
+      code: string;
+      /** State */
+      state: string;
     };
     /** GrantWrite */
     GrantWrite: {
@@ -7599,6 +7630,39 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ConnectUrl'];
+        };
+      };
+    };
+  };
+  connect_gmail_api_v1_inbox_gmail_connect_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GmailConnect'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InboxStatus'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };

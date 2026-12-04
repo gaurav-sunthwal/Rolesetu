@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { applicationKeys } from '@/features/applications/hooks';
 import {
+  connectGmail,
   deleteInterview,
   disconnectGmail,
   getInboxStatus,
@@ -46,6 +47,14 @@ export function useSyncInbox() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: syncInbox,
+    onSuccess: (status) => queryClient.setQueryData<InboxStatus>(inboxKeys.status, status),
+  });
+}
+
+export function useConnectGmail() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: connectGmail,
     onSuccess: (status) => queryClient.setQueryData<InboxStatus>(inboxKeys.status, status),
   });
 }

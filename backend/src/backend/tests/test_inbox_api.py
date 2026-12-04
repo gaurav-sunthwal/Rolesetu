@@ -1,5 +1,6 @@
 import time
 from datetime import UTC, datetime, timedelta
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from httpx import AsyncClient
@@ -80,12 +81,16 @@ def google(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 async def connect(client: AsyncClient) -> None:
-    """Does what Google's redirect does after the consent screen."""
+    """Does what Google's redirect and then the Settings page do after the consent screen."""
     user_id = (await client.get("/api/v1/users/me")).json()["id"]
     state = encrypt_text(f"{user_id}|{int(time.time())}")
     response = await client.get(f"{BASE}/gmail/callback", params={"code": "c", "state": state})
     assert response.status_code == 307
-    assert response.headers["location"].endswith("gmail=connected")
+    query = parse_qs(urlsplit(response.headers["location"]).query)
+    assert query == {"gmail": ["finish"], "code": ["c"], "state": [state]}
+    finished = await client.post(f"{BASE}/gmail/connect", json={"code": "c", "state": state})
+    assert finished.status_code == 200
+    assert finished.json()["connected"] is True
 
 
 async def test_connecting_reads_recent_mail_and_updates_the_tracker(client: AsyncClient) -> None:
@@ -199,18 +204,31 @@ async def test_mail_records_belong_to_one_user_and_go_when_disconnected(
     assert len((await owner.get("/api/v1/applications")).json()["items"]) == 2
 
 
-async def test_the_callback_never_trusts_a_forged_or_old_state(client: AsyncClient) -> None:
+async def test_connecting_never_trusts_a_forged_or_old_state(client: AsyncClient) -> None:
     user_id = (await client.get("/api/v1/users/me")).json()["id"]
     old = encrypt_text(f"{user_id}|{int(time.time()) - 3600}")
 
-    for params, outcome in [
-        ({"code": "c", "state": "not-a-real-state"}, "expired"),
-        ({"code": "c", "state": old}, "expired"),
-        ({"error": "access_denied", "state": old}, "denied"),
-    ]:
-        response = await client.get(f"{BASE}/gmail/callback", params=params)
-        assert response.headers["location"].endswith(f"gmail={outcome}")
+    denied = await client.get(f"{BASE}/gmail/callback", params={"error": "access_denied"})
+    assert denied.headers["location"].endswith("gmail=denied")
+    for state in ["not-a-real-state", old]:
+        response = await client.post(f"{BASE}/gmail/connect", json={"code": "c", "state": state})
+        assert response.status_code == 422
     assert (await client.get(f"{BASE}/status")).json()["connected"] is False
+
+
+async def test_a_consent_link_started_by_someone_else_is_refused(
+    make_client: ClientFactory,
+) -> None:
+    """An attacker sends their own Connect Gmail link to a victim: the victim's
+    mailbox must not end up on the attacker's account (nor on the victim's)."""
+    attacker, victim = make_client(), make_client()
+    attacker_id = (await attacker.get("/api/v1/users/me")).json()["id"]
+    state = encrypt_text(f"{attacker_id}|{int(time.time())}")
+
+    response = await victim.post(f"{BASE}/gmail/connect", json={"code": "c", "state": state})
+    assert response.status_code == 422
+    assert (await attacker.get(f"{BASE}/status")).json()["connected"] is False
+    assert (await victim.get(f"{BASE}/status")).json()["connected"] is False
 
 
 async def test_an_interview_mail_becomes_a_scheduled_interview(make_client: ClientFactory) -> None:

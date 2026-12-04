@@ -96,8 +96,13 @@ def _user_from_state(state: str) -> uuid.UUID:
         raise InvalidConnectStateError from exc
 
 
-async def finish_connecting(db: AsyncSession, *, code: str, state: str) -> uuid.UUID:
-    user_id = _user_from_state(state)
+async def finish_connecting(db: AsyncSession, *, user_id: uuid.UUID, code: str, state: str) -> None:
+    """Finished by the signed-in dashboard, not by Google's redirect: a consent
+    link started by someone else (and sent to this user) carries their id and is
+    refused, so nobody can attach another person's mailbox to their own account.
+    """
+    if _user_from_state(state) != user_id:
+        raise InvalidConnectStateError
     refresh_token, access_token = await gmail.exchange_code(code)
     address = await gmail.GmailMailbox(access_token).address()
 
@@ -110,7 +115,6 @@ async def finish_connecting(db: AsyncSession, *, code: str, state: str) -> uuid.
     integration.scopes = gmail.SCOPE
     integration.last_error = None
     await db.flush()
-    return user_id
 
 
 async def disconnect(db: AsyncSession, *, user_id: uuid.UUID) -> None:
