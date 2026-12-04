@@ -100,7 +100,7 @@ function Funnel({ data }: { data: PaymentFunnel }) {
   return (
     <div className="space-y-6">
       <Card className="p-5">
-        <h2 className="font-bold">Steps</h2>
+        <h2 className="font-semibold">Steps</h2>
         <p className="text-sm text-zinc-500">People who reached each step at least once.</p>
         <ol className="mt-4 space-y-3">
           {data.steps.map((step, index) => {
@@ -113,7 +113,7 @@ function Funnel({ data }: { data: PaymentFunnel }) {
                 <span className="font-medium">{step.label}</span>
                 <span className="h-3 overflow-hidden rounded-full bg-zinc-100">
                   <span
-                    className="block h-full rounded-full bg-sky-500"
+                    className="bg-accent block h-full rounded-full"
                     style={{ width: `${top ? Math.max(2, (step.users / top) * 100) : 0}%` }}
                   />
                 </span>
@@ -134,7 +134,7 @@ function Funnel({ data }: { data: PaymentFunnel }) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="px-4 pt-4 font-bold">Why payments failed</h2>
+          <h2 className="px-4 pt-4 font-semibold">Why payments failed</h2>
           <p className="px-4 pb-3 text-sm text-zinc-500">
             Razorpay&rsquo;s own reason where it gave one.
           </p>
@@ -165,13 +165,13 @@ function Funnel({ data }: { data: PaymentFunnel }) {
         </Card>
 
         <Card className="p-4">
-          <h2 className="font-bold">Autopay</h2>
+          <h2 className="font-semibold">Autopay</h2>
           <p className="text-sm text-zinc-500">What Razorpay reported, in people.</p>
           <dl className="mt-3 grid grid-cols-2 gap-2">
             {Object.entries(data.autopay).map(([step, count]) => (
               <div key={step} className="rounded-lg bg-zinc-50 px-3 py-2">
                 <dt className="text-xs text-zinc-500">{nameOf(step)}</dt>
-                <dd className="text-lg font-bold tabular-nums">{n(count)}</dd>
+                <dd className="text-lg font-semibold tabular-nums">{n(count)}</dd>
               </div>
             ))}
           </dl>
@@ -179,7 +179,7 @@ function Funnel({ data }: { data: PaymentFunnel }) {
       </div>
 
       <Card>
-        <h2 className="px-4 pt-4 font-bold">Left halfway</h2>
+        <h2 className="px-4 pt-4 font-semibold">Left halfway</h2>
         <p className="px-4 pb-3 text-sm text-zinc-500">
           Started paying and never finished. Open a row for the whole story. Each gets one reminder
           email an hour later.
@@ -260,7 +260,7 @@ function Timeline({ userId }: { userId: string }) {
       </ol>
       <Link
         href={`/users/${userId}`}
-        className="mt-3 inline-block text-sm font-semibold text-sky-700 hover:underline"
+        className="text-accent-ink mt-3 inline-block text-sm font-semibold hover:underline"
       >
         Open profile →
       </Link>

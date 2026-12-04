@@ -36,16 +36,16 @@ const ICONS = {
 
 type IconName = keyof typeof ICONS;
 type NavLink = { href: string; label: string; icon: IconName };
-type NavGroup = { title: string; tone: string; links: NavLink[] };
+type NavGroup = { title: string; links: NavLink[] };
 
-export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {
+export function Icon({ name, className = 'size-[18px]' }: { name: IconName; className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
       className={className}
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
@@ -55,11 +55,10 @@ export function Icon({ name, className = 'size-5' }: { name: IconName; className
   );
 }
 
-// Every page, grouped by the question it answers. `tone` colours the group's tiles in the sheet.
+// Every page, grouped by the question it answers.
 const GROUPS: NavGroup[] = [
   {
     title: 'Overview',
-    tone: 'bg-indigo-50 text-indigo-600',
     links: [
       { href: '/', label: 'Dashboard', icon: 'home' },
       { href: '/activity', label: 'Activity', icon: 'chart' },
@@ -68,15 +67,14 @@ const GROUPS: NavGroup[] = [
   },
   {
     title: 'People',
-    tone: 'bg-sky-50 text-sky-600',
     links: [
       { href: '/users', label: 'Users', icon: 'users' },
+      { href: '/unusual-activity', label: 'Unusual activity', icon: 'shield' },
       { href: '/waitlist', label: 'Waiting list', icon: 'clock' },
     ],
   },
   {
     title: 'Money',
-    tone: 'bg-emerald-50 text-emerald-600',
     links: [
       { href: '/billing', label: 'Payments', icon: 'money' },
       { href: '/payment-funnel', label: 'Payment funnel', icon: 'funnel' },
@@ -84,7 +82,6 @@ const GROUPS: NavGroup[] = [
   },
   {
     title: 'Product',
-    tone: 'bg-violet-50 text-violet-600',
     links: [
       { href: '/job-checks', label: 'Job checks', icon: 'search' },
       { href: '/applications', label: 'Applications', icon: 'briefcase' },
@@ -94,7 +91,6 @@ const GROUPS: NavGroup[] = [
   },
   {
     title: 'Extension',
-    tone: 'bg-amber-50 text-amber-600',
     links: [
       { href: '/extension-usage', label: 'Extension usage', icon: 'puzzle' },
       { href: '/extension-installs', label: 'Installs', icon: 'download' },
@@ -102,14 +98,13 @@ const GROUPS: NavGroup[] = [
   },
   {
     title: 'Growth',
-    tone: 'bg-pink-50 text-pink-600',
     links: [
       ...(SOCIAL_ENABLED ? [{ href: '/social', label: 'Reels', icon: 'film' as const }] : []),
+      { href: '/marketing', label: 'Marketing', icon: 'megaphone' },
     ],
   },
   {
     title: 'System',
-    tone: 'bg-rose-50 text-rose-600',
     links: [
       { href: '/ai-calls', label: 'AI calls', icon: 'sparkles' },
       { href: '/errors', label: 'Errors', icon: 'alert' },
@@ -135,12 +130,10 @@ export function useCurrentPageLabel(): string {
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <nav className="space-y-5" aria-label="Admin">
+    <nav className="space-y-6" aria-label="Admin">
       {SHOWN_GROUPS.map((group) => (
         <div key={group.title}>
-          <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">
-            {group.title}
-          </p>
+          <p className="text-ink-3 px-2 pb-2 text-xs">{group.title}</p>
           <ul className="space-y-0.5">
             {group.links.map((link) => {
               const active = isActive(link.href, pathname);
@@ -149,11 +142,11 @@ export function NavLinks() {
                   <Link
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-sm font-medium transition ${active ? 'bg-zinc-900 text-white shadow-md shadow-zinc-900/15' : 'text-zinc-600 hover:bg-zinc-900/[0.04] hover:text-zinc-950'}`}
+                    className={`flex h-8 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors duration-150 ${active ? 'bg-card text-ink ring-line font-medium shadow-[0_1px_2px_rgb(0_0_0/0.05)] ring-1' : 'text-ink-2 hover:bg-raised hover:text-ink'}`}
                   >
                     <Icon
                       name={link.icon}
-                      className={`size-4 ${active ? 'text-white' : 'text-zinc-400'}`}
+                      className={`size-4 shrink-0 ${active ? 'text-ink' : 'text-ink-3'}`}
                     />
                     {link.label}
                   </Link>
@@ -167,17 +160,15 @@ export function NavLinks() {
   );
 }
 
-/** The phone "More" sheet: every page as a tile, like an app launcher. */
+/** The phone "More" sheet: every page, grouped, two to a row. */
 export function NavGrid({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
   return (
-    <nav className="space-y-5" aria-label="All pages">
+    <nav className="space-y-6" aria-label="All pages">
       {SHOWN_GROUPS.map((group) => (
         <div key={group.title}>
-          <p className="px-1 pb-2 text-[11px] font-semibold tracking-widest text-zinc-400 uppercase">
-            {group.title}
-          </p>
-          <ul className="grid grid-cols-3 gap-2">
+          <p className="text-ink-3 px-1 pb-2 text-xs">{group.title}</p>
+          <ul className="grid grid-cols-2 gap-2">
             {group.links.map((link) => {
               const active = isActive(link.href, pathname);
               return (
@@ -186,14 +177,13 @@ export function NavGrid({ onNavigate }: { onNavigate: () => void }) {
                     href={link.href}
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex h-full flex-col items-center gap-2 rounded-2xl px-1.5 py-3 text-center text-xs leading-tight font-semibold transition active:scale-95 ${active ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-700 ring-1 ring-zinc-900/[0.06]'}`}
+                    className={`flex h-11 items-center gap-2.5 rounded-[10px] px-3 text-sm transition-[background-color,transform] duration-150 active:scale-[0.98] ${active ? 'bg-ink font-medium text-white' : 'bg-card text-ink ring-line ring-1'}`}
                   >
-                    <span
-                      className={`flex size-10 items-center justify-center rounded-xl ${active ? 'bg-white/15 text-white' : group.tone}`}
-                    >
-                      <Icon name={link.icon} />
-                    </span>
-                    {link.label}
+                    <Icon
+                      name={link.icon}
+                      className={`size-4 shrink-0 ${active ? 'text-white' : 'text-ink-3'}`}
+                    />
+                    <span className="min-w-0 truncate">{link.label}</span>
                   </Link>
                 </li>
               );
@@ -210,48 +200,53 @@ const TABS: NavLink[] = [
   { href: '/', label: 'Home', icon: 'home' },
   { href: '/users', label: 'Users', icon: 'users' },
   { href: '/billing', label: 'Payments', icon: 'money' },
-  // Reels when the Reels page is switched on here; otherwise Errors.
+  // Reels when the Reels page is switched on here; otherwise the reel maker under Marketing.
   SOCIAL_ENABLED
     ? { href: '/social', label: 'Reels', icon: 'film' }
-    : { href: '/errors', label: 'Errors', icon: 'alert' },
+    : { href: '/marketing', label: 'Reels', icon: 'film' },
 ];
 
 const tabClass = (active: boolean) =>
-  `flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-semibold transition active:scale-95 ${active ? 'bg-white/15 text-white' : 'text-white/55'}`;
+  `relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] transition-colors duration-150 ${active ? 'font-medium text-ink' : 'text-ink-3'}`;
 
-/** A floating dock along the bottom of the screen on phones. */
+/** The bar along the bottom of the screen on phones. The open page gets a short accent rule. */
 export function BottomTabs({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
   const pathname = usePathname();
   const onATab = TABS.some((tab) => isActive(tab.href, pathname));
+  const marker = <span aria-hidden className="bg-accent absolute top-0 h-0.5 w-8 rounded-b" />;
   return (
     <nav
       aria-label="Quick links"
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-30 flex gap-1 rounded-full bg-zinc-950/90 p-1.5 shadow-2xl ring-1 shadow-zinc-950/30 ring-white/10 backdrop-blur-xl md:hidden"
+      className="border-line bg-card fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      {TABS.map((tab) => {
-        const active = isActive(tab.href, pathname);
-        return (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            aria-current={active ? 'page' : undefined}
-            className={tabClass(active)}
-          >
-            <Icon name={tab.icon} />
-            {tab.label}
-          </Link>
-        );
-      })}
-      <button
-        type="button"
-        onClick={onMore}
-        aria-expanded={moreOpen}
-        aria-haspopup="dialog"
-        className={tabClass(moreOpen || !onATab)}
-      >
-        <Icon name="grid" />
-        More
-      </button>
+      <div className="flex h-14">
+        {TABS.map((tab) => {
+          const active = isActive(tab.href, pathname);
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              aria-current={active ? 'page' : undefined}
+              className={tabClass(active)}
+            >
+              {active && marker}
+              <Icon name={tab.icon} />
+              {tab.label}
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={onMore}
+          aria-expanded={moreOpen}
+          aria-haspopup="dialog"
+          className={tabClass(moreOpen || !onATab)}
+        >
+          {(moreOpen || !onATab) && marker}
+          <Icon name="grid" />
+          More
+        </button>
+      </div>
     </nav>
   );
 }

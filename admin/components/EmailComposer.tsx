@@ -39,7 +39,7 @@ export function EmailComposer({
       }}
     >
       <label className="block">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Subject</span>
+        <span className="text-xs font-medium text-zinc-500">Subject</span>
         <input
           value={subject}
           onChange={(event) => setSubject(event.target.value)}
@@ -48,7 +48,7 @@ export function EmailComposer({
         />
       </label>
       <label className="block">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Message</span>
+        <span className="text-xs font-medium text-zinc-500">Message</span>
         <textarea
           value={message}
           onChange={(event) => setMessage(event.target.value)}

@@ -72,7 +72,7 @@ function Users() {
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
             aria-label="Search users"
-            placeholder="Search users…"
+            placeholder="Search"
             className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 sm:w-64 sm:flex-none"
           />
           <button className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black">
@@ -125,7 +125,7 @@ function Users() {
                   >
                     <span
                       aria-hidden
-                      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-indigo-100 to-sky-100 text-sm font-bold text-indigo-700 uppercase"
+                      className="bg-raised text-ink-2 flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-medium uppercase"
                     >
                       {(user.name ?? user.email).charAt(0)}
                     </span>

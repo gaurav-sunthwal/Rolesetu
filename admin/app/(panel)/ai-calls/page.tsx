@@ -70,10 +70,8 @@ function Totals({ summary }: { summary: AiCallSummary }) {
     <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((item) => (
         <Card key={item.label} className="p-4">
-          <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-            {item.label}
-          </p>
-          <p className="mt-1 text-2xl font-black tabular-nums">{item.value}</p>
+          <p className="text-xs font-medium text-zinc-500">{item.label}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{item.value}</p>
         </Card>
       ))}
     </div>

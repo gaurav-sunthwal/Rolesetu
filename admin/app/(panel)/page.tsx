@@ -2,395 +2,290 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { Suspense, useId } from 'react';
+import { useState, type ReactNode } from 'react';
 
-import { ActivityChart } from '@/components/ActivityChart';
+import { BarList, INK, SplitBar, TrendChart } from '@/components/charts';
 import { Icon } from '@/components/NavLinks';
-import {
-  Card,
-  Empty,
-  ErrorNote,
-  Loading,
-  Skeleton,
-  StatsLoading,
-  Tabs,
-  cardSurface,
-} from '@/components/ui';
+import { Card, ErrorNote, Skeleton, Tabs, pill } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
-import type { AiCallSummary, BillingOverview, Stats } from '@/lib/types';
-import { useUrlFilter } from '@/lib/url-filter';
+import type {
+  AiCallSummary,
+  BillingOverview,
+  DailyActivity,
+  PaymentFunnel,
+  Stats,
+  UnusualActivity,
+} from '@/lib/types';
 
 const n = (value: number) => value.toLocaleString('en-IN');
 
-const SECTIONS = [
-  { value: 'overview', label: 'Overview' },
-  { value: 'trends', label: 'Trends' },
-  { value: 'sites', label: 'Sites' },
-] as const;
-type Section = (typeof SECTIONS)[number]['value'];
+// Days are counted in UTC, the same as the Activity page.
+const daysAgo = (days: number) =>
+  new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
 
-function greeting(): string {
-  const hour = new Date().getHours();
-  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-}
+const today = new Intl.DateTimeFormat('en-IN', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
 
-/** A small line chart of one count per day, drawn to fill its box. */
-function Sparkline({ values, color }: { values: number[]; color: string }) {
-  const id = useId();
-  if (values.length < 2) return null;
-  const top = Math.max(1, ...values);
-  const points = values.map((value, index) => {
-    const x = (index / (values.length - 1)) * 100;
-    const y = 28 - (value / top) * 24;
-    return `${x.toFixed(2)},${y.toFixed(2)}`;
-  });
+type QueryState = { isPending: boolean; isError: boolean; error: unknown };
+
+/** A card's title row, with a quiet link to the page behind it. */
+function CardHead({ title, note, href }: { title: string; note?: string; href?: string }) {
   return (
-    <svg
-      viewBox="0 0 100 30"
-      preserveAspectRatio="none"
-      className={`h-8 w-full ${color}`}
-      aria-hidden
-    >
-      <defs>
-        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="currentColor" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <polygon points={`0,30 ${points.join(' ')} 100,30`} fill={`url(#${id})`} />
-      <polyline
-        points={points.join(' ')}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-
-type Tile = {
-  label: string;
-  value: number;
-  href: string;
-  icon: Parameters<typeof Icon>[0]['name'];
-  tone: string;
-  note?: string;
-  trend?: { values: number[]; color: string };
-  more?: { href: string; label: string }[];
-};
-
-/** One count. The tile opens the list behind it; `more` links open parts of it. */
-function StatTile({ tile }: { tile: Tile }) {
-  return (
-    <div
-      className={`${cardSurface} group relative flex flex-col p-4 transition hover:-translate-y-0.5`}
-    >
-      <Link
-        href={tile.href}
-        className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-indigo-500"
-        aria-label={`${tile.label}: ${n(tile.value)}. Open the list`}
-      />
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-xs font-medium text-zinc-500">{tile.label}</p>
-        <span
-          className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${tile.tone}`}
-        >
-          <Icon name={tile.icon} className="size-4" />
-        </span>
+    <div className="mb-5 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-ink text-[15px] font-medium">{title}</h2>
+        {note && <p className="text-ink-3 mt-0.5 text-xs">{note}</p>}
       </div>
-      <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
-        {n(tile.value)}
-      </p>
-      {tile.note && <p className="mt-0.5 text-xs text-zinc-500">{tile.note}</p>}
-      {tile.trend && (
-        <div className="mt-2">
-          <Sparkline values={tile.trend.values} color={tile.trend.color} />
-        </div>
-      )}
-      {tile.more && tile.more.length > 0 && (
-        <div className="relative mt-3 flex flex-wrap gap-1.5">
-          {tile.more.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-full bg-zinc-900/[0.04] px-2.5 py-1 text-[11px] font-semibold text-zinc-600 hover:bg-zinc-900/[0.08] hover:text-zinc-950"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** The last 24 hours at a glance, at the top of the page. */
-function Today({
-  stats,
-  ai,
-  billing,
-}: {
-  stats: Stats | undefined;
-  ai: AiCallSummary | undefined;
-  billing: BillingOverview | undefined;
-}) {
-  const items = [
-    {
-      label: 'Errors',
-      value: stats?.errors_today,
-      href: '/errors',
-      alarm: (stats?.errors_today ?? 0) > 0,
-    },
-    {
-      label: 'Previews',
-      value: stats?.previews_today,
-      href: '/previews',
-      alarm: false,
-    },
-    {
-      label: 'Paid reads',
-      value: stats?.paid_reads_today,
-      href: '/paid-reads',
-      alarm: false,
-    },
-    { label: 'AI calls', value: ai?.total, href: '/ai-calls', alarm: false },
-  ];
-  return (
-    <section className="animate-rise relative overflow-hidden rounded-3xl bg-zinc-950 p-5 text-white shadow-xl shadow-indigo-950/20 sm:p-7">
-      <div
-        aria-hidden
-        className="absolute -top-24 -right-16 size-64 rounded-full bg-indigo-500/40 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="absolute -bottom-28 -left-10 size-56 rounded-full bg-sky-400/25 blur-3xl"
-      />
-      <div className="relative">
-        <h1 className="sr-only">Dashboard</h1>
-        <p className="text-sm text-white/60">{greeting()}</p>
-        <Link href="/billing" className="group mt-3 block rounded-2xl focus-visible:outline-2">
-          <span className="block text-[11px] font-semibold tracking-widest text-white/40 uppercase">
-            Total earned, after refunds
-          </span>
-          {billing ? (
-            <span className="mt-1 block text-4xl font-bold tracking-tight tabular-nums sm:text-5xl">
-              {formatMoney(billing.revenue_total, billing.currency)}
-            </span>
-          ) : (
-            <span className="mt-2 block h-10 w-40 animate-pulse rounded-lg bg-white/10" />
-          )}
-          <span className="mt-3 flex flex-wrap gap-1.5 text-xs">
-            {billing && (
-              <>
-                <span className="rounded-full bg-emerald-400/15 px-2.5 py-1 font-semibold text-emerald-200 ring-1 ring-emerald-300/20">
-                  {formatMoney(billing.revenue_30d, billing.currency)} in 30 days
-                </span>
-                <span className="rounded-full bg-white/[0.08] px-2.5 py-1 font-semibold text-white/80 ring-1 ring-white/10">
-                  {n(billing.pro_now)} on Pro
-                </span>
-              </>
-            )}
-            {stats && (
-              <span className="rounded-full bg-white/[0.08] px-2.5 py-1 font-semibold text-white/80 ring-1 ring-white/10">
-                {n(stats.users)} users
-              </span>
-            )}
-            <span className="px-1 py-1 font-semibold text-white/50 group-hover:text-white/80">
-              Payments <span aria-hidden>→</span>
-            </span>
-          </span>
-        </Link>
-        <p className="mt-6 text-[11px] font-semibold tracking-widest text-white/40 uppercase">
-          Last 24 hours
-        </p>
-        <div className="mt-2 grid grid-cols-4 gap-2">
-          {items.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className={`rounded-2xl px-2.5 py-2.5 ring-1 transition active:scale-95 sm:px-4 ${item.alarm ? 'bg-rose-500/20 ring-rose-400/40' : 'bg-white/[0.06] ring-white/10 hover:bg-white/10'}`}
-            >
-              {item.value === undefined ? (
-                <span className="block h-7 w-10 animate-pulse rounded-md bg-white/10" />
-              ) : (
-                <span
-                  className={`block text-xl font-bold tabular-nums sm:text-2xl ${item.alarm ? 'text-rose-200' : ''}`}
-                >
-                  {n(item.value)}
-                </span>
-              )}
-              <span className="block truncate text-[11px] text-white/55">{item.label}</span>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Overview({ stats }: { stats: Stats }) {
-  const days = stats.daily;
-  const signupsWeek = days.slice(-7).reduce((sum, day) => sum + day.signups, 0);
-  const checksWeek = days.slice(-7).reduce((sum, day) => sum + day.job_checks, 0);
-  const tiles: Tile[] = [
-    {
-      label: 'Users',
-      value: stats.users,
-      href: '/users',
-      icon: 'users',
-      tone: 'bg-indigo-50 text-indigo-600',
-      note: `+${n(signupsWeek)} in the last 7 days`,
-      trend: {
-        values: days.map((day) => day.signups),
-        color: 'text-indigo-500',
-      },
-      more: [
-        {
-          href: '/users?has=profile',
-          label: `${n(stats.users_with_profile)} with a profile`,
-        },
-      ],
-    },
-    {
-      label: 'Job checks',
-      value: stats.job_checks,
-      href: '/job-checks',
-      icon: 'search',
-      tone: 'bg-violet-50 text-violet-600',
-      note: `${n(checksWeek)} in the last 7 days`,
-      trend: {
-        values: days.map((day) => day.job_checks),
-        color: 'text-violet-500',
-      },
-    },
-    {
-      label: 'Applications',
-      value: stats.applications,
-      href: '/applications',
-      icon: 'briefcase',
-      tone: 'bg-emerald-50 text-emerald-600',
-    },
-    {
-      label: 'Extension',
-      value: stats.extension_connected,
-      href: '/users?has=extension',
-      icon: 'puzzle',
-      tone: 'bg-amber-50 text-amber-600',
-      note: `${n(stats.extension_active_week)} used it this week`,
-      more: [
-        { href: '/users?has=extension_week', label: 'Active this week' },
-        { href: '/users?has=no_extension', label: 'Without it' },
-      ],
-    },
-    {
-      label: 'Gmail connected',
-      value: stats.gmail_connected,
-      href: '/users?has=gmail',
-      icon: 'mail',
-      tone: 'bg-sky-50 text-sky-600',
-    },
-    {
-      label: 'Waiting list',
-      value: stats.waitlist,
-      href: '/waitlist',
-      icon: 'clock',
-      tone: 'bg-pink-50 text-pink-600',
-    },
-  ];
-  return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-      {tiles.map((tile) => (
-        <StatTile key={tile.label} tile={tile} />
-      ))}
-    </div>
-  );
-}
-
-function Trends({ stats }: { stats: Stats }) {
-  const signups = stats.daily.reduce((sum, day) => sum + day.signups, 0);
-  const checks = stats.daily.reduce((sum, day) => sum + day.job_checks, 0);
-  return (
-    <Card className="p-4 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-semibold tracking-tight">Last 14 days</h2>
-          <p className="mt-0.5 text-sm text-zinc-500">
-            {n(signups)} sign-ups · {n(checks)} job checks
-          </p>
-        </div>
+      {href && (
         <Link
-          href="/activity"
-          className="rounded-full bg-zinc-900/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-900/[0.08]"
+          href={href}
+          className="text-ink-3 hover:text-ink -mr-1 shrink-0 rounded-md px-1 text-xs transition-colors duration-150"
         >
-          Pick dates <span aria-hidden>→</span>
+          View all
         </Link>
+      )}
+    </div>
+  );
+}
+
+/** One figure with its label and what it compares to. */
+function Stat({
+  label,
+  value,
+  note,
+  href,
+  state,
+  total,
+  alarm,
+}: {
+  label: string;
+  value: string | undefined;
+  note?: ReactNode;
+  href: string;
+  state: QueryState;
+  total?: boolean;
+  alarm?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className="bg-card ring-line block rounded-2xl p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] ring-1 transition-colors duration-150 hover:bg-[#fcfcfc]"
+    >
+      <p className="text-ink-2 flex items-center gap-1.5 text-sm">
+        {alarm && <Icon name="alert" className="text-bad size-4" />}
+        {label}
+      </p>
+      {state.isPending ? (
+        <Skeleton className="mt-3 h-8 w-28" />
+      ) : state.isError ? (
+        <p className="text-ink-3 mt-3 text-sm">Could not load</p>
+      ) : (
+        <p
+          className={`mt-2 text-[28px] leading-none font-medium tabular-nums ${alarm ? 'text-bad' : 'text-ink'}`}
+        >
+          <span className={total ? 'ledger-total inline-block' : undefined}>{value}</span>
+        </p>
+      )}
+      {note && !state.isPending && !state.isError && (
+        <p className="text-ink-3 mt-3 text-xs">{note}</p>
+      )}
+    </Link>
+  );
+}
+
+const METRICS = [
+  { value: 'signups', label: 'Sign-ups', unit: 'sign-ups' },
+  { value: 'job_checks', label: 'Job checks', unit: 'job checks' },
+  { value: 'applications', label: 'Applications', unit: 'applications' },
+] as const;
+type Metric = (typeof METRICS)[number]['value'];
+const RANGES = [7, 14, 30] as const;
+
+/** The main chart: one count per day, compared with the period before it. */
+function Growth() {
+  const [metric, setMetric] = useState<Metric>('signups');
+  const [range, setRange] = useState<(typeof RANGES)[number]>(14);
+  // Twice the range, so this period can be compared with the one before it.
+  const start = daysAgo(range * 2 - 1);
+  const end = daysAgo(0);
+  const daily = useQuery({
+    queryKey: ['admin', 'daily', start, end],
+    queryFn: () => api<DailyActivity[]>('/admin/daily', { params: { start, end } }),
+  });
+  const chosen = METRICS.find((item) => item.value === metric) ?? METRICS[0];
+  const days = daily.data ?? [];
+  const current = days.slice(-range).map((day) => ({ day: day.day, value: day[metric] }));
+  const before = days.slice(0, -range).reduce((sum, day) => sum + day[metric], 0);
+  const total = current.reduce((sum, point) => sum + point.value, 0);
+  const change = before > 0 ? Math.round(((total - before) * 100) / before) : null;
+
+  return (
+    <Card className="p-5 lg:col-span-2">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Tabs label="What to chart" tabs={METRICS} value={metric} onChange={setMetric} />
+        <div className="flex gap-1" role="group" aria-label="Period">
+          {RANGES.map((days) => (
+            <button
+              key={days}
+              onClick={() => setRange(days)}
+              aria-pressed={range === days}
+              className={pill(range === days)}
+            >
+              {days}d
+            </button>
+          ))}
+        </div>
       </div>
-      <ActivityChart days={stats.daily} />
+      {daily.isError ? (
+        <ErrorNote message={errorMessage(daily.error)} onRetry={() => void daily.refetch()} />
+      ) : (
+        <>
+          <div className="mb-4">
+            {daily.isPending ? (
+              <Skeleton className="h-9 w-32" />
+            ) : (
+              <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-ink text-[32px] leading-none font-medium tabular-nums">
+                  {n(total)}
+                </span>
+                <span className="text-ink-2 text-sm">
+                  {chosen.unit} in the last {range} days
+                </span>
+                {change !== null && (
+                  <span
+                    className={`text-xs tabular-nums ${change >= 0 ? 'text-good' : 'text-bad'}`}
+                  >
+                    {change >= 0 ? '+' : ''}
+                    {change}% vs the {range} days before
+                  </span>
+                )}
+              </p>
+            )}
+          </div>
+          {daily.isPending ? (
+            <Skeleton className="h-[300px] w-full rounded-xl" />
+          ) : (
+            <TrendChart points={current} unit={chosen.unit} />
+          )}
+        </>
+      )}
     </Card>
   );
 }
 
-/** Job links pasted on the landing page in the last 24 hours, by site. */
-function Sites({ sites }: { sites: Stats['sites'] }) {
-  if (sites.length === 0) {
-    return (
-      <Card>
-        <Empty>No job links in the last 24 hours.</Empty>
-      </Card>
-    );
-  }
+/** The last 24 hours as a short list of figures, next to the main chart. */
+function LastDay({
+  stats,
+  ai,
+}: {
+  stats: { data?: Stats } & QueryState;
+  ai: { data?: AiCallSummary } & QueryState;
+}) {
+  const failedLinks = stats.data?.sites.reduce((sum, site) => sum + site.failed, 0) ?? 0;
+  const rows: { label: string; value?: number; href: string; bad?: boolean; note?: string }[] = [
+    { label: 'Errors', value: stats.data?.errors_today, href: '/errors', bad: true },
+    { label: 'Job links read', value: stats.data?.previews_today, href: '/previews' },
+    {
+      label: 'Links that failed',
+      value: stats.data ? failedLinks : undefined,
+      href: '/previews?show=failed',
+      bad: true,
+    },
+    { label: 'Paid page reads', value: stats.data?.paid_reads_today, href: '/paid-reads' },
+    {
+      label: 'AI calls',
+      value: ai.data?.total,
+      href: '/ai-calls',
+      note: ai.data
+        ? `${n(ai.data.by_source.extension ?? 0)} extension · ${n(ai.data.by_source.resume ?? 0)} resume`
+        : undefined,
+    },
+    { label: 'AI calls that failed', value: ai.data?.failed, href: '/ai-calls', bad: true },
+  ];
   return (
-    <Card>
-      <div className="px-4 pt-4 pb-2 sm:px-5">
-        <h2 className="font-semibold tracking-tight">Landing page links by site</h2>
-        <p className="mt-0.5 text-sm text-zinc-500">
-          Last 24 hours. A long red bar means that site needs work.
-        </p>
-      </div>
-      <ul className="divide-y divide-zinc-100">
-        {sites.map((site) => {
-          const total = Math.max(1, site.read + site.failed);
+    <Card className="p-5">
+      <CardHead title="Last 24 hours" />
+      <ul className="divide-line divide-y">
+        {rows.map((row) => {
+          const pending = row.value === undefined;
+          const alarm = row.bad && (row.value ?? 0) > 0;
           return (
-            <li key={site.host}>
+            <li key={row.label}>
               <Link
-                href={`/previews?host=${encodeURIComponent(site.host)}`}
-                className="block px-4 py-3 transition hover:bg-zinc-900/[0.02] sm:px-5"
+                href={row.href}
+                className="hover:bg-raised -mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-2 transition-colors duration-150"
               >
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate text-sm font-semibold">{site.host}</span>
-                  <span className="shrink-0 text-xs text-zinc-500 tabular-nums">
-                    {n(site.read)} read
-                    {site.failed > 0 && (
-                      <span className="font-semibold text-rose-600">
-                        {' '}
-                        · {n(site.failed)} failed
-                      </span>
-                    )}
-                    {site.paid > 0 && <span> · {n(site.paid)} paid</span>}
+                <span className="min-w-0">
+                  <span className="text-ink-2 flex items-center gap-1.5 text-sm">
+                    {alarm && <span className="bg-bad size-1.5 rounded-full" aria-hidden />}
+                    {row.label}
                   </span>
-                </div>
-                <div
-                  className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-zinc-100"
-                  aria-hidden
-                >
+                  {row.note && <span className="text-ink-3 block text-xs">{row.note}</span>}
+                </span>
+                {pending ? (
+                  <Skeleton className="h-4 w-10" />
+                ) : (
                   <span
-                    className="bg-emerald-400"
-                    style={{ width: `${(site.read / total) * 100}%` }}
-                  />
-                  <span
-                    className="bg-rose-400"
-                    style={{ width: `${(site.failed / total) * 100}%` }}
-                  />
-                </div>
+                    className={`text-base font-medium tabular-nums ${alarm ? 'text-bad' : 'text-ink'}`}
+                  >
+                    {n(row.value ?? 0)}
+                  </span>
+                )}
               </Link>
             </li>
           );
         })}
       </ul>
+      {(stats.isError || ai.isError) && (
+        <p className="text-ink-3 mt-3 text-xs">
+          Some of these could not load. Reload to try again.
+        </p>
+      )}
+    </Card>
+  );
+}
+
+const listLoading = (
+  <div className="space-y-5" role="status" aria-label="Loading">
+    {['w-1/3', 'w-1/2', 'w-2/5', 'w-1/4'].map((width) => (
+      <div key={width} className="space-y-2.5">
+        <Skeleton className={`h-3 ${width}`} />
+        <Skeleton className="h-1.5 w-full rounded-full" />
+      </div>
+    ))}
+  </div>
+);
+
+/** A card holding one ranked list, with its own loading and error state. */
+function ListCard({
+  title,
+  note,
+  href,
+  state,
+  onRetry,
+  children,
+}: {
+  title: string;
+  note: string;
+  href: string;
+  state: QueryState;
+  onRetry: () => void;
+  children: () => ReactNode;
+}) {
+  return (
+    <Card className="p-5">
+      <CardHead title={title} note={note} href={href} />
+      {state.isPending ? (
+        listLoading
+      ) : state.isError ? (
+        <ErrorNote message={errorMessage(state.error)} onRetry={onRetry} />
+      ) : (
+        children()
+      )}
     </Card>
   );
 }
@@ -400,67 +295,203 @@ function Dashboard() {
     queryKey: ['admin', 'stats'],
     queryFn: () => api<Stats>('/admin/stats'),
   });
-  // Its own request, sent at the same time, so a problem with it only affects its number.
+  // Each block has its own request, sent at the same time, so one failing leaves the rest.
   const aiCalls = useQuery({
     queryKey: ['admin', 'ai-calls', 'summary', 24],
-    queryFn: () =>
-      api<AiCallSummary>('/admin/ai-calls/summary', {
-        params: { hours: '24' },
-      }),
+    queryFn: () => api<AiCallSummary>('/admin/ai-calls/summary', { params: { hours: '24' } }),
   });
-  // The same request as the Payments page, so opening that page next is instant.
+  // The same requests as the Payments and Payment funnel pages, so opening them next is instant.
   const billing = useQuery({
     queryKey: ['admin', 'billing', 'overview'],
     queryFn: () => api<BillingOverview>('/admin/billing'),
   });
-  const [tab, setTab] = useUrlFilter('tab');
-  const section: Section = SECTIONS.some((item) => item.value === tab)
-    ? (tab as Section)
-    : 'overview';
+  const funnel = useQuery({
+    queryKey: ['payment-funnel', 30],
+    queryFn: () => api<PaymentFunnel>('/admin/billing/funnel?days=30'),
+  });
+
+  const money = (paise: number) => formatMoney(paise, billing.data?.currency);
+  const signupsWeek = stats.data?.daily.slice(-7).reduce((sum, day) => sum + day.signups, 0);
+  const errors = stats.data?.errors_today ?? 0;
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      <Today stats={stats.data} ai={aiCalls.data} billing={billing.data} />
-      <Tabs
-        label="Dashboard sections"
-        tabs={SECTIONS}
-        value={section}
-        onChange={(value) => setTab(value === 'overview' ? null : value)}
-      />
-      {stats.isPending ? (
-        section === 'overview' ? (
-          <StatsLoading count={6} />
-        ) : (
-          <Card>
-            {section === 'trends' ? (
-              <div className="space-y-4 p-5">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-48 w-full rounded-xl" />
+    <div className="space-y-4 sm:space-y-6">
+      <header>
+        <p className="text-ink-3 text-sm">Today</p>
+        <h1 className="text-ink text-2xl leading-tight font-medium sm:text-[28px]">
+          {today.format(new Date())}
+        </h1>
+      </header>
+
+      <UnusualActivityAlert />
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="col-span-2 h-full lg:col-span-1">
+          <Stat
+            label="Total earned, after refunds"
+            value={billing.data && money(billing.data.revenue_total)}
+            note={billing.data && `${money(billing.data.revenue_30d)} in the last 30 days`}
+            href="/billing"
+            state={billing}
+            total
+          />
+        </div>
+        <Stat
+          label="On Pro"
+          value={billing.data && n(billing.data.pro_now)}
+          note={
+            billing.data &&
+            `${n(billing.data.paying_now)} paying · ${n(billing.data.granted_now)} free`
+          }
+          href="/billing"
+          state={billing}
+        />
+        <Stat
+          label="Users"
+          value={stats.data && n(stats.data.users)}
+          note={signupsWeek !== undefined && `+${n(signupsWeek)} in the last 7 days`}
+          href="/users"
+          state={stats}
+        />
+        <div className="col-span-2 h-full sm:col-span-1">
+          <Stat
+            label="Errors, last 24 hours"
+            value={stats.data && n(errors)}
+            note={errors > 0 ? 'Open to see what broke' : 'Nothing broke'}
+            href="/errors"
+            state={stats}
+            alarm={errors > 0}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+        <Growth />
+        <LastDay stats={stats} ai={aiCalls} />
+      </div>
+
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+        <ListCard
+          title="Payment funnel"
+          note="People who reached each step, last 30 days"
+          href="/payment-funnel"
+          state={funnel}
+          onRetry={() => void funnel.refetch()}
+        >
+          {() =>
+            funnel.data && (
+              <BarList
+                unit="people"
+                rows={funnel.data.steps.map((step, index, steps) => ({
+                  label: step.label,
+                  value: step.users,
+                  lead: index === steps.length - 1,
+                }))}
+              />
+            )
+          }
+        </ListCard>
+
+        <ListCard
+          title="Who uses what"
+          note="Out of everyone who signed up"
+          href="/users"
+          state={stats}
+          onRetry={() => void stats.refetch()}
+        >
+          {() =>
+            stats.data && (
+              <div className="space-y-6">
+                <BarList
+                  unit="people"
+                  rows={[
+                    { label: 'Signed up', value: stats.data.users },
+                    { label: 'Made a profile', value: stats.data.users_with_profile },
+                    { label: 'Connected the extension', value: stats.data.extension_connected },
+                    {
+                      label: 'Used the extension this week',
+                      value: stats.data.extension_active_week,
+                      lead: true,
+                    },
+                    { label: 'Connected Gmail', value: stats.data.gmail_connected },
+                  ]}
+                />
+                {billing.data && (
+                  <SplitBar
+                    parts={[
+                      {
+                        label: 'Paying for Pro',
+                        value: billing.data.paying_now,
+                        color: INK.accent,
+                      },
+                      {
+                        label: 'Pro given free',
+                        value: billing.data.granted_now,
+                        color: INK.neutral,
+                      },
+                    ]}
+                  />
+                )}
               </div>
+            )
+          }
+        </ListCard>
+
+        <ListCard
+          title="Job links by site"
+          note="Pasted on the landing page, last 24 hours"
+          href="/previews"
+          state={stats}
+          onRetry={() => void stats.refetch()}
+        >
+          {() =>
+            stats.data &&
+            (stats.data.sites.length === 0 ? (
+              <p className="text-ink-3 py-8 text-center text-sm">
+                No job links in the last 24 hours
+              </p>
             ) : (
-              <Loading rows={6} />
-            )}
-          </Card>
-        )
-      ) : stats.isError ? (
-        <Card>
-          <ErrorNote message={errorMessage(stats.error)} onRetry={() => stats.refetch()} />
-        </Card>
-      ) : section === 'overview' ? (
-        <Overview stats={stats.data} />
-      ) : section === 'trends' ? (
-        <Trends stats={stats.data} />
-      ) : (
-        <Sites sites={stats.data.sites} />
-      )}
+              <BarList
+                unit="links read"
+                extraLabel="failed"
+                rows={stats.data.sites.map((site) => ({
+                  label: site.host,
+                  value: site.read,
+                  extra: site.failed,
+                }))}
+              />
+            ))
+          }
+        </ListCard>
+      </div>
     </div>
   );
 }
 
-export default function DashboardPage() {
+/** Shown only when an account that is not paused made changes faster than a person can. */
+function UnusualActivityAlert() {
+  const activity = useQuery({
+    queryKey: ['admin', 'unusual-activity'],
+    queryFn: () => api<UnusualActivity>('/admin/unusual-activity'),
+  });
+  const active = activity.data?.rows.filter((row) => row.suspended_at === null) ?? [];
+  if (active.length === 0) return null;
   return (
-    <Suspense>
-      <Dashboard />
-    </Suspense>
+    <Link
+      href="/unusual-activity"
+      className="flex items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 ring-1 ring-amber-200 transition-colors duration-150 hover:bg-amber-100/60"
+    >
+      <Icon name="shield" className="size-[18px] shrink-0 text-amber-700" />
+      <span className="min-w-0 flex-1 text-sm text-amber-950">
+        {active.length === 1
+          ? `${active[0]?.email} made changes faster than a person can`
+          : `${active.length} accounts made changes faster than a person can`}
+      </span>
+      <span className="shrink-0 text-xs text-amber-800">Review</span>
+    </Link>
   );
+}
+
+export default function DashboardPage() {
+  return <Dashboard />;
 }

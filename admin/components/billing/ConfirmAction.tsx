@@ -68,7 +68,7 @@ export function ConfirmAction({
           if (ready) void confirm();
         }}
       >
-        <h2 id="confirm-title" className="text-lg font-bold">
+        <h2 id="confirm-title" className="text-lg font-semibold">
           {title}
         </h2>
         <div className="space-y-2 text-sm text-zinc-700">{children}</div>

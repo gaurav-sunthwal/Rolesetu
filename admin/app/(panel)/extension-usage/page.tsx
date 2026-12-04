@@ -61,8 +61,8 @@ const pct = (part: number, whole: number) =>
 function Metric({ label, value, note }: { label: string; value: string | number; note?: string }) {
   return (
     <Card className="p-5">
-      <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums">
+      <p className="text-xs font-medium text-zinc-500">{label}</p>
+      <p className="mt-1 text-3xl font-semibold tabular-nums">
         {typeof value === 'number' ? n(value) : value}
       </p>
       {note && <p className="mt-1 text-xs text-zinc-500">{note}</p>}
@@ -81,22 +81,14 @@ function Section({
 }) {
   return (
     <Card>
-      <h2 className="px-4 pt-4 font-bold">{title}</h2>
+      <h2 className="px-4 pt-4 font-semibold">{title}</h2>
       <p className="px-4 pb-3 text-sm text-zinc-500">{note}</p>
       {children}
     </Card>
   );
 }
 
-function Bar({
-  value,
-  max,
-  color = 'bg-blue-500',
-}: {
-  value: number;
-  max: number;
-  color?: string;
-}) {
+function Bar({ value, max, color = 'bg-accent' }: { value: number; max: number; color?: string }) {
   const width = max > 0 ? Math.max(2, Math.round((value * 100) / max)) : 0;
   return (
     <div className="h-2 flex-1 rounded-full bg-zinc-100" aria-hidden>
@@ -301,7 +293,7 @@ function Popup({ popup }: { popup: ExtAnalytics['popup'] }) {
               <span className={`w-full sm:w-48 sm:shrink-0 ${count === 0 ? 'text-zinc-400' : ''}`}>
                 {label}
               </span>
-              <Bar value={count} max={top} color="bg-violet-500" />
+              <Bar value={count} max={top} color="bg-ink-3" />
               <span className="shrink-0 text-right tabular-nums sm:w-28">
                 {n(count)} · {pct(count, popup.opened)} of opens
               </span>

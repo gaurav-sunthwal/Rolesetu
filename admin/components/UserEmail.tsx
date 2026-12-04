@@ -27,7 +27,7 @@ export function UserEmail({ userId, sent }: { userId: string; sent: OutreachEmai
 
   return (
     <Card>
-      <h2 className="border-b border-zinc-200 px-4 py-3 font-bold">Email this person</h2>
+      <h2 className="border-b border-zinc-200 px-4 py-3 font-semibold">Email this person</h2>
       <div className="p-4">
         {defaults.isPending || templates.isPending ? (
           <Loading rows={4} />
@@ -75,9 +75,7 @@ export function UserEmail({ userId, sent }: { userId: string; sent: OutreachEmai
         )}
       </div>
       <div className="border-t border-zinc-200">
-        <p className="px-4 pt-3 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-          Sent from the panel
-        </p>
+        <p className="px-4 pt-3 text-xs font-medium text-zinc-500">Sent from the panel</p>
         {sent.length === 0 ? (
           <Empty>Nothing sent yet.</Empty>
         ) : (
@@ -115,9 +113,7 @@ function TemplatePicker({
 }) {
   return (
     <fieldset className="mb-4">
-      <legend className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-        Start from
-      </legend>
+      <legend className="text-xs font-medium text-zinc-500">Start from</legend>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         {templates.map((template) => {
           const active = template.id === picked;

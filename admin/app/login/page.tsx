@@ -37,21 +37,17 @@ export default function LoginPage() {
   const refused = account && admin.isError;
 
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4">
-      <div
-        aria-hidden
-        className="absolute top-[-10rem] left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-indigo-400/25 blur-3xl"
-      />
-      <div className={`${cardSurface} animate-rise relative w-full max-w-sm p-8 text-center`}>
-        <BrandMark className="mx-auto size-14 rounded-2xl text-2xl" />
-        <h1 className="mt-5 text-2xl font-bold tracking-tight text-zinc-950">Rolesetu Admin</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+    <main className="flex min-h-dvh items-center justify-center px-4">
+      <div className={`${cardSurface} animate-rise w-full max-w-sm p-8`}>
+        <BrandMark className="size-9 rounded-[10px]" />
+        <h1 className="text-ink mt-6 text-xl font-medium">Rolesetu admin</h1>
+        <p className="text-ink-2 mt-1 text-sm">
           Sign in once with an admin Google account. You stay signed in on this device.
         </p>
         <button
           onClick={signIn}
           disabled={busy || admin.isFetching}
-          className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-full bg-zinc-950 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-zinc-950/20 transition hover:bg-black active:scale-[0.98] disabled:opacity-60"
+          className="bg-ink mt-6 flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-black active:scale-[0.98] disabled:opacity-60"
         >
           <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
             <path
@@ -62,23 +58,20 @@ export default function LoginPage() {
           {busy || admin.isFetching ? 'Signing in…' : 'Continue with Google'}
         </button>
         {refused ? (
-          <div
-            className="mt-5 rounded-2xl bg-rose-50 p-4 text-left text-sm ring-1 ring-rose-200"
-            role="alert"
-          >
-            <p className="font-semibold text-rose-700">{errorMessage(admin.error)}</p>
-            <p className="mt-1 text-zinc-600">
+          <div className="mt-5 rounded-xl bg-red-50 p-4 text-sm ring-1 ring-red-200" role="alert">
+            <p className="font-medium text-red-700">{errorMessage(admin.error)}</p>
+            <p className="text-ink-2 mt-1">
               Signed in as {account.email}. An admin is an email listed in ADMIN_EMAILS on the API.
             </p>
             <button
               onClick={() => signOut(firebaseAuth)}
-              className="mt-2 font-semibold text-zinc-800 underline hover:text-black"
+              className="text-ink mt-2 font-medium underline"
             >
               Use a different account
             </button>
           </div>
         ) : error ? (
-          <p className="mt-4 text-sm font-medium text-rose-700" role="alert">
+          <p className="mt-4 text-sm font-medium text-red-700" role="alert">
             {error}
           </p>
         ) : null}

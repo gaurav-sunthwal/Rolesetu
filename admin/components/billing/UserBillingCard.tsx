@@ -112,7 +112,7 @@ export function UserBillingCard({ userId, email }: { userId: string; email: stri
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-3 border-b border-zinc-200 px-4 py-3">
-        <h2 className="font-bold">Plan and payments</h2>
+        <h2 className="font-semibold">Plan and payments</h2>
         {billing.data && (
           <Badge tone={billing.data.plan === 'pro' ? 'green' : 'zinc'}>
             {billing.data.plan === 'pro'

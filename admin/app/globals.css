@@ -1,12 +1,29 @@
 @import 'tailwindcss';
 
+/*
+ * Graphite neutrals for every surface, so the numbers carry the colour. The one
+ * accent is Rolesetu's cobalt from the public site. Spacing, radius and motion
+ * values follow unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ */
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
-  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-breathe: breathe 1.6s ease-in-out infinite;
+  --color-page: #fafafa;
+  --color-card: #ffffff;
+  --color-raised: #f4f4f5;
+  --color-ink: #171717;
+  --color-ink-2: #525252;
+  --color-ink-3: #737373;
+  --color-line: rgb(23 23 23 / 0.08);
+  --color-accent: #2061f5;
+  --color-accent-ink: #1950cc;
+  --color-good: #16a34a;
+  --color-bad: #dc2626;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-rise: rise 0.4s var(--ease-out) both;
 
   @keyframes shimmer {
     from {
@@ -19,22 +36,11 @@
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
       transform: none;
-    }
-  }
-  @keyframes breathe {
-    0%,
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
-    50% {
-      transform: scale(0.92);
-      opacity: 0.7;
     }
   }
 }
@@ -44,30 +50,32 @@
 }
 
 body {
-  color: var(--color-zinc-900);
-  background-color: #f5f6fa;
-  /* Two soft glows at the top give the panel depth without competing with the data. */
-  background-image:
-    radial-gradient(60rem 30rem at 10% -10%, rgb(99 102 241 / 0.12), transparent 60%),
-    radial-gradient(50rem 28rem at 95% -5%, rgb(56 189 248 / 0.12), transparent 60%);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
+  color: var(--color-ink);
+  background-color: var(--color-page);
   -webkit-tap-highlight-color: transparent;
 }
 
-/* A loading placeholder: a light sweep moving across a grey shape. In a layer, so
-   `rounded-*` utilities on an element can still change its corners. */
+/* A loading placeholder. In a layer, so `rounded-*` utilities can still change its corners. */
 @layer components {
   .skeleton {
     border-radius: 0.5rem;
     background: linear-gradient(
       90deg,
-      var(--color-zinc-100) 0%,
-      var(--color-zinc-200) 50%,
-      var(--color-zinc-100) 100%
+      var(--color-raised) 0%,
+      #ececee 50%,
+      var(--color-raised) 100%
     );
     background-size: 200% 100%;
     animation: var(--animate-shimmer);
+  }
+
+  /*
+   * The signature: a key total is closed off with a thin double rule, the way a
+   * ledger closes a column at the end of the day.
+   */
+  .ledger-total {
+    border-bottom: 3px double var(--color-ink);
+    padding-bottom: 2px;
   }
 }
 
@@ -80,6 +88,7 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

@@ -148,7 +148,7 @@ function Activity() {
       ) : (
         <div className="space-y-6">
           <Card className="p-5">
-            <h2 className="mb-1 font-bold">
+            <h2 className="mb-1 font-semibold">
               {formatDate(start)} to {formatDate(end)}{' '}
               <span className="font-normal text-zinc-500">
                 ({days} {days === 1 ? 'day' : 'days'})
@@ -162,7 +162,7 @@ function Activity() {
           </Card>
 
           <Card>
-            <h2 className="px-4 pt-4 pb-3 font-bold">Day by day</h2>
+            <h2 className="px-4 pt-4 pb-3 font-semibold">Day by day</h2>
             {rows.length === 0 ? (
               <Empty>No days in this range.</Empty>
             ) : (
@@ -203,7 +203,7 @@ function Count({ value, href }: { value: number; href: string }) {
   return (
     <td className={`${td} tabular-nums`}>
       {value ? (
-        <Link href={href} className="font-semibold text-blue-700 hover:underline">
+        <Link href={href} className="text-accent-ink font-semibold hover:underline">
           {value}
         </Link>
       ) : (

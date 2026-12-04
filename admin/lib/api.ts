@@ -54,6 +54,8 @@ type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   params?: Record<string, string | undefined>;
   body?: unknown;
+  // Most calls answer within seconds; an upload through the API can take longer.
+  timeoutMs?: number;
 };
 
 async function failure(response: Response): Promise<ApiError> {
@@ -89,7 +91,7 @@ async function request(path: string, options: RequestOptions): Promise<Response>
         ...(json ? { 'Content-Type': 'application/json' } : {}),
       },
       body: isForm ? (options.body as FormData) : json ? JSON.stringify(options.body) : undefined,
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(options.timeoutMs ?? 20_000),
     });
   } catch {
     throw new ApiError('Could not reach the server. Check your connection and try again.', null);

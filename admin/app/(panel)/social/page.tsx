@@ -5,8 +5,9 @@ import { Suspense, useState } from 'react';
 
 import { Connections } from '@/components/social/Connections';
 import { PostComposer } from '@/components/social/PostComposer';
+import { Dashboard } from '@/components/social/Dashboard';
 import { PostQueue } from '@/components/social/PostQueue';
-import { PageHeader } from '@/components/ui';
+import { ReelStatsTable } from '@/components/social/ReelStatsTable';
 import { SOCIAL_ENABLED } from '@/lib/features';
 import { useSocialOverview } from '@/lib/social';
 import type { SocialPost } from '@/lib/types';
@@ -49,35 +50,63 @@ export default function SocialPage() {
   return <SocialSection />;
 }
 
+const TABS = [
+  { id: 'queue', label: 'Queue' },
+  { id: 'stats', label: 'Stats' },
+  { id: 'upload', label: 'Upload' },
+  { id: 'settings', label: 'Settings' },
+] as const;
+type Tab = (typeof TABS)[number]['id'];
+
 function SocialSection() {
   const overview = useSocialOverview();
   const [editing, setEditing] = useState<SocialPost | null>(null);
+  const [tab, setTab] = useState<Tab>('queue');
 
   return (
-    <>
-      <PageHeader
-        title="Social"
-        subtitle="Connect accounts, write posts, approve them, and they go out on time."
-      />
-      <div className="space-y-6">
-        <Suspense fallback={null}>
-          <ConnectResult />
-        </Suspense>
-        <Connections />
-        <PostComposer
-          // A new key resets the form when a different draft is opened.
-          key={editing?.id ?? 'new'}
-          accounts={overview.data?.accounts ?? []}
-          editing={editing}
-          onDone={() => setEditing(null)}
-        />
+    <div className="space-y-6">
+      <Suspense fallback={null}>
+        <ConnectResult />
+      </Suspense>
+      <Dashboard />
+      <nav aria-label="Reels sections" className="flex gap-6 border-b border-zinc-200">
+        {TABS.map((item) => (
+          <button
+            key={item.id}
+            onClick={() => {
+              setTab(item.id);
+              if (item.id !== 'upload') setEditing(null);
+            }}
+            aria-current={tab === item.id ? 'page' : undefined}
+            className={`-mb-px border-b-2 px-1 pb-3 text-sm font-semibold ${tab === item.id ? 'border-accent text-zinc-900' : 'border-transparent text-zinc-500 hover:text-zinc-900'}`}
+          >
+            {item.id === 'upload' && editing ? 'Edit post' : item.label}
+          </button>
+        ))}
+      </nav>
+      {tab === 'queue' && (
         <PostQueue
           onEdit={(post) => {
             setEditing(post);
+            setTab('upload');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         />
-      </div>
-    </>
+      )}
+      {tab === 'stats' && <ReelStatsTable />}
+      {tab === 'upload' && (
+        <PostComposer
+          // A new key resets the form when a different post is opened.
+          key={editing?.id ?? 'new'}
+          accounts={overview.data?.accounts ?? []}
+          editing={editing}
+          onDone={() => {
+            setEditing(null);
+            setTab('queue');
+          }}
+        />
+      )}
+      {tab === 'settings' && <Connections />}
+    </div>
   );
 }
