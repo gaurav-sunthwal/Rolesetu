@@ -1,0 +1,63 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m282.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v43832.mp4",
+        "start": 0,
+        "end": 4,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Next, next, next... खत्म ही नहीं होता.",
+      "caption": "Next, next, next... khatam hi nahi hota.",
+      "text": [
+        "Next, next, next… 😵"
+      ]
+    },
+    {
+      "scene": "oneclick",
+      "voice": "Multi step forms और pop up forms भी.",
+      "caption": "Multi step forms aur pop up forms bhi.",
+      "text": [
+        "1 CLICK",
+        "Full name:Aarav Kumar",
+        "Email:aarav.k@gmail.com",
+        "Phone:+91 98765 43210",
+        "Current company:Brightloop",
+        "Experience:2 years",
+        "Notice period:30 days",
+        "Expected CTC:12 LPA",
+        "Relocate?:Yes"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v16170.mp4",
+        "start": 1,
+        "end": 5,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "एक click.",
+      "caption": "Ek click."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

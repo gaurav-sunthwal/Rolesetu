@@ -1,0 +1,63 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m876.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v5601.mp4",
+        "start": 0.5,
+        "end": 4.5,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Graduation year, कितनी बार?",
+      "caption": "Graduation year, kitni baar?",
+      "text": [
+        "Graduation year kitni baar? 😤"
+      ]
+    },
+    {
+      "scene": "oneclick",
+      "voice": "नया answer लिखा? अगली बार खुद भर जाएगा.",
+      "caption": "Naya answer likha? Agli baar khud bhar jaayega.",
+      "text": [
+        "1 CLICK",
+        "Full name:Aarav Kumar",
+        "Email:aarav.k@gmail.com",
+        "Phone:+91 98765 43210",
+        "Current company:Brightloop",
+        "Experience:2 years",
+        "Notice period:30 days",
+        "Expected CTC:12 LPA",
+        "Relocate?:Yes"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v48960.mp4",
+        "start": 2,
+        "end": 6,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "एक बार लिखो, हमेशा के लिए.",
+      "caption": "Ek baar likho, hamesha ke liye."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

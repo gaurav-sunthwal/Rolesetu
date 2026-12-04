@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the reel server's database to R2
+
+[Service]
+Type=oneshot
+User=__USER__
+WorkingDirectory=__APP_DIR__
+Environment=PATH=/home/__USER__/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/__USER__/.local/bin/uv run --no-dev marketing backup

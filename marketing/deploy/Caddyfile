@@ -1,0 +1,14 @@
+# HTTPS for the reel server. Caddy gets the certificate itself; sslip.io turns the
+# server's IP into a name a certificate can be issued for, so no domain is needed.
+__DOMAIN__ {
+	request_body {
+		max_size 320MB
+	}
+	reverse_proxy 127.0.0.1:8770 {
+		# Renders and uploads can take a while.
+		transport http {
+			read_timeout 10m
+			write_timeout 10m
+		}
+	}
+}

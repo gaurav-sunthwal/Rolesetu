@@ -1,0 +1,68 @@
+{
+  "voice": "en-IN-PrabhatNeural",
+  "rate": "+40%",
+  "music": true,
+  "lines": [
+    {
+      "scene": "retype",
+      "voice": "Fortieth job form this week? Again?",
+      "text": [
+        "Form #40 this week",
+        "Same name. Same email.",
+        "AGAIN."
+      ],
+      "captions": false
+    },
+    {
+      "scene": "knows",
+      "voice": "Rolesetu already knows you.",
+      "text": [
+        "Rolesetu already knows you",
+        "Aarav Kumar",
+        "Frontend Engineer · 2 years",
+        "React, TypeScript, Next.js, Node.js",
+        "Notice period:30 days",
+        "Relocate:Yes"
+      ],
+      "captions": false
+    },
+    {
+      "scene": "oneclick",
+      "voice": "One click. Done.",
+      "text": [
+        "1 CLICK",
+        "Full name:Aarav Kumar",
+        "Email:aarav.k@gmail.com",
+        "Phone:+91 98765 43210",
+        "Current company:Brightloop",
+        "Experience:2 years",
+        "Notice period:30 days",
+        "Expected CTC:12 LPA",
+        "Relocate?:Yes"
+      ]
+    },
+    {
+      "scene": "aiwrite",
+      "voice": "Even why-us, from your real experience.",
+      "text": [
+        "Why do you want to join Nimbus Labs?",
+        "I've spent 2 years building React dashboards at Brightloop. Your frontend role is the same work at a bigger scale, and my Next.js side project shows I ship fast.",
+        "2 years",
+        "React",
+        "Brightloop",
+        "Next.js"
+      ]
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link in bio.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

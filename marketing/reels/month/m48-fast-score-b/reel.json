@@ -1,0 +1,57 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m876.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v5598.mp4",
+        "start": 0,
+        "end": 4,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "इतना लंबा job description?",
+      "caption": "Itna lamba job description?",
+      "text": [
+        "Itna lamba job description 😵"
+      ]
+    },
+    {
+      "scene": "jobpage",
+      "voice": "Job link डालो, score seconds में.",
+      "caption": "Job link daalo, score seconds mein.",
+      "text": [
+        "Frontend Engineer",
+        "Nimbus Labs · Bengaluru · Hybrid",
+        "62"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v39782.mp4",
+        "start": 2,
+        "end": 6,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Apply से पहले पता.",
+      "caption": "Apply se pehle pata."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

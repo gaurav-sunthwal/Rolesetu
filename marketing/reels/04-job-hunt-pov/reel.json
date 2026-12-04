@@ -1,0 +1,50 @@
+{
+  "song": "media/m369.mp3",
+  "song_start": 7.5,
+  "music_volume": 0.85,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {"path": "media/v51384.mp4", "start": 2.0, "end": 4.2, "audio": false, "focus": 72},
+      "text": ["POV: 2am, still applying to jobs 💀"]
+    },
+    {
+      "scene": "clip",
+      "clip": {"path": "media/v8894.mp4", "start": 5.4, "end": 7.7, "audio": false, "focus": 32},
+      "text": ["every reply: \"we regret to inform you…\""]
+    },
+    {
+      "scene": "blind",
+      "text": ["Then I stopped", "applying", "BLIND"]
+    },
+    {
+      "scene": "jobpage",
+      "badge": "Match score on every job",
+      "text": ["Frontend Engineer", "Nimbus Labs · Bengaluru · Hybrid", "62"]
+    },
+    {
+      "scene": "panel",
+      "badge": "Exactly what's missing",
+      "text": ["React:strong", "TypeScript:strong", "Next.js:partial", "Testing:partial", "Docker:missing", "AWS:missing"]
+    },
+    {
+      "scene": "matches",
+      "badge": "Fresh jobs that fit me",
+      "text": [
+        "Best match first",
+        "All cities, Bengaluru 18, Chennai 16, Hyderabad 10",
+        "Kite Health|Posted today|71|Frontend Developer|Bengaluru|fit|React, TypeScript|Jest|Jest +9",
+        "Orbit Pay|Posted 2 days ago|64|Software Engineer II|Hyderabad|stretch|React|AWS|AWS +12"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {"path": "media/v14830.mp4", "start": 4.6, "end": 6.6, "audio": false, "focus": 40},
+      "text": ["finally applying smart 😌"]
+    },
+    {
+      "scene": "signup",
+      "text": ["Make your free account", "Continue with Google", "Free · no time limit", "link in bio"]
+    }
+  ]
+}

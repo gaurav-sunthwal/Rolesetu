@@ -1,0 +1,18 @@
+[Unit]
+Description=Rolesetu reel server (marketing serve)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=__USER__
+WorkingDirectory=__APP_DIR__
+Environment=PATH=/home/__USER__/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/__USER__/.local/bin/uv run --no-dev marketing serve --host 127.0.0.1 --port 8770
+Restart=always
+RestartSec=5
+# Renders are heavy; keep the machine responsive for SSH if one runs away.
+Nice=5
+MemoryMax=12G
+
+[Install]
+WantedBy=multi-user.target

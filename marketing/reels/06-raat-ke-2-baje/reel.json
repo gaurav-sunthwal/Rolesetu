@@ -1,0 +1,115 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+18%",
+  "song": "media/m369.mp3",
+  "song_start": 7.5,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v25575.mp4",
+        "start": 2.5,
+        "end": 6,
+        "audio": false,
+        "focus": 40
+      },
+      "text": [
+        "POV: raat ke 2 baje 🥲"
+      ],
+      "voice": "रात के दो बजे, आज का पंद्रहवां job form.",
+      "caption": "Raat ke 2 baje, aaj ka 15th job form."
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v5601.mp4",
+        "start": 0.5,
+        "end": 4,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "वही नाम, वही email, वही notice period.",
+      "caption": "Wahi naam, wahi email, wahi notice period."
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v23727.mp4",
+        "start": 6.0,
+        "end": 9.0,
+        "audio": false,
+        "focus": 55
+      },
+      "voice": "दो घंटे, बस छह applications.",
+      "caption": "2 ghante, bas 6 applications."
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v32845.mp4",
+        "start": 0.2,
+        "end": 2.0,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "फिर आया Rolesetu.",
+      "caption": "Phir aaya Rolesetu."
+    },
+    {
+      "scene": "oneclick",
+      "voice": "एक click, पूरा form भर गया.",
+      "caption": "Ek click, poora form bhar gaya.",
+      "text": [
+        "1 CLICK",
+        "Full name:Aarav Kumar",
+        "Email:aarav.k@gmail.com",
+        "Phone:+91 98765 43210",
+        "Current company:Brightloop",
+        "Experience:2 years",
+        "Notice period:30 days",
+        "Expected CTC:12 LPA",
+        "Relocate?:Yes"
+      ]
+    },
+    {
+      "scene": "aiwrite",
+      "voice": "Why join us भी, तुम्हारे resume से.",
+      "caption": "'Why join us' bhi, tumhare resume se.",
+      "text": [
+        "Why do you want to join Nimbus Labs?",
+        "I've spent 2 years building React dashboards at Brightloop. Your frontend role is the same work at a bigger scale, and my Next.js side project shows I ship fast.",
+        "2 years",
+        "React",
+        "Brightloop",
+        "Next.js"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v14830.mp4",
+        "start": 4.6,
+        "end": 6.6,
+        "audio": false,
+        "focus": 40
+      },
+      "text": [
+        "finally 😌"
+      ],
+      "voice": "Typing कम, apply ज़्यादा.",
+      "caption": "Typing kam, apply zyada."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free Chrome extension. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

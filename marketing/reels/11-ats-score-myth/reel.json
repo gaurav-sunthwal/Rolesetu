@@ -1,0 +1,72 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m349.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v4508.mp4",
+        "start": 0,
+        "end": 4,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "ATS score बानवे percent?",
+      "caption": "ATS score 92 percent?",
+      "text": [
+        "ATS score 92%? 🤡"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v45922.mp4",
+        "start": 0.3,
+        "end": 4.3,
+        "audio": false,
+        "focus": 45
+      },
+      "voice": "कोई ATS ऐसा score publish ही नहीं करता.",
+      "caption": "Koi ATS aisa score publish hi nahi karta."
+    },
+    {
+      "scene": "panel",
+      "voice": "Rolesetu दिखाता है job की हर skill, तुम्हारे resume से.",
+      "caption": "Rolesetu dikhata hai job ki har skill, tumhare resume se.",
+      "text": [
+        "React:strong",
+        "TypeScript:strong",
+        "Next.js:partial",
+        "Testing:partial",
+        "Docker:missing",
+        "AWS:missing"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v48960.mp4",
+        "start": 2,
+        "end": 6,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Score जो check कर सको.",
+      "caption": "Score jo check kar sako."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

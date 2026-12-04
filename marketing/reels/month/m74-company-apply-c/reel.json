@@ -1,0 +1,59 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m738.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v25575.mp4",
+        "start": 2.5,
+        "end": 6.5,
+        "audio": false,
+        "focus": 40
+      },
+      "voice": "सच में hiring है?",
+      "caption": "Sach mein hiring hai?",
+      "text": [
+        "Sach mein hiring hai? 🤔"
+      ]
+    },
+    {
+      "scene": "apply",
+      "voice": "Apply सीधा company की site पर.",
+      "caption": "Apply seedha company ki site par.",
+      "text": [
+        "careers.orbitpay.com/jobs/1842",
+        "Orbit Pay · Careers",
+        "DevOps Engineer L2",
+        "Hyderabad · Posted today",
+        "Straight from the company"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v9075.mp4",
+        "start": 4,
+        "end": 8,
+        "audio": false,
+        "focus": 60
+      },
+      "voice": "Direct company से.",
+      "caption": "Direct company se."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

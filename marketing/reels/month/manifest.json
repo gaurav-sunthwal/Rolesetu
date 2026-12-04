@@ -1,0 +1,482 @@
+[
+  {
+    "name": "m01-autofill-a",
+    "hook": "Same form, 40th time 😩",
+    "about_ig": "Rolesetu tumhare resume profile se job form ek click mein bhar deta hai.",
+    "about_yt": "Rolesetu ka Chrome extension tumhare resume profile se application form ek click mein bhar deta hai."
+  },
+  {
+    "name": "m02-saved-answers-a",
+    "hook": "Notice period kitna hai? 🙄",
+    "about_ig": "Notice period, CTC, relocation: ek baar answer save karo, har form mein khud bhar jaata hai.",
+    "about_yt": "Notice period, salary, relocation jaise answers ek baar save karo; Rolesetu ka autofill har form mein bhar deta hai."
+  },
+  {
+    "name": "m03-ai-answer-a",
+    "hook": "\"Why should we hire you?\" 😶",
+    "about_ig": "Write with AI: form ke sawaal ka answer sirf tumhare resume aur profile ke facts se. Tum padho, edit karo.",
+    "about_yt": "Rolesetu ka Write with AI job form ke sawaalon ka answer sirf tumhare profile ke facts se likhta hai."
+  },
+  {
+    "name": "m04-skill-check-a",
+    "hook": "Reject… bina reason ke 💀",
+    "about_ig": "Har job ki har skill: strong, partial ya missing, tumhare resume ke saath. Apply se pehle.",
+    "about_yt": "Rolesetu har job pe match score dikhata hai, aur har skill strong, partial ya missing."
+  },
+  {
+    "name": "m05-honest-score-a",
+    "hook": "AI ne bola 95% match? 🤡",
+    "about_ig": "Rolesetu ka score arithmetic hai, AI ka guess nahi: required skill 2 points, nice-to-have 1, partial aadha.",
+    "about_yt": "Rolesetu ka match score arithmetic se banta hai, AI guess se nahi, aur har skill ke saath dikhta hai."
+  },
+  {
+    "name": "m06-experience-a",
+    "hook": "Entry level… 3 years experience 🤡",
+    "about_ig": "Job zyada saal ka experience maange to Rolesetu batata hai kitna kam hai, apply se pehle.",
+    "about_yt": "Agar job tumhare resume se zyada experience maangti hai, Rolesetu ka score cap hota hai aur batata hai kitna kam hai."
+  },
+  {
+    "name": "m07-badge-a",
+    "hook": "LinkedIn pe blind apply? 🙈",
+    "about_ig": "Chrome extension LinkedIn, Naukri aur Indeed pe Apply button ke paas tumhara match score dikhata hai.",
+    "about_yt": "Rolesetu ka Chrome extension LinkedIn, Naukri, Indeed aur company career pages pe Apply ke paas match score dikhata hai."
+  },
+  {
+    "name": "m08-keywords-a",
+    "hook": "Resume mein keyword hi nahi 🫠",
+    "about_ig": "Rolesetu dikhata hai job ke kaunse keywords tumhare resume mein nahi hain. Jo sach hai, tick karo.",
+    "about_yt": "Rolesetu job ke keywords tumhare resume se milata hai; tum jo sahi hai wo tick karte ho."
+  },
+  {
+    "name": "m09-own-pdf-a",
+    "hook": "Template wala resume? 😬",
+    "about_ig": "Rolesetu tumhari apni PDF mein hi badlav karta hai: same fonts, same layout. Template se kuch nahi banta.",
+    "about_yt": "Rolesetu tumhari apni resume PDF ko same fonts aur layout mein edit karta hai."
+  },
+  {
+    "name": "m10-no-fake-skills-a",
+    "hook": "AI ne fake skills daal diye 🤡",
+    "about_ig": "Rolesetu khud se koi skill add nahi karta, aur job titles, companies ya dates kabhi nahi badalta.",
+    "about_yt": "Rolesetu kabhi khud se skill add nahi karta; tum chunte ho ki kya sach hai."
+  },
+  {
+    "name": "m11-assistant-a",
+    "hook": "Resume edit karna = headache 🤕",
+    "about_ig": "Resume assistant ko plain words mein bolo. Wo sirf tumhare resume aur profile se kaam karta hai.",
+    "about_yt": "Rolesetu ke resume assistant ko plain words mein bolo; wo sirf tumhare resume aur profile ki baatein use karta hai."
+  },
+  {
+    "name": "m12-tracker-a",
+    "hook": "Kahan kahan apply kiya tha? 🤯",
+    "about_ig": "Apply dabate hi job tracker mein save: saved, applied, interview, offer. Match score ke saath.",
+    "about_yt": "Rolesetu mein Apply dabate hi job tracker mein save hoti hai, uske match score ke saath."
+  },
+  {
+    "name": "m13-gmail-a",
+    "hook": "Inbox mein job mails ka dher 😵",
+    "about_ig": "Gmail read-only: job emails pehchaan ke tracker khud update. Sirf sender, subject aur date save hote hain.",
+    "about_yt": "Rolesetu Gmail se job emails pehchanta hai (read-only) aur tracker ka status khud update karta hai."
+  },
+  {
+    "name": "m14-rejection-pattern-a",
+    "hook": "Har baar same reason se reject? 🤔",
+    "about_ig": "Rolesetu dekhta hai tumhari rejected jobs ne kya maanga jo profile mein nahi tha, aur batata hai kaunsi skill baar baar missing hai.",
+    "about_yt": "Rolesetu rejected jobs dekh ke batata hai kaunsi skills baar baar missing aa rahi hain."
+  },
+  {
+    "name": "m15-fresh-jobs-a",
+    "hook": "Ye job abhi bhi open hai? 🤔",
+    "about_ig": "Fresh jobs: India mein pichhle 7 din mein post hui jobs, har subah update.",
+    "about_yt": "Rolesetu par India ki sirf pichhle 7 din ki jobs, har subah companies ki apni sites se."
+  },
+  {
+    "name": "m16-career-sites-a",
+    "hook": "Fake job posting? 🚩",
+    "about_ig": "Rolesetu har subah companies ki apni careers sites padhta hai: Workday, Greenhouse, Lever, Ashby aur aur bhi.",
+    "about_yt": "Rolesetu har subah Workday, Greenhouse, Lever, Ashby jaisi company career sites se jobs padhta hai."
+  },
+  {
+    "name": "m17-fit-jobs-a",
+    "hook": "Senior roles hi dikhte hain 😩",
+    "about_ig": "Sirf wo jobs jo tumhare experience mein fit hon; stretch job pe saaf likha hota hai. Best match pehle.",
+    "about_yt": "Rolesetu sirf wo jobs dikhata hai jo tumhare experience mein fit hon, best match pehle."
+  },
+  {
+    "name": "m18-biggest-boost-a",
+    "hook": "Docker seekhun ya AWS? 🤯",
+    "about_ig": "Har job card pe 'Biggest boost': wo ek missing skill jo tumhara score sabse zyada badhayegi.",
+    "about_yt": "Fresh jobs ke har card pe Biggest boost: wo missing skill jo score sabse zyada badhaye."
+  },
+  {
+    "name": "m19-filters-a",
+    "hook": "Sirf Bengaluru mein job chahiye 📍",
+    "about_ig": "Fresh jobs ko city aur work mode (hybrid, on-site) se filter karo.",
+    "about_yt": "Rolesetu ki fresh jobs ko city aur work mode se filter karo."
+  },
+  {
+    "name": "m20-company-apply-a",
+    "hook": "Middleman portal? 🙄",
+    "about_ig": "Rolesetu ki fresh jobs pe apply seedha company ki apni careers site pe hota hai.",
+    "about_yt": "Fresh jobs pe tum seedha company ki apni careers site pe apply karte ho."
+  },
+  {
+    "name": "m21-fast-score-a",
+    "hook": "JD padhne mein 20 minute? 😩",
+    "about_ig": "Job ka link ya description daalo, match score seconds mein: kaunsi skill hai, kaunsi nahi.",
+    "about_yt": "Rolesetu mein job link ya description daalo, match score seconds mein milta hai."
+  },
+  {
+    "name": "m22-empty-fields-a",
+    "hook": "Autofill ne sab bigaad diya 😤",
+    "about_ig": "Rolesetu ka autofill sirf khaali fields bharta hai; jo tumne likha, wo kabhi nahi badalta.",
+    "about_yt": "Rolesetu autofill sirf khaali fields bharta hai aur tumhara likha kabhi nahi badalta."
+  },
+  {
+    "name": "m23-multi-step-a",
+    "hook": "Page 1 of 7 😭",
+    "about_ig": "Lambe multi-step forms aur pop-up window wale forms bhi, Rolesetu autofill sab bharta hai.",
+    "about_yt": "Rolesetu autofill multi-step forms aur pop-up forms mein bhi kaam karta hai."
+  },
+  {
+    "name": "m24-learns-a",
+    "hook": "Date of birth... phir se 🙄",
+    "about_ig": "Jo answer autofill ke paas nahi tha aur tumne likha, wo agle form ke liye save ho jaata hai.",
+    "about_yt": "Rolesetu autofill seekhta hai: tumhara naya answer agle form ke liye save hota hai."
+  },
+  {
+    "name": "m25-side-panel-a",
+    "hook": "Score toh dikha, par kyun? 🤔",
+    "about_ig": "Score pe click karo: har skill ka verdict, experience check, aur resume mein add karne wale keywords.",
+    "about_yt": "Rolesetu ke score pe click karo: side panel mein har skill, experience check aur keywords."
+  },
+  {
+    "name": "m26-free-a",
+    "hook": "Har tool paid hai? 😩",
+    "about_ig": "Free plan mein match score, autofill, tailored resume, tracker aur fresh jobs. Koi time limit nahi.",
+    "about_yt": "Rolesetu ka free plan: unlimited match score, autofill, resume tailoring, tracker aur fresh jobs, bina time limit."
+  },
+  {
+    "name": "m27-interview-calendar-a",
+    "hook": "Interview kab hai?? 😱",
+    "about_ig": "Interview ka time email se pakad ke calendar mein add karo.",
+    "about_yt": "Rolesetu interview emails se time pakad leta hai, jise calendar mein add kar sakte ho."
+  },
+  {
+    "name": "m28-autofill-b",
+    "hook": "Naam, email, phone… phir se? 😤",
+    "about_ig": "Rolesetu tumhare resume profile se job form ek click mein bhar deta hai.",
+    "about_yt": "Rolesetu ka Chrome extension tumhare resume profile se application form ek click mein bhar deta hai."
+  },
+  {
+    "name": "m29-saved-answers-b",
+    "hook": "Expected CTC? Har form mein 😩",
+    "about_ig": "Notice period, CTC, relocation: ek baar answer save karo, har form mein khud bhar jaata hai.",
+    "about_yt": "Notice period, salary, relocation jaise answers ek baar save karo; Rolesetu ka autofill har form mein bhar deta hai."
+  },
+  {
+    "name": "m30-ai-answer-b",
+    "hook": "\"Tell us about yourself\" 🫠",
+    "about_ig": "Write with AI: form ke sawaal ka answer sirf tumhare resume aur profile ke facts se. Tum padho, edit karo.",
+    "about_yt": "Rolesetu ka Write with AI job form ke sawaalon ka answer sirf tumhare profile ke facts se likhta hai."
+  },
+  {
+    "name": "m31-skill-check-b",
+    "hook": "50 applications, 0 calls 😶",
+    "about_ig": "Har job ki har skill: strong, partial ya missing, tumhare resume ke saath. Apply se pehle.",
+    "about_yt": "Rolesetu har job pe match score dikhata hai, aur har skill strong, partial ya missing."
+  },
+  {
+    "name": "m32-honest-score-b",
+    "hook": "Fake ATS score 🙃",
+    "about_ig": "Rolesetu ka score arithmetic hai, AI ka guess nahi: required skill 2 points, nice-to-have 1, partial aadha.",
+    "about_yt": "Rolesetu ka match score arithmetic se banta hai, AI guess se nahi, aur har skill ke saath dikhta hai."
+  },
+  {
+    "name": "m33-experience-b",
+    "hook": "Experience kitna chahiye?? 😩",
+    "about_ig": "Job zyada saal ka experience maange to Rolesetu batata hai kitna kam hai, apply se pehle.",
+    "about_yt": "Agar job tumhare resume se zyada experience maangti hai, Rolesetu ka score cap hota hai aur batata hai kitna kam hai."
+  },
+  {
+    "name": "m34-badge-b",
+    "hook": "Naukri pe 100 jobs, kaunsi fit? 🤔",
+    "about_ig": "Chrome extension LinkedIn, Naukri aur Indeed pe Apply button ke paas tumhara match score dikhata hai.",
+    "about_yt": "Rolesetu ka Chrome extension LinkedIn, Naukri, Indeed aur company career pages pe Apply ke paas match score dikhata hai."
+  },
+  {
+    "name": "m35-keywords-b",
+    "hook": "Postgres ya PostgreSQL? 🤔",
+    "about_ig": "Rolesetu dikhata hai job ke kaunse keywords tumhare resume mein nahi hain. Jo sach hai, tick karo.",
+    "about_yt": "Rolesetu job ke keywords tumhare resume se milata hai; tum jo sahi hai wo tick karte ho."
+  },
+  {
+    "name": "m36-own-pdf-b",
+    "hook": "Canva mein 2 ghante 😩",
+    "about_ig": "Rolesetu tumhari apni PDF mein hi badlav karta hai: same fonts, same layout. Template se kuch nahi banta.",
+    "about_yt": "Rolesetu tumhari apni resume PDF ko same fonts aur layout mein edit karta hai."
+  },
+  {
+    "name": "m37-no-fake-skills-b",
+    "hook": "Interview mein pakde gaye 😬",
+    "about_ig": "Rolesetu khud se koi skill add nahi karta, aur job titles, companies ya dates kabhi nahi badalta.",
+    "about_yt": "Rolesetu kabhi khud se skill add nahi karta; tum chunte ho ki kya sach hai."
+  },
+  {
+    "name": "m38-assistant-b",
+    "hook": "Word file phir se khulegi? 😩",
+    "about_ig": "Resume assistant ko plain words mein bolo. Wo sirf tumhare resume aur profile se kaam karta hai.",
+    "about_yt": "Rolesetu ke resume assistant ko plain words mein bolo; wo sirf tumhare resume aur profile ki baatein use karta hai."
+  },
+  {
+    "name": "m39-tracker-b",
+    "hook": "Excel sheet of applications 😵",
+    "about_ig": "Apply dabate hi job tracker mein save: saved, applied, interview, offer. Match score ke saath.",
+    "about_yt": "Rolesetu mein Apply dabate hi job tracker mein save hoti hai, uske match score ke saath."
+  },
+  {
+    "name": "m40-gmail-b",
+    "hook": "Interview invite miss ho gaya 😭",
+    "about_ig": "Gmail read-only: job emails pehchaan ke tracker khud update. Sirf sender, subject aur date save hote hain.",
+    "about_yt": "Rolesetu Gmail se job emails pehchanta hai (read-only) aur tracker ka status khud update karta hai."
+  },
+  {
+    "name": "m41-rejection-pattern-b",
+    "hook": "Pattern dikh raha hai? 👀",
+    "about_ig": "Rolesetu dekhta hai tumhari rejected jobs ne kya maanga jo profile mein nahi tha, aur batata hai kaunsi skill baar baar missing hai.",
+    "about_yt": "Rolesetu rejected jobs dekh ke batata hai kaunsi skills baar baar missing aa rahi hain."
+  },
+  {
+    "name": "m42-fresh-jobs-b",
+    "hook": "1000+ applicants already 😩",
+    "about_ig": "Fresh jobs: India mein pichhle 7 din mein post hui jobs, har subah update.",
+    "about_yt": "Rolesetu par India ki sirf pichhle 7 din ki jobs, har subah companies ki apni sites se."
+  },
+  {
+    "name": "m43-career-sites-b",
+    "hook": "Job portal pe purani jobs 🙃",
+    "about_ig": "Rolesetu har subah companies ki apni careers sites padhta hai: Workday, Greenhouse, Lever, Ashby aur aur bhi.",
+    "about_yt": "Rolesetu har subah Workday, Greenhouse, Lever, Ashby jaisi company career sites se jobs padhta hai."
+  },
+  {
+    "name": "m44-fit-jobs-b",
+    "hook": "Scroll scroll scroll 😵",
+    "about_ig": "Sirf wo jobs jo tumhare experience mein fit hon; stretch job pe saaf likha hota hai. Best match pehle.",
+    "about_yt": "Rolesetu sirf wo jobs dikhata hai jo tumhare experience mein fit hon, best match pehle."
+  },
+  {
+    "name": "m45-biggest-boost-b",
+    "hook": "Course pe course 😵",
+    "about_ig": "Har job card pe 'Biggest boost': wo ek missing skill jo tumhara score sabse zyada badhayegi.",
+    "about_yt": "Fresh jobs ke har card pe Biggest boost: wo missing skill jo score sabse zyada badhaye."
+  },
+  {
+    "name": "m46-filters-b",
+    "hook": "Hybrid job milegi? 🙏",
+    "about_ig": "Fresh jobs ko city aur work mode (hybrid, on-site) se filter karo.",
+    "about_yt": "Rolesetu ki fresh jobs ko city aur work mode se filter karo."
+  },
+  {
+    "name": "m47-company-apply-b",
+    "hook": "Apply kiya, gaya kahan? 🤷",
+    "about_ig": "Rolesetu ki fresh jobs pe apply seedha company ki apni careers site pe hota hai.",
+    "about_yt": "Fresh jobs pe tum seedha company ki apni careers site pe apply karte ho."
+  },
+  {
+    "name": "m48-fast-score-b",
+    "hook": "Itna lamba job description 😵",
+    "about_ig": "Job ka link ya description daalo, match score seconds mein: kaunsi skill hai, kaunsi nahi.",
+    "about_yt": "Rolesetu mein job link ya description daalo, match score seconds mein milta hai."
+  },
+  {
+    "name": "m49-empty-fields-b",
+    "hook": "Autofill = galat jagah 🤡",
+    "about_ig": "Rolesetu ka autofill sirf khaali fields bharta hai; jo tumne likha, wo kabhi nahi badalta.",
+    "about_yt": "Rolesetu autofill sirf khaali fields bharta hai aur tumhara likha kabhi nahi badalta."
+  },
+  {
+    "name": "m50-multi-step-b",
+    "hook": "Workday form again 💀",
+    "about_ig": "Lambe multi-step forms aur pop-up window wale forms bhi, Rolesetu autofill sab bharta hai.",
+    "about_yt": "Rolesetu autofill multi-step forms aur pop-up forms mein bhi kaam karta hai."
+  },
+  {
+    "name": "m51-learns-b",
+    "hook": "LinkedIn URL copy paste 😩",
+    "about_ig": "Jo answer autofill ke paas nahi tha aur tumne likha, wo agle form ke liye save ho jaata hai.",
+    "about_yt": "Rolesetu autofill seekhta hai: tumhara naya answer agle form ke liye save hota hai."
+  },
+  {
+    "name": "m52-side-panel-b",
+    "hook": "Sirf number se kya hoga? 🙄",
+    "about_ig": "Score pe click karo: har skill ka verdict, experience check, aur resume mein add karne wale keywords.",
+    "about_yt": "Rolesetu ke score pe click karo: side panel mein har skill, experience check aur keywords."
+  },
+  {
+    "name": "m53-free-b",
+    "hook": "Free trial khatam 💸",
+    "about_ig": "Free plan mein match score, autofill, tailored resume, tracker aur fresh jobs. Koi time limit nahi.",
+    "about_yt": "Rolesetu ka free plan: unlimited match score, autofill, resume tailoring, tracker aur fresh jobs, bina time limit."
+  },
+  {
+    "name": "m54-interview-calendar-b",
+    "hook": "Interview bhool gaya 💀",
+    "about_ig": "Interview ka time email se pakad ke calendar mein add karo.",
+    "about_yt": "Rolesetu interview emails se time pakad leta hai, jise calendar mein add kar sakte ho."
+  },
+  {
+    "name": "m55-autofill-c",
+    "hook": "Typing typing typing 🫠",
+    "about_ig": "Rolesetu tumhare resume profile se job form ek click mein bhar deta hai.",
+    "about_yt": "Rolesetu ka Chrome extension tumhare resume profile se application form ek click mein bhar deta hai."
+  },
+  {
+    "name": "m56-saved-answers-c",
+    "hook": "Relocate karoge? Haan bhai haan 😤",
+    "about_ig": "Notice period, CTC, relocation: ek baar answer save karo, har form mein khud bhar jaata hai.",
+    "about_yt": "Notice period, salary, relocation jaise answers ek baar save karo; Rolesetu ka autofill har form mein bhar deta hai."
+  },
+  {
+    "name": "m57-ai-answer-c",
+    "hook": "\"Why this company?\" 😭",
+    "about_ig": "Write with AI: form ke sawaal ka answer sirf tumhare resume aur profile ke facts se. Tum padho, edit karo.",
+    "about_yt": "Rolesetu ka Write with AI job form ke sawaalon ka answer sirf tumhare profile ke facts se likhta hai."
+  },
+  {
+    "name": "m58-skill-check-c",
+    "hook": "Kya kami hai mere resume mein? 🤔",
+    "about_ig": "Har job ki har skill: strong, partial ya missing, tumhare resume ke saath. Apply se pehle.",
+    "about_yt": "Rolesetu har job pe match score dikhata hai, aur har skill strong, partial ya missing."
+  },
+  {
+    "name": "m59-honest-score-c",
+    "hook": "Score kahan se aaya? 🤔",
+    "about_ig": "Rolesetu ka score arithmetic hai, AI ka guess nahi: required skill 2 points, nice-to-have 1, partial aadha.",
+    "about_yt": "Rolesetu ka match score arithmetic se banta hai, AI guess se nahi, aur har skill ke saath dikhta hai."
+  },
+  {
+    "name": "m60-experience-c",
+    "hook": "Apply karun ya nahi? 🤔",
+    "about_ig": "Job zyada saal ka experience maange to Rolesetu batata hai kitna kam hai, apply se pehle.",
+    "about_yt": "Agar job tumhare resume se zyada experience maangti hai, Rolesetu ka score cap hota hai aur batata hai kitna kam hai."
+  },
+  {
+    "name": "m61-badge-c",
+    "hook": "Easy Apply, easy reject 💀",
+    "about_ig": "Chrome extension LinkedIn, Naukri aur Indeed pe Apply button ke paas tumhara match score dikhata hai.",
+    "about_yt": "Rolesetu ka Chrome extension LinkedIn, Naukri, Indeed aur company career pages pe Apply ke paas match score dikhata hai."
+  },
+  {
+    "name": "m62-keywords-c",
+    "hook": "JS likha, job ne JavaScript maanga 🙃",
+    "about_ig": "Rolesetu dikhata hai job ke kaunse keywords tumhare resume mein nahi hain. Jo sach hai, tick karo.",
+    "about_yt": "Rolesetu job ke keywords tumhare resume se milata hai; tum jo sahi hai wo tick karte ho."
+  },
+  {
+    "name": "m63-own-pdf-c",
+    "hook": "Resume edit = format kharab 💀",
+    "about_ig": "Rolesetu tumhari apni PDF mein hi badlav karta hai: same fonts, same layout. Template se kuch nahi banta.",
+    "about_yt": "Rolesetu tumhari apni resume PDF ko same fonts aur layout mein edit karta hai."
+  },
+  {
+    "name": "m64-no-fake-skills-c",
+    "hook": "Jhooth wala resume? 🙅",
+    "about_ig": "Rolesetu khud se koi skill add nahi karta, aur job titles, companies ya dates kabhi nahi badalta.",
+    "about_yt": "Rolesetu kabhi khud se skill add nahi karta; tum chunte ho ki kya sach hai."
+  },
+  {
+    "name": "m65-assistant-c",
+    "hook": "Ek skill add karne mein 1 ghanta? 🫠",
+    "about_ig": "Resume assistant ko plain words mein bolo. Wo sirf tumhare resume aur profile se kaam karta hai.",
+    "about_yt": "Rolesetu ke resume assistant ko plain words mein bolo; wo sirf tumhare resume aur profile ki baatein use karta hai."
+  },
+  {
+    "name": "m66-tracker-c",
+    "hook": "HR ne call kiya, kaunsi company? 😅",
+    "about_ig": "Apply dabate hi job tracker mein save: saved, applied, interview, offer. Match score ke saath.",
+    "about_yt": "Rolesetu mein Apply dabate hi job tracker mein save hoti hai, uske match score ke saath."
+  },
+  {
+    "name": "m67-gmail-c",
+    "hook": "Status: pata nahi 🤷",
+    "about_ig": "Gmail read-only: job emails pehchaan ke tracker khud update. Sirf sender, subject aur date save hote hain.",
+    "about_yt": "Rolesetu Gmail se job emails pehchanta hai (read-only) aur tracker ka status khud update karta hai."
+  },
+  {
+    "name": "m68-rejection-pattern-c",
+    "hook": "10 rejections ke baad 😶",
+    "about_ig": "Rolesetu dekhta hai tumhari rejected jobs ne kya maanga jo profile mein nahi tha, aur batata hai kaunsi skill baar baar missing hai.",
+    "about_yt": "Rolesetu rejected jobs dekh ke batata hai kaunsi skills baar baar missing aa rahi hain."
+  },
+  {
+    "name": "m69-fresh-jobs-c",
+    "hook": "Reposted job ka chakkar 🙃",
+    "about_ig": "Fresh jobs: India mein pichhle 7 din mein post hui jobs, har subah update.",
+    "about_yt": "Rolesetu par India ki sirf pichhle 7 din ki jobs, har subah companies ki apni sites se."
+  },
+  {
+    "name": "m70-career-sites-c",
+    "hook": "Company ki site pe direct? 🤔",
+    "about_ig": "Rolesetu har subah companies ki apni careers sites padhta hai: Workday, Greenhouse, Lever, Ashby aur aur bhi.",
+    "about_yt": "Rolesetu har subah Workday, Greenhouse, Lever, Ashby jaisi company career sites se jobs padhta hai."
+  },
+  {
+    "name": "m71-fit-jobs-c",
+    "hook": "Fresher hoon, kya apply karun? 🤔",
+    "about_ig": "Sirf wo jobs jo tumhare experience mein fit hon; stretch job pe saaf likha hota hai. Best match pehle.",
+    "about_yt": "Rolesetu sirf wo jobs dikhata hai jo tumhare experience mein fit hon, best match pehle."
+  },
+  {
+    "name": "m72-biggest-boost-c",
+    "hook": "Upskill... par kya? 🤷",
+    "about_ig": "Har job card pe 'Biggest boost': wo ek missing skill jo tumhara score sabse zyada badhayegi.",
+    "about_yt": "Fresh jobs ke har card pe Biggest boost: wo missing skill jo score sabse zyada badhaye."
+  },
+  {
+    "name": "m73-filters-c",
+    "hook": "Ghar ke paas job? 🏠",
+    "about_ig": "Fresh jobs ko city aur work mode (hybrid, on-site) se filter karo.",
+    "about_yt": "Rolesetu ki fresh jobs ko city aur work mode se filter karo."
+  },
+  {
+    "name": "m74-company-apply-c",
+    "hook": "Sach mein hiring hai? 🤔",
+    "about_ig": "Rolesetu ki fresh jobs pe apply seedha company ki apni careers site pe hota hai.",
+    "about_yt": "Fresh jobs pe tum seedha company ki apni careers site pe apply karte ho."
+  },
+  {
+    "name": "m75-fast-score-c",
+    "hook": "Main fit hoon ya nahi? 🤔",
+    "about_ig": "Job ka link ya description daalo, match score seconds mein: kaunsi skill hai, kaunsi nahi.",
+    "about_yt": "Rolesetu mein job link ya description daalo, match score seconds mein milta hai."
+  },
+  {
+    "name": "m76-empty-fields-c",
+    "hook": "Phone number email mein? 💀",
+    "about_ig": "Rolesetu ka autofill sirf khaali fields bharta hai; jo tumne likha, wo kabhi nahi badalta.",
+    "about_yt": "Rolesetu autofill sirf khaali fields bharta hai aur tumhara likha kabhi nahi badalta."
+  },
+  {
+    "name": "m77-multi-step-c",
+    "hook": "Next, next, next… 😵",
+    "about_ig": "Lambe multi-step forms aur pop-up window wale forms bhi, Rolesetu autofill sab bharta hai.",
+    "about_yt": "Rolesetu autofill multi-step forms aur pop-up forms mein bhi kaam karta hai."
+  },
+  {
+    "name": "m78-learns-c",
+    "hook": "Graduation year kitni baar? 😤",
+    "about_ig": "Jo answer autofill ke paas nahi tha aur tumne likha, wo agle form ke liye save ho jaata hai.",
+    "about_yt": "Rolesetu autofill seekhta hai: tumhara naya answer agle form ke liye save hota hai."
+  },
+  {
+    "name": "m79-side-panel-c",
+    "hook": "Kaunse keywords add karun? 🤔",
+    "about_ig": "Score pe click karo: har skill ka verdict, experience check, aur resume mein add karne wale keywords.",
+    "about_yt": "Rolesetu ke score pe click karo: side panel mein har skill, experience check aur keywords."
+  },
+  {
+    "name": "m80-free-c",
+    "hook": "Job nahi, paise bhi nahi 😅",
+    "about_ig": "Free plan mein match score, autofill, tailored resume, tracker aur fresh jobs. Koi time limit nahi.",
+    "about_yt": "Rolesetu ka free plan: unlimited match score, autofill, resume tailoring, tracker aur fresh jobs, bina time limit."
+  }
+]

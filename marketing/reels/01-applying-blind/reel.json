@@ -1,0 +1,84 @@
+{
+  "voice": "en-IN-PrabhatNeural",
+  "rate": "+30%",
+  "music": true,
+  "lines": [
+    {
+      "scene": "hook",
+      "voice": "147 applications, zero interviews.",
+      "text": [
+        "147",
+        "applications",
+        "0 interviews"
+      ],
+      "captions": false
+    },
+    {
+      "scene": "blind",
+      "voice": "You're not unqualified, you're applying blind.",
+      "text": [
+        "You're not unqualified.",
+        "You're applying",
+        "BLIND"
+      ],
+      "captions": false
+    },
+    {
+      "scene": "jobpage",
+      "voice": "Now your match score sits right next to Apply.",
+      "text": [
+        "Frontend Engineer",
+        "Nimbus Labs · Bengaluru · Hybrid",
+        "62"
+      ]
+    },
+    {
+      "scene": "panel",
+      "voice": "Every skill: strong, partial, or missing.",
+      "text": [
+        "React:strong",
+        "TypeScript:strong",
+        "Node.js:partial",
+        "GraphQL:partial",
+        "Docker:missing",
+        "AWS:missing"
+      ]
+    },
+    {
+      "scene": "resume",
+      "voice": "Got the skill? Add it to your own PDF, same fonts.",
+      "text": [
+        "Same fonts. Same layout."
+      ]
+    },
+    {
+      "scene": "autofill",
+      "voice": "Autofill the whole form.",
+      "text": [
+        "Full name:Aarav Kumar",
+        "Email:aarav.k@gmail.com",
+        "Phone:+91 98765 43210",
+        "Notice period:30 days",
+        "Current CTC:8 LPA",
+        "Relocate?:Yes"
+      ]
+    },
+    {
+      "scene": "tracker",
+      "voice": "Gmail replies update your tracker by themselves.",
+      "text": [
+        "Nimbus Labs",
+        "Interview invite: Frontend Engineer"
+      ]
+    },
+    {
+      "scene": "cta",
+      "voice": "Rolesetu, free on Chrome, link in bio.",
+      "text": [
+        "Free on Chrome",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

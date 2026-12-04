@@ -1,0 +1,58 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m349.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v4634.mp4",
+        "start": 2,
+        "end": 6,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Course पे course, फिर भी reject?",
+      "caption": "Course pe course, phir bhi reject?",
+      "text": [
+        "Course pe course 😵"
+      ]
+    },
+    {
+      "scene": "matches",
+      "voice": "Rolesetu बताता है: biggest boost वाली skill.",
+      "caption": "Rolesetu batata hai: biggest boost wali skill.",
+      "text": [
+        "Best match first",
+        "All cities, Bengaluru 18, Chennai 16, Hyderabad 10",
+        "Orbit Pay|Posted today|67|DevOps Engineer L2|Hyderabad|fit|CI/CD, Docker|Jira|Jira +33",
+        "Kite Health|Posted 5 days ago|59|Software Engineer|Bengaluru|stretch|SQL, PostgreSQL|Power BI|Bash +8"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v39791.mp4",
+        "start": 2,
+        "end": 6,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "सीधा वही सीखो.",
+      "caption": "Seedha wahi seekho."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

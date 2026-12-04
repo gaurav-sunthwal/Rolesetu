@@ -1,0 +1,58 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m369.mp3",
+  "song_start": 12,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v11470.mp4",
+        "start": 1,
+        "end": 5,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "सिर्फ़ Bengaluru में job चाहिए.",
+      "caption": "Sirf Bengaluru mein job chahiye.",
+      "text": [
+        "Sirf Bengaluru mein job chahiye 📍"
+      ]
+    },
+    {
+      "scene": "matches",
+      "voice": "City और work mode से filter करो.",
+      "caption": "City aur work mode se filter karo.",
+      "text": [
+        "Best match first",
+        "All cities, Bengaluru 18, Chennai 16, Hyderabad 10",
+        "Orbit Pay|Posted today|67|DevOps Engineer L2|Hyderabad|fit|CI/CD, Docker|Jira|Jira +33",
+        "Kite Health|Posted 5 days ago|59|Software Engineer|Bengaluru|stretch|SQL, PostgreSQL|Power BI|Bash +8"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v24633.mp4",
+        "start": 1,
+        "end": 5,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Fresh jobs, सही jobs.",
+      "caption": "Fresh jobs, sahi jobs."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rolesetu Marketing</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --panel: #ffffff; --ink: #14161f; --muted: #6b7280; --line: #e5e7eb;
+    --primary: #2f5bea; --primary-ink: #ffffff; --soft: #eef2ff;
+    --ok: #16a34a; --ok-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7;
+    --bad: #e11d48; --bad-bg: #ffe4e6; --idle: #9ca3af;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117; --panel: #171a23; --ink: #e8eaf0; --muted: #9aa1b2; --line: #2a2f3d;
+      --primary: #6d8cff; --primary-ink: #0f1117; --soft: #1e2440;
+      --ok: #4ade80; --ok-bg: #12301f; --warn: #fbbf24; --warn-bg: #33270d;
+      --bad: #fb7185; --bad-bg: #3a1620; --idle: #4b5263;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 16px 24px; background: var(--panel); border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 2; }
+  h1 { font-size: 18px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  .spacer { flex: 1; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    border-radius: 10px; padding: 7px 14px; cursor: pointer; }
+  button:hover { border-color: var(--primary); }
+  button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  button.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; background: var(--soft); color: var(--primary); white-space: nowrap; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.idle { background: var(--line); color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .running .dot { animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .running .dot { animation: none; } }
+  main { display: grid; grid-template-columns: 380px 1fr; gap: 20px; padding: 20px 24px; max-width: 1500px; margin: 0 auto; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 12px 16px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 20px; min-width: 0; }
+  .pipeline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .step { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+  .step.done { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+  .step.now { background: var(--primary); color: var(--primary-ink); border-color: transparent; }
+  .arrow { color: var(--idle); font-size: 12px; }
+  .log { font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 420px; overflow: auto;
+    background: var(--bg); border-radius: 10px; padding: 10px; margin-top: 12px; }
+  .log div { padding: 2px 0; border-bottom: 1px dashed var(--line); word-break: break-word; }
+  .log .t { color: var(--muted); } .log .s { color: var(--primary); font-weight: 700; }
+  .runs { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .runs li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+  .runs li:hover, .runs li.sel { background: var(--soft); }
+  .chan { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; gap: 8px; }
+  .chan:last-child { border: 0; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tabs button[aria-selected="true"] { background: var(--soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .card .top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .card .hook { font-weight: 700; }
+  .card video, .card img { width: 100%; max-height: 420px; object-fit: contain; background: #000; border-radius: 10px; }
+  .card pre { white-space: pre-wrap; word-break: break-word; margin: 0; font: inherit; font-size: 13.5px; background: var(--bg); padding: 10px; border-radius: 10px; max-height: 260px; overflow: auto; }
+  .card textarea { width: 100%; min-height: 160px; font: inherit; font-size: 13.5px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .card label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .card .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .err { color: var(--bad); font-size: 13px; }
+  .empty { color: var(--muted); padding: 30px; text-align: center; border: 1px dashed var(--line); border-radius: 14px; }
+  .skeleton { height: 120px; border-radius: 14px; background: linear-gradient(90deg, var(--line), var(--bg), var(--line)); background-size: 200% 100%; animation: sh 1.2s infinite; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
+  #toast.show { opacity: 1; }
+  a { color: var(--primary); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rolesetu Marketing Agent</h1>
+  <span id="state" class="pill idle"><span class="dot"></span><span>Loading…</span></span>
+  <span id="waiting" class="pill" hidden></span>
+  <span class="spacer"></span>
+  <button id="run" title="Approvals, publishing, numbers. Writes drafts only after the plan hour.">Run now</button>
+  <button id="plan" class="primary" title="Also write today's missing drafts right now">Write today's posts</button>
+</header>
+
+<main>
+  <aside>
+    <section class="panel" aria-labelledby="live-h">
+      <h2 id="live-h">What the agent is doing</h2>
+      <div class="pipeline" id="pipeline"></div>
+      <div class="log" id="log" aria-live="polite"></div>
+    </section>
+    <section class="panel" aria-labelledby="runs-h">
+      <h2 id="runs-h">Runs</h2>
+      <ul class="runs" id="runs"></ul>
+    </section>
+    <section class="panel" aria-labelledby="ch-h">
+      <h2 id="ch-h">Channels</h2>
+      <div id="channels"></div>
+      <p class="meta" id="setup"></p>
+    </section>
+  </aside>
+
+  <section>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-scope="review" aria-selected="true">Waiting for you</button>
+      <button role="tab" data-scope="today" aria-selected="false">Today</button>
+      <button role="tab" data-scope="recent" aria-selected="false">Last 30 days</button>
+    </div>
+    <div id="drafts" class="cards"><div class="skeleton"></div><div class="skeleton"></div></div>
+
+    <section class="panel" style="margin-top:20px" aria-labelledby="perf-h">
+      <h2 id="perf-h">How posts did</h2>
+      <div class="scroll"><table id="perf"></table></div>
+    </section>
+    <section class="panel" aria-labelledby="ai-h">
+      <h2 id="ai-h">AI calls</h2>
+      <div class="scroll"><table id="ai"></table></div>
+    </section>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+const STEPS = ['start', 'approvals', 'publish', 'gather', 'plan', 'write', 'check', 'revise', 'produce', 'queue', 'metrics', 'done'];
+const LABEL = { instagram: 'Instagram Reel', youtube: 'YouTube Short', x: 'X post', linkedin: 'LinkedIn', reddit_reply: 'Reddit reply', reddit_post: 'Reddit post' };
+const STATUS = {
+  pending_review: ['Waiting for you', 'warn'], approved: ['Approved', ''], publishing: ['Publishing', ''],
+  posted: ['Posted', 'ok'], failed: ['Failed', 'bad'], rejected: ['Rejected', 'idle'], redo: ['Rewriting', ''], dropped: ['Dropped by fact-check', 'bad'],
+};
+// Statuses a person may post by hand (matches publisher._POSTABLE_BY_HAND).
+const POSTABLE = ['pending_review', 'approved', 'failed', 'rejected'];
+let scope = 'review', selectedRun = null, lastEventId = 0, followLatest = true, editing = new Set(), runEvents = [];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const time = (iso) => iso ? new Date(iso).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3500); }
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Marketing': '1', ...(opts.headers || {}) } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.detail || `The dashboard server answered ${res.status}. Is \`marketing web\` still running?`);
+  return body;
+}
+
+async function loadOverview() {
+  const o = await api('/api/overview');
+  const st = $('#state');
+  st.className = 'pill ' + (o.running ? 'running' : 'idle');
+  st.lastElementChild.textContent = o.running ? 'Working…' : 'Idle';
+  $('#run').disabled = $('#plan').disabled = o.running;
+  const w = $('#waiting'); w.hidden = !o.waiting; w.textContent = `${o.waiting} waiting for review`; w.className = 'pill warn';
+  $('#channels').innerHTML = o.channels.map((c) => `
+    <div class="chan"><span>${LABEL[c.name]}${c.slot ? ` <span class="meta">· ${c.slot}</span>` : ''}</span>
+      <span>${c.auto ? '<span class="pill">auto</span> ' : ''}${!c.enabled ? '<span class="pill idle">off</span>'
+        : c.ready ? '<span class="pill ok">connected</span>' : '<span class="pill warn">drafts only</span>'}
+        ${o.needs[c.name] ? `<span class="pill">needs ${o.needs[c.name]}</span>` : ''}</span></div>`).join('');
+  const missing = [];
+  if (!o.ai_ready) missing.push('AI key (LLM_API_KEY_1)');
+  if (!o.studio_ready) missing.push('video studio (pnpm install in studio/)');
+  if (!o.telegram) missing.push('Telegram (optional: approvals on your phone)');
+  $('#setup').textContent = (missing.length ? 'Not set up: ' + missing.join(', ') + '. ' : '') + `Drafts are written after ${o.plan_hour}:00 (${o.timezone}).`;
+  return o;
+}
+
+function renderPipeline(events, finished) {
+  const seen = new Set(events.map((e) => e.step));
+  const current = finished ? null : events.length ? events[events.length - 1].step : null;
+  $('#pipeline').innerHTML = STEPS.filter((s) => s !== 'revise' || seen.has('revise')).map((s, i, all) =>
+    `<span class="step ${s === current ? 'now' : seen.has(s) ? 'done' : ''}">${s}</span>${i < all.length - 1 ? '<span class="arrow">→</span>' : ''}`).join('');
+}
+
+async function loadRuns() {
+  const runs = await api('/api/runs');
+  if (followLatest && runs.length && runs[0].id !== selectedRun) { selectedRun = runs[0].id; lastEventId = 0; runEvents = []; $('#log').innerHTML = ''; }
+  $('#runs').innerHTML = runs.map((r) => `
+    <li class="${r.id === selectedRun ? 'sel' : ''}" data-run="${r.id}" tabindex="0">
+      <span>#${r.id} · ${esc(r.trigger)} · ${time(r.started_at)}</span>
+      <span class="pill ${r.status === 'done' ? 'ok' : r.status === 'failed' ? 'bad' : 'running'}">${r.status === 'running' ? '<span class="dot"></span>' : ''}${r.status}</span></li>`).join('')
+    || '<li class="meta">No runs yet. Press “Write today’s posts”.</li>';
+  if (!runs.length) { $('#log').innerHTML = '<div class="t">Nothing has run yet.</div>'; renderPipeline([], true); return; }
+  const run = runs.find((r) => r.id === selectedRun);
+  const events = await api(`/api/runs/${selectedRun}/events?after=${lastEventId}`);
+  const log = $('#log');
+  const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 30;
+  for (const e of events) {
+    lastEventId = e.id;
+    log.insertAdjacentHTML('beforeend', `<div><span class="t">${new Date(e.at).toLocaleTimeString()}</span> <span class="s">${esc(e.step)}</span> ${esc(e.message)}</div>`);
+  }
+  if (atBottom) log.scrollTop = log.scrollHeight;
+  runEvents.push(...events);
+  renderPipeline(runEvents, run && run.status !== 'running');
+}
+
+$('#runs').addEventListener('click', (ev) => {
+  const li = ev.target.closest('li[data-run]'); if (!li) return;
+  selectedRun = Number(li.dataset.run); followLatest = li === $('#runs').firstElementChild;
+  lastEventId = 0; runEvents = []; $('#log').innerHTML = ''; loadRuns();
+});
+
+function textOf(d) {
+  const p = d.payload;
+  if (d.channel === 'youtube') return `Title: ${p.title}\n\n${p.description}`;
+  if (d.channel === 'instagram' || d.channel === 'x') return p.caption;
+  if (d.channel === 'reddit_reply') return p.text;
+  if (d.channel === 'reddit_post') return `Title: ${p.title}\n\n${p.text}`;
+  return p.text;
+}
+
+function card(d) {
+  const [label, tone] = STATUS[d.status] || [d.status, ''];
+  const media = d.media ? (d.media.endsWith('.mp4')
+    ? `<video controls preload="metadata" src="/media/${encodeURIComponent(d.media)}"></video>`
+    : `<img alt="Post image" src="/media/${encodeURIComponent(d.media)}">`) : '';
+  const isEditing = editing.has(d.id);
+  const body = isEditing
+    ? d.editable.map((f) => `<label for="e-${d.id}-${f}">${f}</label><textarea id="e-${d.id}-${f}" data-field="${f}">${esc(d.payload[f])}</textarea>`).join('')
+    : `<pre>${esc(textOf(d))}</pre>`;
+  const thread = d.channel === 'reddit_reply' ? `<div class="meta">r/${esc(d.payload.subreddit)}: <a href="${esc(d.payload.permalink)}" target="_blank" rel="noopener">${esc(d.payload.thread_title)}</a></div>` : '';
+  const script = d.payload.script ? `<details><summary class="meta">Voiceover script</summary><pre>${esc(d.payload.script)}</pre></details>` : '';
+  const m = d.metrics ? `<div class="meta">👁 ${d.metrics.views ?? '–'} · ♥ ${d.metrics.likes ?? '–'} · 💬 ${d.metrics.comments ?? '–'} · ↗ ${d.metrics.shares ?? '–'} · 🔖 ${d.metrics.saves ?? '–'}</div>` : '';
+  const review = d.status === 'pending_review' ? (isEditing
+    ? `<button class="primary" data-act="save">Save</button><button data-act="cancel">Cancel</button>`
+    : `<button class="primary" data-act="approve">✅ Approve</button><button data-act="reject">❌ Reject</button><button data-act="redo">🔁 Another version</button><button data-act="edit">✏️ Edit</button>`) : '';
+  const postNow = POSTABLE.includes(d.status) && !isEditing
+    ? `<button class="${d.status === 'pending_review' ? '' : 'primary'}" data-act="publish" title="Post it to ${LABEL[d.channel]} right now, ignoring its scheduled time">🚀 Post now</button>` : '';
+  const actions = review + postNow;
+  return `<article class="card" data-id="${d.id}">
+    <div class="top"><span class="pill">${LABEL[d.channel]}</span><span class="pill ${tone}">${label}</span><span class="meta">${esc(d.pillar)}</span></div>
+    <div class="hook">${esc(d.hook)}</div>${thread}${media}${body}${script}
+    <div class="meta">${d.posted_at ? 'Posted ' + time(d.posted_at) : d.scheduled_for ? 'Goes out ' + time(d.scheduled_for) : ''}
+      ${d.external_url ? ` · <a href="${esc(d.external_url)}" target="_blank" rel="noopener">Open post</a>` : ''}</div>
+    ${m}${d.error ? `<div class="err">${esc(d.error)}</div>` : ''}${d.note ? `<div class="meta">Note: ${esc(d.note)}</div>` : ''}
+    <div class="actions">${actions}</div></article>`;
+}
+
+let lastDraftsJson = '';
+async function loadDrafts(force = false) {
+  const drafts = await api(`/api/drafts?scope=${scope}`);
+  const json = JSON.stringify(drafts);
+  if (!force && (json === lastDraftsJson || editing.size)) return;
+  lastDraftsJson = json;
+  const empty = { review: 'Nothing waiting for you. New drafts show up here.', today: 'Nothing written today yet.', recent: 'No drafts in the last 30 days.' }[scope];
+  $('#drafts').innerHTML = drafts.map(card).join('') || `<div class="empty">${empty}</div>`;
+  const posted = (await api('/api/drafts?scope=recent')).filter((d) => d.status === 'posted');
+  $('#perf').innerHTML = posted.length ? '<tr><th>Posted</th><th>Channel</th><th>Hook</th><th>Views</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Saves</th></tr>' +
+    posted.map((d) => `<tr><td>${time(d.posted_at)}</td><td>${LABEL[d.channel]}</td><td>${d.external_url ? `<a href="${esc(d.external_url)}" target="_blank" rel="noopener">${esc(d.hook)}</a>` : esc(d.hook)}</td>` +
+      ['views', 'likes', 'comments', 'shares', 'saves'].map((k) => `<td>${d.metrics?.[k] ?? '–'}</td>`).join('') + '</tr>').join('')
+    : '<tr><td class="meta">Nothing posted yet. Numbers appear a few hours after a post goes live.</td></tr>';
+}
+
+async function loadAi() {
+  const calls = await api('/api/llm-calls');
+  $('#ai').innerHTML = calls.length ? '<tr><th>When</th><th>Prompt</th><th>Model</th><th>Tokens in/out</th><th>Time</th><th>Result</th></tr>' +
+    calls.map((c) => `<tr><td>${time(c.at)}</td><td>${esc(c.prompt)}</td><td>${esc(c.model)}</td><td>${c.input_tokens ?? '–'} / ${c.output_tokens ?? '–'}</td><td>${(c.duration_ms / 1000).toFixed(1)}s</td><td>${c.ok ? '<span class="pill ok">ok</span>' : `<span class="pill bad" title="${esc(c.error)}">failed</span>`}</td></tr>`).join('')
+    : '<tr><td class="meta">No AI calls yet.</td></tr>';
+}
+
+$('#drafts').addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('button[data-act]'); if (!btn) return;
+  const id = btn.closest('.card').dataset.id, act = btn.dataset.act;
+  try {
+    if (act === 'edit') { editing.add(id); return loadDrafts(true); }
+    if (act === 'cancel') { editing.delete(id); return loadDrafts(true); }
+    if (act === 'publish') {
+      const d = JSON.parse(lastDraftsJson || '[]').find((x) => x.id === id);
+      const where = LABEL[d?.channel] || 'the channel';
+      const warn = d?.status === 'failed'
+        ? `\n\nIt failed before (${d.error || 'unknown error'}). Check ${where} first: if the failure happened mid-upload it may already be live.` : '';
+      if (!confirm(`Post this to ${where} now? It goes public.${warn}`)) return;
+    }
+    btn.disabled = true;
+    if (act === 'publish') {
+      const r = await api(`/api/drafts/${id}/publish`, { method: 'POST' });
+      toast(r.message);
+    } else if (act === 'save') {
+      const fields = {}; btn.closest('.card').querySelectorAll('textarea[data-field]').forEach((t) => { fields[t.dataset.field] = t.value; });
+      await api(`/api/drafts/${id}`, { method: 'PATCH', body: JSON.stringify({ fields }) });
+      editing.delete(id); toast('Saved. Approve it when ready.');
+    } else {
+      const r = await api(`/api/drafts/${id}/decision`, { method: 'POST', body: JSON.stringify({ decision: act }) });
+      toast(r.message);
+    }
+    await Promise.all([loadDrafts(true), loadOverview()]);
+  } catch (e) { toast(e.message); btn.disabled = false; }
+});
+
+document.querySelectorAll('[role=tab]').forEach((b) => b.addEventListener('click', () => {
+  scope = b.dataset.scope;
+  document.querySelectorAll('[role=tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  loadDrafts(true);
+}));
+
+async function start(planNow) {
+  try {
+    const r = await api('/api/run', { method: 'POST', body: JSON.stringify({ plan_now: planNow }) });
+    followLatest = true; toast(r.message + (planNow ? ' Writing and rendering takes a few minutes.' : ''));
+    setTimeout(tickUi, 600);
+  } catch (e) { toast(e.message); }
+}
+$('#run').addEventListener('click', () => start(false));
+$('#plan').addEventListener('click', () => start(true));
+
+async function tickUi() {
+  try { await Promise.all([loadOverview(), loadRuns(), loadDrafts(), loadAi()]); }
+  catch (e) { toast(e.message); }
+}
+tickUi();
+setInterval(tickUi, 2000);
+</script>
+</body>
+</html>

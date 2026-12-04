@@ -1,0 +1,60 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m282.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v32028.mp4",
+        "start": 3,
+        "end": 7,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Why do you want to join us... फिर से?",
+      "caption": "'Why do you want to join us'... phir se?",
+      "text": [
+        "\"Why do you want to join us?\" 😭"
+      ]
+    },
+    {
+      "scene": "aiwrite",
+      "voice": "एक click: answer तुम्हारे असली resume से.",
+      "caption": "Ek click: answer tumhare asli resume se.",
+      "text": [
+        "Why do you want to join Nimbus Labs?",
+        "I've spent 2 years building React dashboards at Brightloop. Your frontend role is the same work at a bigger scale, and my Next.js side project shows I ship fast.",
+        "2 years",
+        "React",
+        "Brightloop",
+        "Next.js"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v43831.mp4",
+        "start": 1,
+        "end": 5,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "कुछ भी made up नहीं.",
+      "caption": "Kuch bhi made up nahi."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

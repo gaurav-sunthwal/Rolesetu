@@ -1,0 +1,62 @@
+{
+  "voice": "en-IN-PrabhatNeural",
+  "rate": "+30%",
+  "music": true,
+  "lines": [
+    {
+      "scene": "stop",
+      "voice": "Stop. Don't hit Apply yet.",
+      "text": [
+        "Apply",
+        "STOP",
+        "Don't hit Apply yet."
+      ],
+      "captions": false
+    },
+    {
+      "scene": "jobpage",
+      "badge": "1/3",
+      "voice": "First, see your match score on any job, in seconds.",
+      "text": [
+        "Frontend Engineer",
+        "Nimbus Labs \u00b7 Bengaluru \u00b7 Hybrid",
+        "62"
+      ]
+    },
+    {
+      "scene": "panel",
+      "badge": "2/3",
+      "voice": "See every skill you're missing, before they reject you.",
+      "text": [
+        "React:strong",
+        "TypeScript:strong",
+        "Next.js:partial",
+        "Testing:partial",
+        "Docker:missing",
+        "AWS:missing"
+      ]
+    },
+    {
+      "scene": "matches",
+      "badge": "3/3",
+      "voice": "And get fresh jobs that fit you, every morning.",
+      "text": [
+        "Best match first",
+        "All cities, Bengaluru 18, Chennai 16, Hyderabad 10",
+        "Kite Health|Posted today|71|Frontend Developer|Bengaluru|fit|React, TypeScript|Jest|Jest +9",
+        "Orbit Pay|Posted 2 days ago|64|Software Engineer II|Hyderabad|stretch|React|AWS|AWS +12"
+      ]
+    },
+    {
+      "scene": "signup",
+      "voice": "All free. Make your account now, link in bio.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free \u00b7 no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}
