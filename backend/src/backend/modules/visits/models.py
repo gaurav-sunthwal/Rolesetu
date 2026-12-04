@@ -1,0 +1,25 @@
+"""One row per visitor per day on the website, for the admin panel's visitor count.
+
+`visitor` is a keyed hash of the address and browser for that one day. The address
+is never stored, and because the day is part of the hash, the same person cannot
+be followed from one day to the next.
+"""
+
+from datetime import date, datetime
+
+from sqlalchemy import Date, DateTime, Index, String, UniqueConstraint, func
+from sqlalchemy.orm import Mapped, mapped_column
+
+from backend.db.base import Base, IdMixin
+
+
+class SiteVisit(IdMixin, Base):
+    __tablename__ = "site_visits"
+    __table_args__ = (
+        UniqueConstraint("visitor", "day", name="uq_site_visits_visitor_day"),
+        Index("ix_site_visits_created", "created_at"),
+    )
+
+    visitor: Mapped[str] = mapped_column(String(64))
+    day: Mapped[date] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

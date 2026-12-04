@@ -31,6 +31,12 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
     ],
   },
   {
+    title: 'Counting visitors',
+    paragraphs: [
+      'To know how many people visit each day, your browser tells our server once a day that it opened this website. The server turns your IP address and browser name into a one-way code that only works for that day, and stores just the code and the date: never the address, and no cookie. Because the code changes every day, it cannot be used to follow you from one day to the next. These records are deleted after 90 days.',
+    ],
+  },
+  {
     title: 'The extension waiting list',
     paragraphs: [
       'If you ask to be told when the browser extension is released, we keep the email address you give us. We use it to confirm that you are on the list, and to send that one announcement. It is not added to any other list. To be taken off, write to the address below. A video on the home page is hosted by YouTube; nothing is loaded from YouTube until you press play.',

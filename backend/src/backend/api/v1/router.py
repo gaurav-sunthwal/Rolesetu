@@ -23,6 +23,7 @@ from backend.modules.social.router import router as social_router
 from backend.modules.tailoring.router import router as tailoring_router
 from backend.modules.throttle.service import limit_writes_by_ip
 from backend.modules.users.router import router as users_router
+from backend.modules.visits.router import router as visits_router
 from backend.modules.waitlist.router import router as waitlist_router
 
 # Every change, from anyone, counts against its address first (see throttle.service).
@@ -48,5 +49,6 @@ api_router.include_router(tailoring_router)
 api_router.include_router(inbox_router)
 api_router.include_router(previews_router)
 api_router.include_router(waitlist_router)
+api_router.include_router(visits_router)
 api_router.include_router(admin_router)
 api_router.include_router(social_router)
