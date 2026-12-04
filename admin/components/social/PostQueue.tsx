@@ -143,20 +143,66 @@ function TargetNumbers({ target }: { target: SocialTarget }) {
   );
 }
 
-function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPost) => void }) {
-  const [approving, setApproving] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [confirmUpload, setConfirmUpload] = useState(false);
-  const action = usePostAction();
-  const remove = useDeletePost();
+/**
+ * "Upload now": sends the reel straight away to every platform it is not up on
+ * yet, skipping the three-hour wait, after one confirmation. Nothing when it is up
+ * everywhere or being sent. `dark` styles it for the full-screen preview.
+ */
+function UploadNow({ post, dark = false }: { post: SocialPost; dark?: boolean }) {
+  const [confirming, setConfirming] = useState(false);
   const upload = useUploadNow();
-  const status = STATUS[post.status];
-  const error = action.error ?? remove.error ?? upload.error;
-  // Where it is not up yet: what "Upload now" sends to.
   const left = post.targets
     .filter((target) => target.status !== 'posted')
     .map((target) => PLATFORM_NAMES[target.platform]);
-  const canUpload = post.status !== 'publishing' && left.length > 0;
+  if (post.status === 'publishing' || left.length === 0) return null;
+
+  const go = dark
+    ? 'rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black hover:bg-zinc-200 disabled:opacity-60'
+    : primary;
+  const quiet = dark
+    ? 'rounded-lg px-3 py-1.5 text-sm font-semibold text-zinc-300 ring-1 ring-white/30 hover:bg-white/10'
+    : button;
+  return (
+    <div className="space-y-2">
+      {confirming ? (
+        <span className="flex flex-wrap items-center gap-2 text-sm">
+          Upload to {left.join(' and ')} now, without waiting 3 hours?
+          <button
+            onClick={() => upload.mutate(post.id, { onSettled: () => setConfirming(false) })}
+            disabled={upload.isPending}
+            className={go}
+          >
+            {upload.isPending ? 'Starting…' : 'Yes, upload now'}
+          </button>
+          <button onClick={() => setConfirming(false)} className={quiet}>
+            Cancel
+          </button>
+        </span>
+      ) : upload.isSuccess ? (
+        <p className={`text-sm ${dark ? 'text-emerald-300' : 'text-emerald-700'}`}>
+          Uploading to {left.join(' and ')} now.
+        </p>
+      ) : (
+        <button onClick={() => setConfirming(true)} className={go}>
+          Upload now
+        </button>
+      )}
+      {upload.error && (
+        <p role="alert" className={`text-sm ${dark ? 'text-red-300' : 'text-red-700'}`}>
+          {errorMessage(upload.error)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPost) => void }) {
+  const [approving, setApproving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const action = usePostAction();
+  const remove = useDeletePost();
+  const status = STATUS[post.status];
+  const error = action.error ?? remove.error;
 
   return (
     <li className="px-4 py-4">
@@ -229,26 +275,7 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
       </ul>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        {canUpload &&
-          (confirmUpload ? (
-            <span className="flex flex-wrap items-center gap-2 text-sm">
-              Upload to {left.join(' and ')} now, without waiting 3 hours?
-              <button
-                onClick={() => upload.mutate(post.id, { onSettled: () => setConfirmUpload(false) })}
-                disabled={upload.isPending}
-                className={primary}
-              >
-                {upload.isPending ? 'Starting…' : 'Yes, upload now'}
-              </button>
-              <button onClick={() => setConfirmUpload(false)} className={button}>
-                Cancel
-              </button>
-            </span>
-          ) : (
-            <button onClick={() => setConfirmUpload(true)} className={primary}>
-              Upload now
-            </button>
-          ))}
+        <UploadNow post={post} />
         {post.status === 'draft' && !approving && (
           <>
             <button onClick={() => setApproving(true)} className={primary}>
@@ -424,6 +451,7 @@ function FeedItem({
           {post.text}
         </p>
         <Chips post={post} />
+        <UploadNow post={post} dark />
       </div>
     </section>
   );
