@@ -400,6 +400,26 @@ async def retry(db: AsyncSession, *, admin: Admin, post_id: uuid.UUID) -> Social
     return await _read(db, post)
 
 
+async def prepare_upload_now(
+    db: AsyncSession, *, admin: Admin, post_id: uuid.UUID
+) -> SocialPostRead:
+    """Readies a post for "Upload now": anything that failed is tried again, and the
+    post is approved for now. Only the accounts it is not up on yet are sent to."""
+    post = await _get_post(db, post_id)
+    if post.status == "publishing":
+        raise ConflictError("This post is being sent right now.")
+    targets = [
+        target for target, _ in (await repository.targets_of(db, [post.id])).get(post.id, [])
+    ]
+    for target in targets:
+        if target.status == "failed":
+            target.status, target.error, target.attempts = "pending", None, 0
+    if not any(target.status == "pending" for target in targets):
+        raise ConflictError("This post is already up everywhere it was meant to go.")
+    post.status, post.scheduled_at, post.approved_by = "scheduled", datetime.now(UTC), admin.email
+    return await _read(db, post)
+
+
 async def delete_post(db: AsyncSession, *, admin: Admin, post_id: uuid.UUID) -> None:
     """Removes the post from the queue. A post already up stays on the platform."""
     post = await _get_post(db, post_id)
