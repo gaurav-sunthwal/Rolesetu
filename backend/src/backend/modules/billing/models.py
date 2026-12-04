@@ -30,8 +30,9 @@ class BillingOrder(IdMixin, TimestampMixin, Base):
         ),
     )
 
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
+    # Emptied, not deleted, when the account is deleted: payment records are kept.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     razorpay_order_id: Mapped[str] = mapped_column(String(64), unique=True)
     # Unique: one payment can never pay for two orders.
@@ -79,7 +80,7 @@ class BillingAdminAction(IdMixin, TimestampMixin, Base):
     )
 
     user_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), default=None
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), default=None
     )
     order_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("billing_orders.id", ondelete="SET NULL"), default=None
@@ -120,8 +121,9 @@ class BillingSubscription(IdMixin, TimestampMixin, Base):
         Index("ix_billing_subscriptions_status_updated", "status", "updated_at"),
     )
 
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
+    # Emptied, not deleted, when the account is deleted: payment records are kept.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     razorpay_subscription_id: Mapped[str] = mapped_column(String(64), unique=True)
     razorpay_plan_id: Mapped[str] = mapped_column(String(64))

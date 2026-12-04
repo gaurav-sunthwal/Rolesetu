@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlanCard } from '@/features/billing/components/plan-card';
 import { GmailCard } from '@/features/inbox/components/gmail-card';
+import { DeleteAccountCard } from '@/features/settings/components/delete-account-card';
 import { ExtensionCard } from '@/features/settings/components/extension-card';
 import { useExportData } from '@/features/settings/hooks';
 import { errorMessage } from '@/lib/api/client';
@@ -32,6 +33,7 @@ export function SettingsPage() {
         <GmailCard />
       </Suspense>
       <DataCard />
+      <DeleteAccountCard />
     </div>
   );
 }

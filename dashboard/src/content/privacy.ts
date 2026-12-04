@@ -101,7 +101,8 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
       'Your data is kept for as long as you have an account.',
       'You can download your profile, saved answers, applications and recent job checks as one file from Settings.',
       'You can delete your resume, saved answers and applications, and disconnect Gmail or the extension, from inside the app.',
-      'To delete your account and everything held about you, write to the address below from the email you signed up with. We will delete it within 30 days.',
+      'To delete your account and everything held about you, use Delete account at the bottom of Settings. It happens at once: your profile, resumes, applications, saved answers, job checks and extension data are removed, any autopay is cancelled, and Gmail access is revoked at Google. If you cannot sign in, write to the address below from the email you signed up with and we will delete it within 30 days.',
+      'Payment records (the order and payment ids, the amount and the dates your Pro covered) are kept after an account is deleted because tax law requires it, with your name and email removed.',
     ],
   },
   {

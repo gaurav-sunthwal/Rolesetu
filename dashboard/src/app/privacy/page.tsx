@@ -78,7 +78,8 @@ export default function Page() {
               <section>
                 <h2 className="text-xl font-medium tracking-tight">Contact</h2>
                 <p className="text-muted-foreground mt-3 text-pretty">
-                  Questions about this policy, or a request to delete your account, go to{' '}
+                  Questions about this policy, or a request to delete an account you cannot sign in
+                  to, go to{' '}
                   <a
                     href={`mailto:${SITE.contactEmail}`}
                     className="text-foreground underline underline-offset-4"
