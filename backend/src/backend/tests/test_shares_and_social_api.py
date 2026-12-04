@@ -625,7 +625,51 @@ async def test_nothing_new_goes_out_while_a_post_is_being_sent(
 
     # Another check at the same moment (the hourly timer, the wake-up, "Check now").
     assert await publisher.publish_due(datetime.now(UTC), only=ours) == 0
+    # "Upload now" does not start a second send alongside it either.
+    refused = await admin.post(f"{API}/admin/social/posts/{ours[1]}/upload-now")
+    assert refused.status_code == 409
     assert sent == []
+    await _set_status(ours[0], "scheduled")  # leave nothing "sending" for other tests
+
+
+async def _set_status(post_id: uuid.UUID, status: str) -> None:
+    async with get_sessionmaker()() as db:
+        await db.execute(
+            text("UPDATE social_posts SET status = :status WHERE id = :id"),
+            {"status": status, "id": post_id},
+        )
+        await db.commit()
+
+
+async def test_upload_now_skips_the_three_hour_wait(admin: AsyncClient, sent: list[str]) -> None:
+    account_id = await add_account(admin, "linkedin")
+    ours = await scheduled_posts(admin, account_id, ["first", "pushed"])
+    assert await publisher.publish_due(datetime.now(UTC), only=ours) == 1
+    assert sent == ["first"]
+
+    response = await admin.post(f"{API}/admin/social/posts/{ours[1]}/upload-now")
+    assert response.status_code == 202
+    assert sent == ["first", "pushed"]  # straight away, minutes after the last post
+
+
+async def test_upload_now_resends_only_where_it_failed(admin: AsyncClient, sent: list[str]) -> None:
+    account_id = await add_account(admin, "linkedin")
+    ours = await scheduled_posts(admin, account_id, ["missed"])
+    async with get_sessionmaker()() as db:
+        await db.execute(
+            text(
+                "UPDATE social_post_targets SET status = 'failed', attempts = 3,"
+                " error = 'expired' WHERE post_id = :id"
+            ),
+            {"id": ours[0]},
+        )
+        await db.commit()
+    await _set_status(ours[0], "failed")
+
+    assert (await admin.post(f"{API}/admin/social/posts/{ours[0]}/upload-now")).status_code == 202
+    assert sent == ["missed"]
+    again = await admin.post(f"{API}/admin/social/posts/{ours[0]}/upload-now")
+    assert again.status_code == 409  # already up everywhere
 
 
 async def test_reconnecting_an_account_puts_its_failed_posts_back_in_the_queue(

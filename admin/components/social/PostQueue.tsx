@@ -8,6 +8,7 @@ import { formatDateTime, timeAgo } from '@/lib/format';
 import {
   PLATFORM_NAMES,
   useDeletePost,
+  useUploadNow,
   usePostAction,
   useReorderQueue,
   useSchedulePost,
@@ -145,10 +146,17 @@ function TargetNumbers({ target }: { target: SocialTarget }) {
 function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPost) => void }) {
   const [approving, setApproving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmUpload, setConfirmUpload] = useState(false);
   const action = usePostAction();
   const remove = useDeletePost();
+  const upload = useUploadNow();
   const status = STATUS[post.status];
-  const error = action.error ?? remove.error;
+  const error = action.error ?? remove.error ?? upload.error;
+  // Where it is not up yet: what "Upload now" sends to.
+  const left = post.targets
+    .filter((target) => target.status !== 'posted')
+    .map((target) => PLATFORM_NAMES[target.platform]);
+  const canUpload = post.status !== 'publishing' && left.length > 0;
 
   return (
     <li className="px-4 py-4">
@@ -221,6 +229,26 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
       </ul>
 
       <div className="mt-3 flex flex-wrap gap-2">
+        {canUpload &&
+          (confirmUpload ? (
+            <span className="flex flex-wrap items-center gap-2 text-sm">
+              Upload to {left.join(' and ')} now, without waiting 3 hours?
+              <button
+                onClick={() => upload.mutate(post.id, { onSettled: () => setConfirmUpload(false) })}
+                disabled={upload.isPending}
+                className={primary}
+              >
+                {upload.isPending ? 'Starting…' : 'Yes, upload now'}
+              </button>
+              <button onClick={() => setConfirmUpload(false)} className={button}>
+                Cancel
+              </button>
+            </span>
+          ) : (
+            <button onClick={() => setConfirmUpload(true)} className={primary}>
+              Upload now
+            </button>
+          ))}
         {post.status === 'draft' && !approving && (
           <>
             <button onClick={() => setApproving(true)} className={primary}>
@@ -669,8 +697,18 @@ export function PostQueue({ onEdit }: { onEdit: (post: SocialPost) => void }) {
   const scheduled = waiting
     .filter((post) => post.status === 'scheduled' && post.scheduled_at)
     .sort((a, b) => Date.parse(a.scheduled_at ?? '') - Date.parse(b.scheduled_at ?? ''));
-  const pending = waiting.filter((post) => post.status !== 'scheduled');
   const done = posted.data?.pages.flatMap((page) => page.items) ?? [];
+  // shortcut: partly posted reels are found among the posted pages loaded so far,
+  // so an old one beyond them shows here only once Load more reaches it.
+  const failed = [...waiting, ...done].filter(
+    (post) =>
+      post.status === 'failed' ||
+      (post.status === 'partly_posted' &&
+        post.targets.some((target) => target.status === 'failed')),
+  );
+  const pending = waiting.filter((post) => post.status !== 'scheduled' && post.status !== 'failed');
+  // A reel opened from the Failed section shows its details there, not further down.
+  const selectedFailed = failed.some((post) => post.id === selectedId);
   const selected = [...waiting, ...done].find((post) => post.id === selectedId) ?? null;
   // The feed follows the page's order: up next, then what needs you, then what is posted.
   const watchable = [...scheduled, ...pending, ...done].filter((post) => post.video_url);
@@ -724,6 +762,31 @@ export function PostQueue({ onEdit }: { onEdit: (post: SocialPost) => void }) {
         <PreviewFeed posts={watchable} startId={previewId} onClose={() => setPreviewId(null)} />
       )}
       <Section
+        title="Failed"
+        count={failed.length}
+        note={
+          failed.length
+            ? 'Did not go up somewhere. Open one to see why, then Upload now.'
+            : 'Nothing failed.'
+        }
+      >
+        {failed.length > 0 && (
+          <div className={grid}>
+            {failed.map((post) => (
+              <ReelCard
+                key={post.id}
+                post={post}
+                selected={post.id === selectedId}
+                onSelect={() => select(post)}
+                onPreview={() => setPreviewId(post.id)}
+              />
+            ))}
+          </div>
+        )}
+        {selectedFailed && detail}
+      </Section>
+
+      <Section
         title="Up next"
         count={scheduled.length}
         note={
@@ -765,11 +828,7 @@ export function PostQueue({ onEdit }: { onEdit: (post: SocialPost) => void }) {
       </Section>
 
       {pending.length > 0 && (
-        <Section
-          title="Needs you"
-          count={pending.length}
-          note="Drafts to approve, and posts that failed."
-        >
+        <Section title="Needs you" count={pending.length} note="Drafts to approve.">
           <div className={grid}>
             {pending.map((post) => (
               <ReelCard
@@ -784,7 +843,7 @@ export function PostQueue({ onEdit }: { onEdit: (post: SocialPost) => void }) {
         </Section>
       )}
 
-      {detail}
+      {!selectedFailed && detail}
 
       <Section title="Posted" count={board.data?.posted_total ?? null} note="Newest first">
         {posted.isPending ? (

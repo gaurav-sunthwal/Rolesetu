@@ -8,7 +8,7 @@ from fastapi.responses import RedirectResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.core.config import get_settings
-from backend.core.exceptions import NotFoundError
+from backend.core.exceptions import ConflictError, NotFoundError
 from backend.core.pagination import Page
 from backend.db.session import get_db
 from backend.modules.admin.dependencies import Admin, get_admin
@@ -220,6 +220,26 @@ async def schedule_post(
         await db.commit()
         background_tasks.add_task(publisher.publish_due)
     return post
+
+
+@admin_router.post("/posts/{post_id}/upload-now", response_model=SocialPostRead, status_code=202)
+async def upload_now(
+    post_id: uuid.UUID,
+    background_tasks: BackgroundTasks,
+    admin: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> SocialPostRead:
+    """Sends this post now, skipping the three-hour wait, to every account it is not
+    up on yet. Never while another post is being sent: then it is next in line."""
+    post = await service.prepare_upload_now(db, admin=admin, post_id=post_id)
+    await db.commit()
+    if not await publisher.claim_now(post_id):
+        raise ConflictError(
+            "Another reel is uploading right now. Press Upload now again in a minute to"
+            " send this one; until then it waits in the queue."
+        )
+    background_tasks.add_task(publisher.send_claimed, post_id)
+    return post.model_copy(update={"status": "publishing"})
 
 
 @admin_router.post("/posts/{post_id}/unschedule", response_model=SocialPostRead)

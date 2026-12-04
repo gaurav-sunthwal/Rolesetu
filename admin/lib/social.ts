@@ -258,6 +258,13 @@ export function usePostAction() {
   );
 }
 
+/** Sends the post now, skipping the three-hour wait (never alongside another send). */
+export function useUploadNow() {
+  return useSocialMutation((id: string) =>
+    api<SocialPost>(`/admin/social/posts/${id}/upload-now`, { method: 'POST' }),
+  );
+}
+
 export function useDeletePost() {
   return useSocialMutation((id: string) =>
     api<void>(`/admin/social/posts/${id}`, { method: 'DELETE' }),

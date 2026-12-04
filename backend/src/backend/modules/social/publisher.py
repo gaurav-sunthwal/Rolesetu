@@ -213,6 +213,31 @@ async def publish_due(now: datetime | None = None, only: list[uuid.UUID] | None 
     return len(claimed)
 
 
+async def claim_now(post_id: uuid.UUID, now: datetime | None = None) -> bool:
+    """The admin's "Upload now": claims this post without the three-hour wait. Still
+    never while another post is being sent. False when it has to wait for that."""
+    now = now or datetime.now(UTC)
+    await _recover_stuck(now, None)
+    async with get_sessionmaker()() as db:
+        await db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": CLAIM_LOCK_KEY})
+        claimed = (
+            []
+            if await repository.any_publishing(db)
+            else (await repository.claim_due(db, now, 1, [post_id]))
+        )
+        await db.commit()
+    return bool(claimed)
+
+
+async def send_claimed(post_id: uuid.UUID) -> None:
+    """Sends a post `claim_now` took; runs after the response."""
+    try:
+        status = await publish_post(post_id, datetime.now(UTC))
+        logger.info("social post=%s -> %s (upload now)", post_id, status)
+    except Exception:
+        logger.exception("social post=%s could not be published", post_id)
+
+
 async def _read_numbers(account: SocialAccount, target: SocialPostTarget) -> Stats | None:
     token = decrypt_text(account.access_token)
     assert target.external_id
