@@ -214,10 +214,11 @@ async def schedule_post(
     be given a new time the same way."""
     post = await service.schedule(db, admin=admin, post_id=post_id, at=payload.at)
     if payload.at is None:
-        # "Post now" goes out straight away, not at the next check. Saved first,
-        # so the publisher finds it.
+        # "Post now" is checked straight away rather than at the next hourly check,
+        # but still waits its turn: one post at a time, three hours apart. Saved
+        # first, so the publisher finds it.
         await db.commit()
-        background_tasks.add_task(publisher.publish_due, only=[post_id], spaced=False)
+        background_tasks.add_task(publisher.publish_due)
     return post
 
 

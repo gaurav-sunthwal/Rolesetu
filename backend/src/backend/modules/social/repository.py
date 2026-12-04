@@ -2,7 +2,7 @@ import uuid
 from collections import defaultdict
 from datetime import datetime
 
-from sqlalchemy import and_, case, delete, exists, func, or_, select, update
+from sqlalchemy import and_, case, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -38,8 +38,8 @@ async def upsert_account(
     encrypted_token: str,
     expires_at: datetime | None,
     connected_by: str,
-) -> None:
-    """Adds the account, or refreshes its token if it was connected before."""
+) -> uuid.UUID:
+    """Adds the account, or refreshes its token if it was connected before. Returns its id."""
     values = {
         "name": name,
         "access_token": encrypted_token,
@@ -47,11 +47,35 @@ async def upsert_account(
         "connected_by": connected_by,
         "status": "active",
     }
-    await db.execute(
+    result = await db.execute(
         insert(SocialAccount)
         .values(id=uuid.uuid4(), platform=platform, external_id=external_id, **values)
         .on_conflict_do_update(index_elements=["platform", "external_id"], set_=values)
+        .returning(SocialAccount.id)
     )
+    return result.scalar_one()
+
+
+async def requeue_failed(db: AsyncSession, account_ids: list[uuid.UUID]) -> int:
+    """Puts every send that failed on these accounts back in the queue, keeping each
+    post's original time, so a reconnected account catches up on its own: oldest
+    first, one post at a time like the rest. Returns how many posts went back."""
+    if not account_ids:
+        return 0
+    result = await db.execute(
+        update(SocialPostTarget)
+        .where(SocialPostTarget.account_id.in_(account_ids), SocialPostTarget.status == "failed")
+        .values(status="pending", error=None, attempts=0)
+        .returning(SocialPostTarget.post_id)
+    )
+    post_ids = set(result.scalars())
+    if post_ids:
+        await db.execute(
+            update(SocialPost)
+            .where(SocialPost.id.in_(post_ids), SocialPost.status.in_(("failed", "partly_posted")))
+            .values(status="scheduled")
+        )
+    return len(post_ids)
 
 
 async def delete_account(db: AsyncSession, account_id: uuid.UUID) -> bool:
@@ -130,13 +154,10 @@ async def claim_due(
     now: datetime,
     limit: int,
     only: list[uuid.UUID] | None = None,
-    *,
-    started_only: bool = False,
 ) -> list[uuid.UUID]:
     """Takes the posts whose time has come, oldest first, marking them as being
     published. `only` narrows it to some posts (tests use it to leave real ones
-    alone). `started_only` takes only posts already sent to some account, waiting
-    to be retried on the others, so a retry is never held back by spacing.
+    alone).
 
     Rows another server is claiming at the same moment are skipped, not
     waited for, so two servers never publish the same post.
@@ -146,10 +167,6 @@ async def claim_due(
     )
     if only is not None:
         query = query.where(SocialPost.id.in_(only))
-    if started_only:
-        query = query.where(
-            exists().where(SocialPostTarget.post_id == SocialPost.id, SocialPostTarget.attempts > 0)
-        )
     result = await db.execute(
         query.order_by(SocialPost.scheduled_at)
         .limit(limit)
@@ -161,6 +178,14 @@ async def claim_due(
             update(SocialPost).where(SocialPost.id.in_(ids)).values(status="publishing")
         )
     return ids
+
+
+async def any_publishing(db: AsyncSession, only: list[uuid.UUID] | None = None) -> bool:
+    """Whether a post is being sent right now (among `only`, if given)."""
+    query = select(SocialPost.id).where(SocialPost.status == "publishing")
+    if only is not None:
+        query = query.where(SocialPost.id.in_(only))
+    return (await db.execute(query.limit(1))).first() is not None
 
 
 async def last_posted_at(db: AsyncSession, only: list[uuid.UUID] | None = None) -> datetime | None:

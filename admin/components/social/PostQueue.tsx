@@ -82,7 +82,7 @@ function ApproveControls({ post, onClose }: { post: SocialPost; onClose: () => v
         {confirmNow ? (
           <span className="flex items-center gap-2 text-sm">
             Publish to {post.targets.length} {post.targets.length === 1 ? 'account' : 'accounts'}{' '}
-            now?
+            now? It waits if another post went up in the last 3 hours.
             <button onClick={() => approve(null)} disabled={schedule.isPending} className={primary}>
               {schedule.isPending ? 'Approving…' : 'Yes, post now'}
             </button>

@@ -124,8 +124,9 @@ async def finish_connecting(db: AsyncSession, *, provider: Provider, code: str, 
         accounts = await youtube.exchange_code(code)
     else:
         accounts = await meta.exchange_code(code)
+    account_ids = []
     for account in accounts:
-        await repository.upsert_account(
+        account_id = await repository.upsert_account(
             db,
             platform=account.platform,
             external_id=account.external_id,
@@ -134,6 +135,9 @@ async def finish_connecting(db: AsyncSession, *, provider: Provider, code: str, 
             expires_at=account.expires_at,
             connected_by=email,
         )
+        account_ids.append(account_id)
+    # What failed on these accounts (an expired login, say) goes out again on its own.
+    await repository.requeue_failed(db, account_ids)
     return len(accounts)
 
 
