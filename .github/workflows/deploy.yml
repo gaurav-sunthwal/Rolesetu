@@ -117,32 +117,16 @@ jobs:
         with:
           ref: ${{ env.SHA }}
 
-      - uses: pnpm/action-setup@v4
-        with:
-          package_json_file: ${{ matrix.app }}/package.json
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: ${{ matrix.app }}/pnpm-lock.yaml
-
       # Pinned to the version you deploy with locally, so CI behaves the same.
       - name: Install the Vercel CLI
         run: npm install --global vercel@61.1.0
 
-      # Downloads the project's production settings and environment variables
-      # (the real NEXT_PUBLIC_* values) into .vercel/ on this throwaway machine.
-      - name: Pull production settings
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-
-      # Builds here, in CI, then uploads only the finished output (--prebuilt):
-      # what was built from this exact commit is what goes live.
-      - name: Build
-        run: vercel build --prod --token="$VERCEL_TOKEN"
-
+      # Uploads this commit's app folder and lets Vercel build it on its own servers,
+      # the same as a deploy by hand. Building there, not here, matters: values
+      # marked sensitive in Vercel (BACKEND_ORIGIN) are only readable by Vercel's
+      # own builds, so a build in CI would get them empty and fail.
       - name: Deploy
-        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        run: vercel deploy --prod --yes --token="$VERCEL_TOKEN"
 
       - name: Check the site answers
         run: |
