@@ -63,6 +63,9 @@ async def test_a_listed_email_that_is_not_verified_is_refused(
 
 async def test_an_admin_gets_in_and_sees_totals(admin: AsyncClient) -> None:
     assert (await admin.get(f"{ADMIN}/me")).json() == {"email": email_of(admin)}
+    # Signing in creates the admin's own user row, so the total counts at least one
+    # user even on an empty database (as in CI), not only on one with real users.
+    assert (await admin.get("/api/v1/users/me")).status_code == 200
     stats = (await admin.get(f"{ADMIN}/stats")).json()
     assert stats["users"] >= 1 and len(stats["daily"]) == 14
     assert stats["extension_connected"] >= stats["extension_active_week"] >= 0

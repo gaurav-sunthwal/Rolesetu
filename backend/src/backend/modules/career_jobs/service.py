@@ -84,9 +84,9 @@ def invalidate_user_cache(user_id: uuid.UUID) -> None:
     stale = [key for key in _cache if key[0] == user_id]
     for key in stale:
         del _cache[key]
-    stale_prev = [key for key in _previous if key[0] == user_id]
-    for key in stale_prev:
-        del _previous[key]
+    stale_prev = [prev_key for prev_key in _previous if prev_key[0] == user_id]
+    for prev_key in stale_prev:
+        del _previous[prev_key]
     # Cancel any in-progress scoring too.
     stale_runs = [key for key in _runs if key[0] == user_id]
     for key in stale_runs:
