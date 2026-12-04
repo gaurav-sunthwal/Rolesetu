@@ -4,19 +4,27 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { ActivityChart } from '@/components/ActivityChart';
 import { Icon } from '@/components/NavLinks';
 import { Card, ErrorNote, Skeleton } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { SOCIAL_ENABLED } from '@/lib/features';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { PLATFORM_NAMES, useSocialDashboard } from '@/lib/social';
-import type { BillingOverview, SocialPost, SocialPostPage, Stats } from '@/lib/types';
+import type {
+  BillingOverview,
+  DailyActivity,
+  SocialPost,
+  SocialPostPage,
+  Stats,
+} from '@/lib/types';
 
 const n = (value: number) => value.toLocaleString('en-IN');
 const clock = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' });
 
 const REELS_HREF = SOCIAL_ENABLED ? '/social' : '/marketing';
 const REELS_SHOWN = 8;
+const CHART_DAYS = 14;
 // The page is for a glance: keep the numbers fresh without a reload.
 const REFRESH_MS = 60_000;
 
@@ -58,40 +66,12 @@ function Stat({
   );
 }
 
-const STATUS: Record<SocialPost['status'], { label: string; tone: string }> = {
-  posted: { label: 'Posted', tone: 'text-good bg-green-50 ring-green-200' },
-  partly_posted: { label: 'Partly posted', tone: 'text-amber-800 bg-amber-50 ring-amber-200' },
-  failed: { label: 'Failed', tone: 'text-bad bg-red-50 ring-red-200' },
-  publishing: { label: 'Posting now', tone: 'text-ink-2 bg-raised ring-line' },
-  scheduled: { label: 'Scheduled', tone: 'text-ink-2 bg-raised ring-line' },
-  draft: { label: 'Not scheduled', tone: 'text-ink-3 bg-raised ring-line' },
-};
-
-const TARGET_MARK: Record<SocialPost['targets'][number]['status'], string> = {
-  posted: 'text-good',
-  failed: 'text-bad',
-  publishing: 'text-ink-2',
-  pending: 'text-ink-3',
-};
-
 const needsAttention = (post: SocialPost) =>
   post.status === 'failed' || post.status === 'partly_posted';
 
 function reelTitle(post: SocialPost): string {
   const first = (post.youtube_title || post.text).split('\n')[0]?.trim() ?? '';
   return first || 'Untitled post';
-}
-
-/** When it went out, or when it will. */
-function reelWhen(post: SocialPost): string | null {
-  const postedAt = post.targets
-    .map((target) => target.posted_at)
-    .filter((at): at is string => at !== null)
-    .sort()
-    .at(-1);
-  if (postedAt) return formatDateTime(postedAt);
-  if (post.status === 'scheduled' && post.scheduled_at) return formatDateTime(post.scheduled_at);
-  return null;
 }
 
 /** "Posted on Instagram, failed on YouTube", in a few words. */
@@ -173,66 +153,35 @@ function Attention({ stats, posts }: { stats?: Stats; posts?: SocialPost[] }) {
   );
 }
 
-/** The newest posts, each with whether it went out on every platform. */
-function Reels({ posts }: { posts: ReturnType<typeof useRecentPosts> }) {
+// Days are counted in UTC, the same as the Activity page.
+const daysAgo = (days: number) =>
+  new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+
+/** Sign-ups, job checks and applications per day: the same chart as the Activity page. */
+function Activity() {
+  const start = daysAgo(CHART_DAYS - 1);
+  const end = daysAgo(0);
+  const daily = useQuery({
+    queryKey: ['admin', 'daily', start, end],
+    queryFn: () => api<DailyActivity[]>('/admin/daily', { params: { start, end } }),
+  });
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-ink text-[15px] font-medium">Reels and posts</h2>
-          <p className="text-ink-3 mt-0.5 text-xs">Newest first: did each one go out?</p>
-        </div>
+        <h2 className="text-ink text-[15px] font-medium">Last {CHART_DAYS} days</h2>
         <Link
-          href={REELS_HREF}
+          href="/activity"
           className="text-ink-3 hover:text-ink -mr-1 shrink-0 rounded-md px-1 text-xs transition-colors duration-150"
         >
           View all
         </Link>
       </div>
-
-      {posts.isPending ? (
-        <div className="space-y-4" role="status" aria-label="Loading">
-          {[1, 2, 3].map((row) => (
-            <Skeleton key={row} className="h-10 w-full" />
-          ))}
-        </div>
-      ) : posts.isError ? (
-        <ErrorNote message={errorMessage(posts.error)} onRetry={() => void posts.refetch()} />
-      ) : posts.data.items.length === 0 ? (
-        <p className="text-ink-3 py-8 text-center text-sm">
-          No posts yet. Make one in{' '}
-          <Link href={REELS_HREF} className="text-ink underline">
-            Reels
-          </Link>
-          .
-        </p>
+      {daily.isPending ? (
+        <Skeleton className="h-[260px] w-full rounded-xl" />
+      ) : daily.isError ? (
+        <ErrorNote message={errorMessage(daily.error)} onRetry={() => void daily.refetch()} />
       ) : (
-        <ul className="divide-line divide-y">
-          {posts.data.items.map((post) => {
-            const status = STATUS[post.status];
-            const when = reelWhen(post);
-            return (
-              <li key={post.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start">
-                <div className="min-w-0 flex-1">
-                  <p className="text-ink truncate text-sm">{reelTitle(post)}</p>
-                  <p className="text-ink-3 mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                    {post.targets.map((target) => (
-                      <span key={target.id} className={TARGET_MARK[target.status]}>
-                        {PLATFORM_NAMES[target.platform]}: {target.status}
-                      </span>
-                    ))}
-                    {when && <span>{when}</span>}
-                  </p>
-                </div>
-                <span
-                  className={`shrink-0 self-start rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${status.tone}`}
-                >
-                  {status.label}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <ActivityChart days={daily.data} />
       )}
     </Card>
   );
@@ -346,7 +295,7 @@ function Dashboard() {
         </div>
       </section>
 
-      <Reels posts={posts} />
+      <Activity />
     </div>
   );
 }
