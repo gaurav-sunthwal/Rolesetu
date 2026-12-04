@@ -250,7 +250,12 @@ async def tick(
     """Called by the outside scheduler to wake the API: posts what is due and
     refreshes numbers, in the background. Off unless CRON_SECRET is set."""
     secret = get_settings().cron_secret
-    if not secret or not x_cron_secret or not hmac.compare_digest(secret, x_cron_secret):
+    # Compared as bytes: compare_digest raises on the non-ASCII text a caller could send.
+    if (
+        not secret
+        or not x_cron_secret
+        or not hmac.compare_digest(secret.encode(), x_cron_secret.encode())
+    ):
         raise NotFoundError("Not found.")
     background_tasks.add_task(publisher.tick)
     return {"started": True}

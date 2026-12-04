@@ -1,17 +1,32 @@
 """Who is calling, for the few routes that work without signing in."""
 
 import hashlib
+import hmac
 
 from fastapi import Request
+
+from backend.core.config import get_settings
+
+# Set by the dashboard's /api proxy (dashboard/src/proxy.ts) to PROXY_SECRET.
+PROXY_HEADER = "x-rolesetu-proxy"
+# Every request that did not come through the proxy shares this one address. Real
+# visitors always come through it; only scripts calling the API host directly do
+# not, and they must not be able to pick a fresh address for each request.
+UNPROXIED = "unproxied"
 
 
 def client_ip(request: Request) -> str:
     """The visitor's address, used only to rate limit them.
 
-    Behind the host's proxy the socket address is the proxy's. The proxy passes
-    the real one in X-Real-IP, or as the last entry of X-Forwarded-For (earlier
-    entries are whatever the caller chose to send).
+    The proxy puts the visitor's address in X-Real-IP. Anyone can send that
+    header, so it is believed only when the request also carries the proxy's
+    secret. Without PROXY_SECRET set (local development), it is believed as sent.
     """
+    secret = get_settings().proxy_secret
+    # Compared as bytes: compare_digest raises on non-ASCII text, which a caller could send.
+    sent = request.headers.get(PROXY_HEADER, "").encode()
+    if secret and not hmac.compare_digest(sent, secret.encode()):
+        return UNPROXIED
     real = request.headers.get("x-real-ip")
     if real:
         return real.strip()
