@@ -16,7 +16,7 @@ from backend.core.config import get_settings
 from backend.db.session import get_sessionmaker
 from backend.main import app
 from backend.modules.matches.models import Job, Match
-from backend.modules.social import publisher
+from backend.modules.social import publisher, repository
 from backend.modules.social.models import SocialAccount, SocialPost
 from backend.modules.social.platforms.base import PostRejectedError, Published
 from backend.tests.conftest import ClientFactory
@@ -425,7 +425,7 @@ async def test_a_reel_goes_to_instagram_and_youtube_and_is_measured(
     assert board["posted_total"] >= 1
 
 
-async def test_post_now_publishes_straight_away(
+async def test_post_now_is_checked_straight_away(
     admin: AsyncClient, no_storage: list[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     instagram_id = await add_account(admin, "instagram")
@@ -442,8 +442,18 @@ async def test_post_now_publishes_straight_away(
         return Published(url="https://instagram.example.com/2", external_id="m2")
 
     monkeypatch.setattr(publisher, "send_to_platform", fake_send)
-    await admin.post(f"{API}/admin/social/posts/{draft['id']}/schedule", json={})
-    assert sent == ["Now"]
+    checks: list[object] = []
+
+    async def fake_publish_due(*args: object, **kwargs: object) -> int:
+        checks.append((args, kwargs))
+        return 0
+
+    # Whether it goes out now depends on the whole queue (three hours since the last
+    # post); the spacing itself is tested on publish_due below.
+    monkeypatch.setattr(publisher, "publish_due", fake_publish_due)
+    scheduled = await admin.post(f"{API}/admin/social/posts/{draft['id']}/schedule", json={})
+    assert scheduled.json()["status"] == "scheduled"
+    assert checks == [((), {})]  # checked straight away, with no exceptions to spacing
 
 
 async def test_deleting_a_reel_post_removes_its_video(
@@ -573,34 +583,69 @@ async def test_posts_that_piled_up_go_out_one_at_a_time(
     assert await publisher.publish_due(now, only=ours) == 1
     assert sent == ["first"]  # the oldest, and only that one
 
-    # The next checks within two hours of it hold the rest back.
+    # The next checks within three hours of it hold the rest back.
     assert await publisher.publish_due(now + timedelta(minutes=10), only=ours) == 0
-    assert await publisher.publish_due(now + timedelta(minutes=110), only=ours) == 0
+    assert await publisher.publish_due(now + timedelta(minutes=170), only=ours) == 0
     assert sent == ["first"]
 
-    assert await publisher.publish_due(now + timedelta(hours=2, minutes=1), only=ours) == 1
+    assert await publisher.publish_due(now + timedelta(hours=3, minutes=1), only=ours) == 1
     assert sent == ["first", "second"]
 
 
-async def test_post_now_and_retries_are_not_held_back(admin: AsyncClient, sent: list[str]) -> None:
+async def test_a_retry_waits_its_turn_too(admin: AsyncClient, sent: list[str]) -> None:
     account_id = await add_account(admin, "linkedin")
-    first, second, third = await scheduled_posts(admin, account_id, ["one", "two", "three"])
+    ours = await scheduled_posts(admin, account_id, ["one", "two"])
 
     now = datetime.now(UTC)
-    ours = [first, second, third]
-    await publisher.publish_due(now, only=ours)
+    assert await publisher.publish_due(now, only=ours) == 1
     assert sent == ["one"]
 
-    # A post already sent to an account, waiting to retry the others, goes on.
+    # A post already tried once is still another post going up: it waits.
     async with get_sessionmaker()() as db:
         await db.execute(
             text("UPDATE social_post_targets SET attempts = 1 WHERE post_id = :id"),
-            {"id": third},
+            {"id": ours[1]},
         )
         await db.commit()
-    assert await publisher.publish_due(now + timedelta(minutes=10), only=ours) == 1
-    assert sent == ["one", "three"]
+    assert await publisher.publish_due(now + timedelta(minutes=20), only=ours) == 0
+    assert await publisher.publish_due(now + timedelta(hours=3, minutes=1), only=ours) == 1
+    assert sent == ["one", "two"]
 
-    # "Post now" is the admin's call: it is not spaced.
-    assert await publisher.publish_due(now + timedelta(minutes=20), only=ours, spaced=False) == 1
-    assert sent == ["one", "three", "two"]
+
+async def test_nothing_new_goes_out_while_a_post_is_being_sent(
+    admin: AsyncClient, sent: list[str]
+) -> None:
+    account_id = await add_account(admin, "linkedin")
+    ours = await scheduled_posts(admin, account_id, ["sending", "waiting"])
+    async with get_sessionmaker()() as db:
+        await db.execute(
+            text("UPDATE social_posts SET status = 'publishing' WHERE id = :id"), {"id": ours[0]}
+        )
+        await db.commit()
+
+    # Another check at the same moment (the hourly timer, the wake-up, "Check now").
+    assert await publisher.publish_due(datetime.now(UTC), only=ours) == 0
+    assert sent == []
+
+
+async def test_reconnecting_an_account_puts_its_failed_posts_back_in_the_queue(
+    admin: AsyncClient, sent: list[str]
+) -> None:
+    account_id = await add_account(admin, "linkedin")
+    ours = await scheduled_posts(admin, account_id, ["missed"])
+    async with get_sessionmaker()() as db:
+        await db.execute(
+            text(
+                "UPDATE social_post_targets SET status = 'failed', attempts = 3,"
+                " error = 'expired' WHERE post_id = :id"
+            ),
+            {"id": ours[0]},
+        )
+        await db.execute(
+            text("UPDATE social_posts SET status = 'failed' WHERE id = :id"), {"id": ours[0]}
+        )
+        assert await repository.requeue_failed(db, [account_id]) == 1
+        await db.commit()
+
+    assert await publisher.publish_due(datetime.now(UTC), only=ours) == 1
+    assert sent == ["missed"]
