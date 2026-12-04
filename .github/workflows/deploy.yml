@@ -95,9 +95,11 @@ jobs:
         include:
           - app: dashboard
             project_var: VERCEL_DASHBOARD_PROJECT_ID
+            token_secret: VERCEL_TOKEN_DASHBOARD
             url: https://rolesetu.vercel.app
           - app: admin
             project_var: VERCEL_ADMIN_PROJECT_ID
+            token_secret: VERCEL_TOKEN_ADMIN
             url: https://rolesetu-admin.vercel.app
     defaults:
       run:
@@ -105,9 +107,11 @@ jobs:
     env:
       # VARIABLES (vars.*) are plain settings, visible in logs. SECRETS (secrets.*)
       # are hidden: GitHub masks them as *** if they ever get printed.
+      # Each app has its own token, scoped to that one Vercel project, so a leaked
+      # token can only ever touch one site.
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars[matrix.project_var] }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_TOKEN: ${{ secrets[matrix.token_secret] }}
     steps:
       - uses: actions/checkout@v4
         with:
