@@ -17,6 +17,7 @@ from backend.modules.social.platforms.base import PostRejectedError
 from backend.modules.social.schemas import (
     ConnectUrl,
     ImageUploaded,
+    Platform,
     PostView,
     Provider,
     QueueOrder,
@@ -226,19 +227,20 @@ async def schedule_post(
 async def upload_now(
     post_id: uuid.UUID,
     background_tasks: BackgroundTasks,
+    platform: Platform | None = None,
     admin: Admin = Depends(get_admin),
     db: AsyncSession = Depends(get_db),
 ) -> SocialPostRead:
     """Sends this post now, skipping the three-hour wait, to every account it is not
-    up on yet. Never while another post is being sent: then it is next in line."""
-    post = await service.prepare_upload_now(db, admin=admin, post_id=post_id)
+    up on yet (or only those on `platform`). Never while another post is being sent."""
+    post = await service.prepare_upload_now(db, admin=admin, post_id=post_id, platform=platform)
     await db.commit()
     if not await publisher.claim_now(post_id):
         raise ConflictError(
             "Another reel is uploading right now. Press Upload now again in a minute to"
             " send this one; until then it waits in the queue."
         )
-    background_tasks.add_task(publisher.send_claimed, post_id)
+    background_tasks.add_task(publisher.send_claimed, post_id, platform)
     return post.model_copy(update={"status": "publishing"})
 
 

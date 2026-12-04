@@ -693,3 +693,40 @@ async def test_reconnecting_an_account_puts_its_failed_posts_back_in_the_queue(
 
     assert await publisher.publish_due(datetime.now(UTC), only=ours) == 1
     assert sent == ["missed"]
+
+
+async def test_upload_now_to_one_platform(
+    admin: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    linkedin_id = await add_account(admin, "linkedin")
+    youtube_id = await add_account(admin, "youtube")
+    ours = await scheduled_posts(admin, linkedin_id, ["both failed"])
+    async with get_sessionmaker()() as db:
+        await db.execute(
+            text(
+                "INSERT INTO social_post_targets (id, post_id, account_id, status, attempts)"
+                " VALUES (gen_random_uuid(), :post, :account, 'pending', 0)"
+            ),
+            {"post": ours[0], "account": youtube_id},
+        )
+        await db.execute(
+            text("UPDATE social_post_targets SET status = 'failed' WHERE post_id = :id"),
+            {"id": ours[0]},
+        )
+        await db.commit()
+    await _set_status(ours[0], "failed")
+
+    platforms: list[str] = []
+
+    async def fake_send(account: SocialAccount, post: SocialPost) -> Published:
+        platforms.append(account.platform)
+        return Published(url=f"https://{account.platform}.example.com/1", external_id="x")
+
+    monkeypatch.setattr(publisher, "send_to_platform", fake_send)
+    url = f"{API}/admin/social/posts/{ours[0]}/upload-now"
+
+    assert (await admin.post(url, params={"platform": "youtube"})).status_code == 202
+    assert platforms == ["youtube"]  # LinkedIn left alone
+    assert (await admin.post(url, params={"platform": "youtube"})).status_code == 409  # up there
+    assert (await admin.post(url, params={"platform": "linkedin"})).status_code == 202
+    assert platforms == ["youtube", "linkedin"]

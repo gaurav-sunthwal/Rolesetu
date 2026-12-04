@@ -144,17 +144,20 @@ function TargetNumbers({ target }: { target: SocialTarget }) {
 }
 
 /**
- * "Upload now": sends the reel straight away to every platform it is not up on
- * yet, skipping the three-hour wait, after one confirmation. Nothing when it is up
- * everywhere or being sent. `dark` styles it for the full-screen preview.
+ * "Upload to …" buttons: one per platform the reel is not up on yet (failed ones
+ * included), plus "Upload to all" when more than one is missing. Each sends straight
+ * away, skipping the three-hour wait, after one confirmation, and can be pressed
+ * again if it fails. `dark` styles them for the full-screen preview.
  */
 function UploadNow({ post, dark = false }: { post: SocialPost; dark?: boolean }) {
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<SocialPlatform | 'all' | null>(null);
   const upload = useUploadNow();
-  const left = post.targets
-    .filter((target) => target.status !== 'posted')
-    .map((target) => PLATFORM_NAMES[target.platform]);
-  if (post.status === 'publishing' || left.length === 0) return null;
+  const missing = [
+    ...new Set(
+      post.targets.filter((target) => target.status !== 'posted').map((target) => target.platform),
+    ),
+  ];
+  if (post.status === 'publishing' || missing.length === 0) return null;
 
   const go = dark
     ? 'rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black hover:bg-zinc-200 disabled:opacity-60'
@@ -162,30 +165,46 @@ function UploadNow({ post, dark = false }: { post: SocialPost; dark?: boolean })
   const quiet = dark
     ? 'rounded-lg px-3 py-1.5 text-sm font-semibold text-zinc-300 ring-1 ring-white/30 hover:bg-white/10'
     : button;
+  const nameOf = (choice: SocialPlatform | 'all') =>
+    choice === 'all'
+      ? missing.map((platform) => PLATFORM_NAMES[platform]).join(' and ')
+      : PLATFORM_NAMES[choice];
+  const choices: (SocialPlatform | 'all')[] = missing.length > 1 ? [...missing, 'all'] : missing;
+
   return (
     <div className="space-y-2">
       {confirming ? (
         <span className="flex flex-wrap items-center gap-2 text-sm">
-          Upload to {left.join(' and ')} now, without waiting 3 hours?
+          Upload to {nameOf(confirming)} now, without waiting 3 hours?
           <button
-            onClick={() => upload.mutate(post.id, { onSettled: () => setConfirming(false) })}
+            onClick={() =>
+              upload.mutate(
+                { id: post.id, platform: confirming === 'all' ? undefined : confirming },
+                { onSettled: () => setConfirming(null) },
+              )
+            }
             disabled={upload.isPending}
             className={go}
           >
             {upload.isPending ? 'Starting…' : 'Yes, upload now'}
           </button>
-          <button onClick={() => setConfirming(false)} className={quiet}>
+          <button onClick={() => setConfirming(null)} className={quiet}>
             Cancel
           </button>
         </span>
-      ) : upload.isSuccess ? (
-        <p className={`text-sm ${dark ? 'text-emerald-300' : 'text-emerald-700'}`}>
-          Uploading to {left.join(' and ')} now.
-        </p>
       ) : (
-        <button onClick={() => setConfirming(true)} className={go}>
-          Upload now
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {choices.map((choice) => (
+            <button key={choice} onClick={() => setConfirming(choice)} className={go}>
+              {choice === 'all' ? 'Upload to all' : `Upload to ${PLATFORM_NAMES[choice]}`}
+            </button>
+          ))}
+        </div>
+      )}
+      {upload.isSuccess && !confirming && (
+        <p className={`text-sm ${dark ? 'text-emerald-300' : 'text-emerald-700'}`}>
+          Uploading now. This updates in a moment.
+        </p>
       )}
       {upload.error && (
         <p role="alert" className={`text-sm ${dark ? 'text-red-300' : 'text-red-700'}`}>

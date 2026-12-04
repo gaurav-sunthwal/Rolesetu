@@ -258,10 +258,16 @@ export function usePostAction() {
   );
 }
 
-/** Sends the post now, skipping the three-hour wait (never alongside another send). */
+/**
+ * Sends the post now, skipping the three-hour wait (never alongside another send):
+ * to one platform, or to every platform it is not up on yet.
+ */
 export function useUploadNow() {
-  return useSocialMutation((id: string) =>
-    api<SocialPost>(`/admin/social/posts/${id}/upload-now`, { method: 'POST' }),
+  return useSocialMutation(({ id, platform }: { id: string; platform?: SocialPlatform }) =>
+    api<SocialPost>(`/admin/social/posts/${id}/upload-now`, {
+      method: 'POST',
+      params: platform ? { platform } : undefined,
+    }),
   );
 }
 

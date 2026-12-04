@@ -140,8 +140,9 @@ async def _publish_target(
         await db.commit()
 
 
-async def publish_post(post_id: uuid.UUID, now: datetime) -> str:
-    """Sends a claimed post to each account still waiting for it. Returns its new status."""
+async def publish_post(post_id: uuid.UUID, now: datetime, platform: str | None = None) -> str:
+    """Sends a claimed post to each account still waiting for it (only those on
+    `platform`, if given; the rest stay queued). Returns its new status."""
     sessionmaker = get_sessionmaker()
     async with sessionmaker() as db:
         post = await repository.get_post(db, post_id)
@@ -150,7 +151,7 @@ async def publish_post(post_id: uuid.UUID, now: datetime) -> str:
         targets = (await repository.targets_of(db, [post_id])).get(post_id, [])
 
     for target, account in targets:
-        if target.status == "pending":
+        if target.status == "pending" and platform in (None, account.platform):
             await _publish_target(post, target, account)
 
     status = outcome([target.status for target, _ in targets]) if targets else "failed"
@@ -229,10 +230,10 @@ async def claim_now(post_id: uuid.UUID, now: datetime | None = None) -> bool:
     return bool(claimed)
 
 
-async def send_claimed(post_id: uuid.UUID) -> None:
-    """Sends a post `claim_now` took; runs after the response."""
+async def send_claimed(post_id: uuid.UUID, platform: str | None = None) -> None:
+    """Sends a post `claim_now` took (to `platform` only, if given); runs after the response."""
     try:
-        status = await publish_post(post_id, datetime.now(UTC))
+        status = await publish_post(post_id, datetime.now(UTC), platform)
         logger.info("social post=%s -> %s (upload now)", post_id, status)
     except Exception:
         logger.exception("social post=%s could not be published", post_id)
