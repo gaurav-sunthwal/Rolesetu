@@ -1,5 +1,6 @@
 'use client';
 
+import { FirebaseError } from 'firebase/app';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -8,6 +9,24 @@ import { BrandMark, cardSurface } from '@/components/ui';
 import { errorMessage } from '@/lib/api';
 import { firebaseAuth } from '@/lib/firebase';
 import { useAdmin, useGoogleAccount } from '@/lib/session';
+
+/** What went wrong with Google sign-in, and what to do about it. Null: nothing to say. */
+function signInProblem(e: unknown): string | null {
+  const code = e instanceof FirebaseError ? e.code : '';
+  switch (code) {
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return null;
+    case 'auth/unauthorized-domain':
+      return `This address (${window.location.hostname}) is not allowed to sign in. Add it in Firebase → Authentication → Settings → Authorized domains, or open the panel on localhost.`;
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.';
+    case 'auth/network-request-failed':
+      return 'Could not reach Google. Check your connection and try again.';
+    default:
+      return `Could not sign in${code ? ` (${code})` : ''}. Try again.`;
+  }
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -26,8 +45,7 @@ export default function LoginPage() {
     try {
       await signInWithPopup(firebaseAuth, new GoogleAuthProvider());
     } catch (e) {
-      const message = e instanceof Error ? e.message : '';
-      setError(message.includes('popup-closed') ? null : 'Could not sign in. Try again.');
+      setError(signInProblem(e));
     } finally {
       setBusy(false);
     }

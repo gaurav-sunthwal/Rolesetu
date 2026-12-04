@@ -17,6 +17,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.modules.admin.models import OutreachEmail
 from backend.modules.applications.models import Application
 from backend.modules.errors.models import ErrorEvent
+from backend.modules.ext_events.models import ExtEvent
+from backend.modules.ext_installs.models import ExtInstall
 from backend.modules.extension.models import ExtensionToken
 from backend.modules.inbox.models import Integration
 from backend.modules.matches.models import Job, Match
@@ -24,6 +26,7 @@ from backend.modules.previews.models import JobPreview
 from backend.modules.profiles.models import Profile
 from backend.modules.resumes.models import ResumeFile
 from backend.modules.users.models import User
+from backend.modules.visits.models import SiteVisit
 from backend.modules.waitlist.models import WaitlistEntry
 
 Cursor = tuple[datetime, uuid.UUID] | None
@@ -78,6 +81,19 @@ async def dashboard(
         .scalar_subquery(),
         "job_checks_today": count(select(Match.id).where(Match.created_at > since)),
         "applications_today": count(select(Application.id).where(Application.created_at > since)),
+        # One row per visitor per calendar day, so someone who visits either side of
+        # midnight counts twice; close enough for a daily glance.
+        "visitors_today": count(select(SiteVisit.id).where(SiteVisit.created_at > since)),
+        # Signed-in people whose extension sent any event, and browsers with the
+        # extension that are not signed in but were active.
+        "extension_people_today": count(
+            select(ExtEvent.user_id).where(ExtEvent.created_at > since).distinct()
+        ),
+        "extension_browsers_unsigned_today": count(
+            select(ExtInstall.id).where(
+                ExtInstall.user_id.is_(None), ExtInstall.last_seen_at > since
+            )
+        ),
         "errors_today": count(select(ErrorEvent.id).where(ErrorEvent.created_at > since)),
         "previews_today": count(select(JobPreview.id).where(JobPreview.created_at > since)),
         "paid_reads_by_users": count(

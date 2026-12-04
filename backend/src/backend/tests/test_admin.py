@@ -73,6 +73,9 @@ async def test_an_admin_gets_in_and_sees_totals(admin: AsyncClient) -> None:
     assert stats["active_users_today"] >= 1
     assert stats["job_checks"] >= stats["job_checks_today"] >= 0
     assert stats["applications"] >= stats["applications_today"] >= 0
+    assert stats["visitors_today"] >= 0
+    assert stats["extension_people_today"] >= 0
+    assert stats["extension_browsers_unsigned_today"] >= 0
 
 
 async def test_each_dashboard_count_has_a_list_behind_it(

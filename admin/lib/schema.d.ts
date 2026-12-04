@@ -1308,6 +1308,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/public/visits': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Visit
+     * @description No sign-in: the website says it was opened today. Counted once per visitor per day.
+     */
+    post: operations['record_visit_api_v1_public_visits_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/me': {
     parameters: {
       query?: never;
@@ -2698,6 +2718,12 @@ export interface components {
       job_checks_today: number;
       /** Applications Today */
       applications_today: number;
+      /** Visitors Today */
+      visitors_today: number;
+      /** Extension People Today */
+      extension_people_today: number;
+      /** Extension Browsers Unsigned Today */
+      extension_browsers_unsigned_today: number;
       /** Previews Today */
       previews_today: number;
       /** Errors Today */
@@ -8498,6 +8524,24 @@ export interface operations {
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
         };
+      };
+    };
+  };
+  record_visit_api_v1_public_visits_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
