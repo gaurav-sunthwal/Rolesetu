@@ -13,6 +13,10 @@ TOKEN_PREFIX = "aa_ext_"
 # Recording every use would add a write to each request; once an hour is enough
 # to show the user whether the extension is still active.
 _TOUCH_EVERY = timedelta(hours=1)
+# A key nobody has used for this long stops working, so one left in a lost or
+# sold computer does not keep the account open for good. In daily use it never
+# expires; when it does, the extension forgets it and the dashboard reconnects.
+UNUSED_FOR = timedelta(days=90)
 
 
 def _hash(token: str) -> str:
@@ -50,6 +54,8 @@ async def user_for_token(db: AsyncSession, token: str) -> User | None:
         return None
     user, row = found
     now = datetime.now(UTC)
+    if (row.last_used_at or row.created_at) < now - UNUSED_FOR:
+        return None
     if row.last_used_at is None or row.last_used_at < now - _TOUCH_EVERY:
         row.last_used_at = now
     return user
