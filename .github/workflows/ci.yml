@@ -1,0 +1,200 @@
+# CI: every pull request and every push to main is checked on a fresh machine.
+#
+# How to read this file:
+#   on:    the TRIGGER, what starts a run
+#   jobs:  independent pieces that run IN PARALLEL, each on its own fresh runner (VM)
+#   steps: commands inside one job that run IN ORDER; the first failure stops the job
+#
+# A run is green only when every job is green. Branch protection on main then
+# refuses to merge anything that is not green.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Adds a "Run workflow" button in the Actions tab, for running it by hand.
+  workflow_dispatch:
+
+# A newer push to the same branch makes the older run pointless: cancel it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# The workflow only reads the code. It cannot push, comment or change settings.
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (lint, types, migrations, tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # A SERVICE CONTAINER: a throwaway Postgres that lives only for this job.
+    # Tests write real rows here and the whole database disappears afterwards,
+    # so they never touch production.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rolesetu
+        ports:
+          - 5432:5432
+        # Steps wait until Postgres answers before they start.
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Commands below run inside backend/ unless they say otherwise.
+    defaults:
+      run:
+        working-directory: backend
+
+    # Settings the app reads at startup. No secrets: no AI keys, no real database.
+    env:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/rolesetu
+      ENVIRONMENT: local
+
+    steps:
+      # 1. Get the code of the commit being checked.
+      - uses: actions/checkout@v4
+
+      # 2. Install uv. It reads backend/.python-version and installs Python 3.12 itself.
+      #    The cache keeps downloaded packages between runs, keyed on uv.lock.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      # 3. Install exactly what uv.lock says. --frozen fails if the lock is out of date,
+      #    instead of quietly installing different versions than your laptop has.
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      # 4. Cheapest checks first, so a typo fails in seconds, not after the tests.
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Formatting
+        run: uv run ruff format --check .
+
+      - name: Type check
+        run: uv run mypy src
+
+      # 5. Build the schema from nothing with every migration, the way a new
+      #    database would be. Proves the migration chain is unbroken.
+      - name: Apply migrations to an empty database
+        run: uv run alembic upgrade head
+
+      # 6. The test suite, against the throwaway database.
+      - name: Tests
+        run: uv run pytest
+
+  # The two Next.js apps have the same steps, so one job definition runs twice.
+  # This is a MATRIX: each entry becomes its own parallel job.
+  web:
+    name: Web (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # If one app fails, still finish the other, so you see every problem at once.
+      fail-fast: false
+      matrix:
+        app: [dashboard, admin]
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+
+    # Next.js bakes NEXT_PUBLIC_* values into the build, and the apps check them
+    # at startup. These are placeholders: the build only needs them to exist.
+    # The real values live in Vercel, not here.
+    env:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      BACKEND_ORIGIN: http://localhost:8000
+      NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ci-placeholder.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ci-placeholder
+      NEXT_PUBLIC_FIREBASE_APP_ID: "1:000000000000:web:ci"
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ci-placeholder.appspot.com
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # pnpm's version comes from "packageManager" in the app's package.json.
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ${{ matrix.app }}/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ${{ matrix.app }}/pnpm-lock.yaml
+
+      # Like uv --frozen: fail if pnpm-lock.yaml doesn't match package.json.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm run lint
+
+      # Next.js generates route types (like PageProps) that a fresh checkout
+      # doesn't have yet. Generate them, then check types.
+      - name: Type check
+        run: |
+          pnpm exec next typegen
+          pnpm run typecheck
+
+      # The same production build Vercel runs. If it fails here, it would fail there.
+      - name: Build
+        run: pnpm run build
+
+  extension:
+    name: Extension (types, tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: extension
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The extension's package.json names no pnpm version, so use the dashboard's.
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: dashboard/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: extension/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        run: pnpm run typecheck
+
+      - name: Tests
+        run: pnpm run test
+
+      # Builds the Chrome package. Keeping it as an ARTIFACT lets you download
+      # exactly what CI built from the run's page, for 7 days.
+      - name: Build
+        run: pnpm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-chrome-mv3
+          path: extension/dist/chrome-mv3
+          retention-days: 7
