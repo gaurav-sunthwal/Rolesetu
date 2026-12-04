@@ -78,6 +78,13 @@ jobs:
               echo "API is live on $SHA after $attempt checks."
               exit 0
             fi
+            # Render rebuilds only when backend/ changed. When the live API already runs
+            # the same backend code (a website- or admin-only push), there is nothing to wait for.
+            if [ -n "$live" ] && git cat-file -e "$live^{commit}" 2>/dev/null \
+              && git diff --quiet "$live" "$SHA" -- backend/; then
+              echo "API on $live already has this commit's backend code; no rebuild needed."
+              exit 0
+            fi
             echo "Check $attempt: live commit is '${live:-unreachable}', waiting for $SHA"
             sleep 10
           done
