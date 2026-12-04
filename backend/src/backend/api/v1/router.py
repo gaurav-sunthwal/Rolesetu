@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from backend.modules.activity.router import router as activity_router
 from backend.modules.admin.router import router as admin_router
@@ -21,10 +21,12 @@ from backend.modules.saved_answers.router import router as saved_answers_router
 from backend.modules.shares.router import router as shares_router
 from backend.modules.social.router import router as social_router
 from backend.modules.tailoring.router import router as tailoring_router
+from backend.modules.throttle.service import limit_writes_by_ip
 from backend.modules.users.router import router as users_router
 from backend.modules.waitlist.router import router as waitlist_router
 
-api_router = APIRouter(prefix="/api/v1")
+# Every change, from anyone, counts against its address first (see throttle.service).
+api_router = APIRouter(prefix="/api/v1", dependencies=[Depends(limit_writes_by_ip)])
 api_router.include_router(users_router)
 api_router.include_router(llm_keys_router)
 api_router.include_router(profiles_router)

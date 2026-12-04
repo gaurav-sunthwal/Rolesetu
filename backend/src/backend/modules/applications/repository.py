@@ -81,3 +81,17 @@ async def count_follow_ups_due(db: AsyncSession, user_id: uuid.UUID, before: dat
         )
     )
     return result.scalar_one()
+
+
+async def created_counts(
+    db: AsyncSession, user_id: uuid.UUID, minute_ago: datetime, day_ago: datetime
+) -> tuple[int, int]:
+    """Applications added in the last minute and the last day, in one query."""
+    result = await db.execute(
+        select(
+            func.count().filter(Application.created_at > minute_ago),
+            func.count().filter(Application.created_at > day_ago),
+        ).where(Application.user_id == user_id, Application.created_at > day_ago)
+    )
+    minute, day = result.one()
+    return int(minute), int(day)

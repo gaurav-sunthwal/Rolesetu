@@ -1,8 +1,10 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import pytest
 from httpx import AsyncClient
 
+from backend.modules.applications import service
 from backend.tests.conftest import ClientFactory
 
 BASE = "/api/v1/applications"
@@ -105,3 +107,33 @@ async def test_applications_are_private_to_their_owner(make_client: ClientFactor
     assert (await bob.delete(url)).status_code == 404
     assert (await bob.get(BASE)).json()["items"] == []
     assert (await alice.get(url)).json()["status"] == "saved"
+
+
+async def test_creating_too_fast_is_refused(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(service, "MAX_CREATES_PER_MINUTE", 2)
+    payloads = [{"role": f"Engineer {index}", "company": "Acme"} for index in range(3)]
+    statuses = [(await client.post(BASE, json=payload)).status_code for payload in payloads]
+    assert statuses == [201, 201, 429]
+    assert len((await client.get(BASE)).json()["items"]) == 2
+
+
+async def test_daily_limit_is_refused(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(service, "MAX_CREATES_PER_DAY", 1)
+    await _create(client)
+    refused = await client.post(BASE, json={"role": "Designer", "company": "Globex"})
+    assert refused.status_code == 429
+    assert "tomorrow" in refused.json()["detail"]
+
+
+async def test_a_retry_is_not_counted_against_the_limit(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(service, "MAX_CREATES_PER_MINUTE", 1)
+    headers = {"Idempotency-Key": "retry-limit"}
+    payload = {"role": "Engineer", "company": "Acme"}
+    first = await client.post(BASE, json=payload, headers=headers)
+    retried = await client.post(BASE, json=payload, headers=headers)
+    assert retried.status_code == 201
+    assert retried.json()["id"] == first.json()["id"]

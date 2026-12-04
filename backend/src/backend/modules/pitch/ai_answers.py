@@ -6,7 +6,7 @@ before the model is called and given back if the call fails.
 
 import re
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -42,6 +42,9 @@ class AiAnswer:
     # Claims taken out because nothing the user wrote or saved supports them.
     removed: list[str]
     usage: Usage
+    # Set instead of `text` when only the person can answer (see `offer_choices`).
+    choices: list[str] = field(default_factory=list[str])
+    ask: str = ""
 
 
 # What the model is shown of a profile and a posting. A short prompt answers sooner
@@ -111,6 +114,19 @@ def unsupported(text: str, sources: str) -> list[str]:
     return list(dict.fromkeys(flags))
 
 
+def honest_choices(choices: list[str], sources: str, limit: int) -> list[str]:
+    """Picks that claim nothing the user's data cannot back. A number is allowed: in a
+    pick it is the user's own choice (a salary, a date), not a claim about their past.
+    shortcut: only skills in the catalog are caught; the prompt keeps picks to
+    preferences, and the user reads each one before choosing it."""
+    kept = [
+        choice.strip()[:limit]
+        for choice in choices
+        if choice.strip() and all(_NUMBER.fullmatch(flag) for flag in unsupported(choice, sources))
+    ]
+    return list(dict.fromkeys(kept))[:4]
+
+
 def keep_supported(text: str, sources: str) -> tuple[str, list[str]]:
     """The text without any sentence making a claim `sources` cannot back."""
     kept: list[str] = []
@@ -161,6 +177,7 @@ async def write_answer(
     job_text: str,
     current: str,
     limit: int,
+    offer_choices: bool = False,
 ) -> AiAnswer:
     """Writes (or improves) the answer for one box and checks every claim in it
     against the user's own data. Spends one AI credit; a failure gives it back
@@ -187,11 +204,20 @@ async def write_answer(
 
     sources = "\n".join([profile, current, question, context, company or "", role or "", job_text])
     text, removed = keep_supported(written.answer, sources)
+    usage_now = Usage(left=balance.left, limit=balance.limit)
+    # The extension then asks the user for the facts (and offers picks). Older extensions
+    # put whatever text comes back into the box, so they still get the error.
+    if offer_choices and not text:
+        return AiAnswer(
+            text="",
+            removed=removed,
+            usage=usage_now,
+            choices=honest_choices(written.choices, sources, limit),
+            ask=written.ask.strip()[:120],
+        )
     if not text:
         raise ValidationFailedError(
             "Your profile does not have what this question asks, so AI could not answer it"
             " truthfully. Please type your answer."
         )
-    return AiAnswer(
-        text=text[:limit], removed=removed, usage=Usage(left=balance.left, limit=balance.limit)
-    )
+    return AiAnswer(text=text[:limit], removed=removed, usage=usage_now)

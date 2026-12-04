@@ -200,11 +200,14 @@ async def write_ai_answer(
         job_text=payload.job_text,
         current=payload.current,
         limit=payload.max_length,
+        offer_choices=payload.offer_choices,
     )
     return AiAnswerRead(
         text=answer.text,
         removed=answer.removed,
         usage=AiUsageRead(left=answer.usage.left, limit=answer.usage.limit),
+        choices=answer.choices,
+        ask=answer.ask,
     )
 
 

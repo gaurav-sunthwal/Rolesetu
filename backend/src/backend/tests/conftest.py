@@ -84,6 +84,21 @@ def _no_signup_alerts(request: pytest.FixtureRequest, monkeypatch: pytest.Monkey
     monkeypatch.setattr(users_service, "send_email", nothing)
 
 
+@pytest.fixture(autouse=True)
+def _no_write_limits(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test client shares one address, and the suite makes many changes a
+    minute. The site-wide write limit stays off, except in the tests about it.
+    """
+    if "write_limits" in request.keywords:
+        return
+    from backend.modules.throttle import service as throttle_service
+
+    async def nothing(*_: object, **__: object) -> None:
+        return None
+
+    monkeypatch.setattr(throttle_service, "count_write", nothing)
+
+
 @pytest.fixture
 async def make_client() -> AsyncGenerator[ClientFactory]:
     """Builds API clients, each signed in as its own throwaway user.
