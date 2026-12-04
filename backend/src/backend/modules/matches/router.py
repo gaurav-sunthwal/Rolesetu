@@ -50,7 +50,9 @@ async def create_match(
         db,
         user_id=user.id,
         payload=payload,
-        paid_reads=True if payload.jd_text is None else not current_user.via_extension,
+        # The extension has the page open and can send its text, so it never
+        # spends a paid page read, even when it sends only a link.
+        paid_reads=not current_user.via_extension,
         source=source,
     )
     match = started.match
