@@ -15,7 +15,7 @@ from backend.core.exceptions import ValidationFailedError
 from backend.modules.career_jobs import service, store
 from backend.modules.career_jobs.fit import fit_for
 from backend.modules.career_jobs.repository import same_job
-from backend.modules.career_jobs.schemas import CareerJobPage
+from backend.modules.career_jobs.schemas import CareerJobPage, CareerJobRead
 from backend.modules.career_jobs.store import Collection, StoredCompany, StoredJob
 from backend.modules.career_jobs.work_mode import WorkMode
 from backend.modules.profiles.schemas import ProfileRead
@@ -202,9 +202,7 @@ async def test_scored_jobs_show_before_the_run_finishes(monkeypatch: pytest.Monk
     user_id = uuid.uuid4()
     real = service._score
 
-    def slow(
-        profile: ProfileRead, job: StoredJob, candidate_years: float
-    ) -> service.CareerJobRead | None:
+    def slow(profile: ProfileRead, job: StoredJob, candidate_years: float) -> CareerJobRead | None:
         time.sleep(0.05)
         return real(profile, job, candidate_years)
 
@@ -234,9 +232,7 @@ async def test_an_older_list_stays_up_while_new_jobs_are_scored(
     assert first.scored_percent == 100
     real = service._score
 
-    def slow(
-        profile: ProfileRead, job: StoredJob, candidate_years: float
-    ) -> service.CareerJobRead | None:
+    def slow(profile: ProfileRead, job: StoredJob, candidate_years: float) -> CareerJobRead | None:
         time.sleep(0.05)
         return real(profile, job, candidate_years)
 

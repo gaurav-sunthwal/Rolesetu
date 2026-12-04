@@ -207,7 +207,12 @@ def _summary(match: Match, caps: list[scoring.Cap]) -> str | None:
     if field is not None and field.reason:
         return field.reason
     background = ((match.experience or {}).get("assessment") or {}).get("background")
-    if background and match.raw_score is not None and (match.score or 0) > match.raw_score:
+    if (
+        isinstance(background, str)
+        and background
+        and match.raw_score is not None
+        and (match.score or 0) > match.raw_score
+    ):
         return background
     biting = [cap for cap in caps if cap.reason and cap.limit < (match.raw_score or 0)]
     if biting:
