@@ -5,7 +5,7 @@ from typing import get_args
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.core.exceptions import NotFoundError
+from backend.core.exceptions import NotFoundError, RateLimitedError
 from backend.core.pagination import Page, decode_cursor, encode_cursor
 from backend.modules.applications import repository
 from backend.modules.applications.models import Application, ApplicationEvent
@@ -24,6 +24,9 @@ from backend.modules.matches import repository as matches_repository
 FOLLOW_UP_AFTER = timedelta(days=7)
 _SENT = ("applied", "replied", "interview", "offer", "rejected")
 _RESPONDED = ("replied", "interview", "offer", "rejected")
+# Far above what a person saves by hand (5 to 40 jobs a day), far below a script.
+MAX_CREATES_PER_MINUTE = 30
+MAX_CREATES_PER_DAY = 200
 
 
 def needs_follow_up(application: Application, now: datetime) -> bool:
@@ -104,6 +107,8 @@ async def create_application(
         if existing is not None:
             return await _load_detail(db, user_id, existing.id)
 
+    await _check_create_limits(db, user_id)
+
     job_id: uuid.UUID | None = None
     match_score: int | None = None
     if payload.match_id is not None:
@@ -145,6 +150,22 @@ async def create_application(
         return await _load_detail(db, user_id, existing.id)
 
     return await _load_detail(db, user_id, application.id)
+
+
+async def _check_create_limits(db: AsyncSession, user_id: uuid.UUID) -> None:
+    now = datetime.now(UTC)
+    in_minute, in_day = await repository.created_counts(
+        db, user_id, now - timedelta(minutes=1), now - timedelta(days=1)
+    )
+    if in_minute >= MAX_CREATES_PER_MINUTE:
+        raise RateLimitedError(
+            "You've saved a lot of jobs very quickly. Take a breather and try again in a minute."
+        )
+    if in_day >= MAX_CREATES_PER_DAY:
+        raise RateLimitedError(
+            f"You've added {MAX_CREATES_PER_DAY} applications today, the daily limit. "
+            "You can add more tomorrow."
+        )
 
 
 async def update_application(

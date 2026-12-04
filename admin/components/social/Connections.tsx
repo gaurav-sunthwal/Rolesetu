@@ -15,6 +15,11 @@ const PROVIDERS: { provider: SocialProvider; label: string; covers: string }[] =
     label: 'Facebook & Instagram',
     covers: 'Your Facebook Pages and the Instagram business accounts linked to them',
   },
+  {
+    provider: 'youtube',
+    label: 'YouTube',
+    covers: 'Your YouTube channel, for Shorts',
+  },
 ];
 
 const WARN_DAYS = 7;
@@ -39,6 +44,8 @@ function AccountRow({ account }: { account: SocialAccount }) {
         </p>
         <p className="text-xs text-zinc-500">
           Connected by {account.connected_by} on {formatDateTime(account.created_at)}
+          {account.followers !== null &&
+            ` · ${account.followers.toLocaleString()} ${account.platform === 'youtube' ? 'subscribers' : 'followers'}`}
         </p>
       </div>
       {expired ? (
@@ -97,7 +104,7 @@ export function Connections() {
   return (
     <Card>
       <div className="border-b border-zinc-200 px-4 py-3">
-        <h2 className="font-bold">Connected accounts</h2>
+        <h2 className="font-semibold">Connected accounts</h2>
         <p className="text-sm text-zinc-500">
           Posts go out through each platform&apos;s official API. Reconnecting an account refreshes
           its login.
@@ -109,7 +116,7 @@ export function Connections() {
         <ErrorNote message={errorMessage(overview.error)} onRetry={() => overview.refetch()} />
       ) : (
         <>
-          <div className="grid gap-3 p-4 sm:grid-cols-2">
+          <div className="grid gap-3 p-4 sm:grid-cols-3">
             {PROVIDERS.map(({ provider, label, covers }) => {
               const configured = overview.data.providers.find(
                 (item) => item.provider === provider,

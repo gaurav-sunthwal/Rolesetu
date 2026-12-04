@@ -3,9 +3,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-import { NavLinks } from '@/components/NavLinks';
+import { BottomTabs, NavGrid, NavLinks, useCurrentPageLabel } from '@/components/NavLinks';
+import { Badge, BrandMark, Skeleton, button } from '@/components/ui';
 import { firebaseAuth } from '@/lib/firebase';
 import { useAdmin, useApiTarget, useGoogleAccount } from '@/lib/session';
 
@@ -23,56 +24,144 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
   const account = useGoogleAccount();
   const admin = useAdmin(account?.uid ?? null);
   const apiTarget = useApiTarget();
+  const pageLabel = useCurrentPageLabel();
+  const [menuOpen, setMenuOpen] = useState(false);
   const turnedAway = account === null || admin.isError;
 
   useEffect(() => {
     if (turnedAway) router.replace('/login');
   }, [turnedAway, router]);
 
-  if (!account || turnedAway) {
-    return (
-      <div
-        className="flex min-h-dvh items-center justify-center"
-        role="status"
-        aria-label="Loading"
-      >
-        <div className="size-6 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-900 motion-reduce:animate-none" />
-      </div>
-    );
-  }
+  if (!account || turnedAway) return <BootScreen />;
 
   async function leave() {
     await signOut(firebaseAuth);
     queryClient.clear();
   }
 
+  const email = admin.data?.email ?? account.email;
+  const backendLabel = apiTarget.data && (
+    <p
+      className={`truncate text-xs ${apiTarget.data.local ? 'text-amber-700' : 'text-ink-3'}`}
+      title={apiTarget.data.url}
+    >
+      {apiTarget.data.local ? 'Local backend' : 'Production backend'}
+    </p>
+  );
+  const signOutButton = (
+    <button onClick={leave} className={`${button} h-8 shrink-0 px-3 text-xs`}>
+      Sign out
+    </button>
+  );
+
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="flex shrink-0 flex-col border-b border-zinc-200 bg-white px-4 py-6 md:sticky md:top-0 md:h-dvh md:w-60 md:border-r md:border-b-0">
-        <p className="px-2 text-xs font-bold tracking-widest text-blue-600 uppercase">Rolesetu</p>
-        <p className="px-2 text-lg font-black">Admin</p>
+    <div className="min-h-dvh md:flex">
+      <aside className="border-line bg-page hidden shrink-0 flex-col gap-8 overflow-y-auto border-r px-3 py-5 md:sticky md:top-0 md:flex md:h-dvh md:w-60">
+        <div className="flex h-8 items-center gap-2.5 px-2">
+          <BrandMark />
+          <p className="text-base font-semibold">Rolesetu</p>
+          <span className="text-ink-3 text-sm">Admin</span>
+        </div>
         <NavLinks />
-        <div className="mt-6 border-t border-zinc-200 px-2 pt-4 md:mt-auto">
-          <p className="truncate text-xs text-zinc-500" title={admin.data?.email}>
-            {admin.data?.email ?? account.email}
-          </p>
-          {apiTarget.data && (
-            <p
-              className={`mt-1 truncate text-xs font-semibold ${apiTarget.data.local ? 'text-amber-700' : 'text-zinc-500'}`}
-              title={apiTarget.data.url}
-            >
-              {apiTarget.data.local ? 'Local backend' : 'Production backend'}
+        <div className="border-line mt-auto flex items-center gap-2 border-t px-2 pt-4">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-medium" title={email ?? undefined}>
+              {email}
             </p>
-          )}
-          <button
-            onClick={leave}
-            className="mt-2 text-sm font-semibold text-zinc-700 hover:text-black"
-          >
-            Sign out
-          </button>
+            {backendLabel}
+          </div>
+          {signOutButton}
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-8 md:px-8">{children}</main>
+
+      <div className="min-w-0 flex-1">
+        <header className="border-line bg-page sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] md:hidden">
+          <div className="flex h-14 items-center gap-2.5 px-4">
+            <BrandMark />
+            <p className="min-w-0 flex-1 truncate font-medium">{pageLabel}</p>
+            {apiTarget.data?.local && <Badge tone="amber">Local</Badge>}
+          </div>
+        </header>
+        <main className="animate-rise mx-auto max-w-[1440px] px-4 pt-6 pb-28 md:px-8 md:py-8">
+          {children}
+        </main>
+      </div>
+
+      <BottomTabs onMore={() => setMenuOpen(true)} moreOpen={menuOpen} />
+      <MenuSheet open={menuOpen} onClose={() => setMenuOpen(false)}>
+        <NavGrid onNavigate={() => setMenuOpen(false)} />
+        <div className="border-line mt-6 flex items-center gap-3 border-t px-1 pt-4">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{email}</p>
+            {backendLabel}
+          </div>
+          {signOutButton}
+        </div>
+      </MenuSheet>
     </div>
+  );
+}
+
+/** Shown for the moment it takes to confirm who is signed in. */
+function BootScreen() {
+  return (
+    <div
+      className="flex min-h-dvh flex-col items-center justify-center gap-5"
+      role="status"
+      aria-label="Loading"
+    >
+      <BrandMark className="size-10 rounded-xl" />
+      <div className="h-0.5 w-24 overflow-hidden rounded-full">
+        <Skeleton className="h-0.5 w-full" />
+      </div>
+    </div>
+  );
+}
+
+/** Every page, in a sheet at the bottom of a phone screen. Escape, the backdrop, or a link closes it. */
+function MenuSheet({
+  open,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label="All pages"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="bg-page open:animate-rise m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-[20px] p-0 shadow-[0_-8px_24px_rgb(0_0_0/0.08)] backdrop:bg-black/30 md:hidden"
+    >
+      <div className="flex max-h-[88dvh] flex-col">
+        <div className="relative flex items-center justify-between px-5 pt-5 pb-3">
+          <span
+            className="absolute top-2 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-black/15"
+            aria-hidden
+          />
+          <p className="text-base font-medium">All pages</p>
+          <button type="button" onClick={onClose} className={`${button} h-8 px-3 text-xs`}>
+            Close
+          </button>
+        </div>
+        <div className="overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
+          {children}
+        </div>
+      </div>
+    </dialog>
   );
 }

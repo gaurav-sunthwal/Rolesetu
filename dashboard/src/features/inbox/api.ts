@@ -16,6 +16,12 @@ export async function getGmailConnectUrl(): Promise<string> {
   return data.url;
 }
 
+/** Finishes connecting with what Google's redirect brought back. Only works for the account that started it. */
+export async function connectGmail(body: Schemas['GmailConnect']): Promise<InboxStatus> {
+  const { data } = await api.post<InboxStatus>('/inbox/gmail/connect', body);
+  return data;
+}
+
 export async function disconnectGmail(): Promise<void> {
   await api.delete('/inbox/gmail');
 }

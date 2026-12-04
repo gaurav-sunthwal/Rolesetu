@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { ExtensionTimeline } from '@/components/ExtensionTimeline';
-import { Card, Empty, ErrorNote, Loading, PageHeader, td, th } from '@/components/ui';
+import { Card, Empty, ErrorNote, Loading, PageHeader, pillRow, td, th } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import type { InstallStats } from '@/lib/types';
@@ -33,8 +33,8 @@ const pct = (part: number, whole: number) =>
 function Metric({ label, value, note }: { label: string; value: string | number; note?: string }) {
   return (
     <Card className="p-5">
-      <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums">
+      <p className="text-xs font-medium text-zinc-500">{label}</p>
+      <p className="mt-1 text-3xl font-semibold tabular-nums">
         {typeof value === 'number' ? n(value) : value}
       </p>
       {note && <p className="mt-1 text-xs text-zinc-500">{note}</p>}
@@ -53,22 +53,14 @@ function Section({
 }) {
   return (
     <Card>
-      <h2 className="px-4 pt-4 font-bold">{title}</h2>
+      <h2 className="px-4 pt-4 font-semibold">{title}</h2>
       <p className="px-4 pb-3 text-sm text-zinc-500">{note}</p>
       {children}
     </Card>
   );
 }
 
-function Bar({
-  value,
-  max,
-  color = 'bg-blue-500',
-}: {
-  value: number;
-  max: number;
-  color?: string;
-}) {
+function Bar({ value, max, color = 'bg-accent' }: { value: number; max: number; color?: string }) {
   const width = max > 0 ? Math.max(2, Math.round((value * 100) / max)) : 0;
   return (
     <div className="h-2 flex-1 rounded-full bg-zinc-100" aria-hidden>
@@ -82,12 +74,15 @@ function Funnel({ steps }: { steps: InstallStats['funnel'] }) {
   return (
     <ol className="space-y-3 px-4 pb-4">
       {steps.map((step, index) => (
-        <li key={step.step} className="flex flex-wrap items-center gap-3 text-sm sm:flex-nowrap">
-          <span className="w-64 shrink-0">
+        <li
+          key={step.step}
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:flex-nowrap"
+        >
+          <span className="w-full sm:w-64 sm:shrink-0">
             {index + 1}. {step.label}
           </span>
           <Bar value={step.installs} max={first} />
-          <span className="w-36 shrink-0 text-right text-zinc-600 tabular-nums">
+          <span className="shrink-0 text-right text-zinc-600 tabular-nums sm:w-36">
             {n(step.installs)} · {pct(step.installs, first)}
           </span>
         </li>
@@ -162,7 +157,7 @@ function Recent({
               <td className={`${td} whitespace-nowrap`}>
                 <button
                   type="button"
-                  className="text-left font-medium text-blue-700 hover:underline"
+                  className="text-accent-ink text-left font-medium hover:underline"
                   onClick={() => onSelect(row.install_id)}
                   aria-pressed={selected === row.install_id}
                 >
@@ -179,7 +174,7 @@ function Recent({
               </td>
               <td className={td}>
                 {row.user_id ? (
-                  <Link href={`/users/${row.user_id}`} className="text-blue-700 hover:underline">
+                  <Link href={`/users/${row.user_id}`} className="text-accent-ink hover:underline">
                     {row.reached}
                   </Link>
                 ) : (
@@ -268,7 +263,7 @@ function WithoutAccount({
                   <td className={`${td} whitespace-nowrap`}>
                     <button
                       type="button"
-                      className="text-left font-medium text-blue-700 hover:underline"
+                      className="text-accent-ink text-left font-medium hover:underline"
                       onClick={() => onSelect(row.install_id)}
                       aria-pressed={selected === row.install_id}
                     >
@@ -361,7 +356,7 @@ function Versions({ rows }: { rows: InstallStats['versions_in_use'] }) {
         </svg>
         <div className="absolute inset-0 grid place-items-center text-center">
           <div>
-            <p className="text-2xl font-bold tabular-nums">{n(total)}</p>
+            <p className="text-2xl font-semibold tabular-nums">{n(total)}</p>
             <p className="text-xs text-zinc-500">browsers</p>
           </div>
         </div>
@@ -443,7 +438,7 @@ export default function ExtensionInstallsPage() {
         title="Installs"
         subtitle="What happens after someone installs the extension, whether or not they ever sign in. Followed by a random id per install; no names, no addresses."
       >
-        <div className="flex gap-2" role="group" aria-label="Period">
+        <div className={pillRow} role="group" aria-label="Period">
           {PRESETS.map((preset) => (
             <button
               key={preset.hours}

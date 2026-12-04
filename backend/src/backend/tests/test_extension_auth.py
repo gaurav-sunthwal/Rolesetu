@@ -1,8 +1,14 @@
 """The browser extension's key: what it can reach, and what it cannot."""
 
-from httpx import ASGITransport, AsyncClient
+from datetime import UTC, datetime, timedelta
 
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import update
+
+from backend.db.session import get_sessionmaker
 from backend.main import app
+from backend.modules.extension import service as extension_service
+from backend.modules.extension.models import ExtensionToken
 from backend.tests.conftest import ClientFactory
 
 BASE = "/api/v1/extension"
@@ -32,3 +38,20 @@ async def test_reconnecting_replaces_the_old_key(make_client: ClientFactory) -> 
     first = (await dashboard.post(f"{BASE}/connect")).json()["token"]
     second = (await dashboard.post(f"{BASE}/connect")).json()["token"]
     assert first != second
+
+
+async def test_a_key_left_unused_for_months_stops_working(make_client: ClientFactory) -> None:
+    dashboard = make_client()
+    token = (await dashboard.post(f"{BASE}/connect")).json()["token"]
+
+    async def works_after(days_unused: int) -> bool:
+        async with get_sessionmaker()() as db:
+            await db.execute(
+                update(ExtensionToken)
+                .where(ExtensionToken.token_hash == extension_service._hash(token))
+                .values(last_used_at=datetime.now(UTC) - timedelta(days=days_unused))
+            )
+            return await extension_service.user_for_token(db, token) is not None
+
+    assert await works_after(89)
+    assert not await works_after(91)

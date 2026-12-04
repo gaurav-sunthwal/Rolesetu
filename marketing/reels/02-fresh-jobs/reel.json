@@ -1,0 +1,57 @@
+{
+  "voice": "en-IN-PrabhatNeural",
+  "rate": "+30%",
+  "music": true,
+  "lines": [
+    {
+      "scene": "stale",
+      "voice": "That job you just applied to? It closed weeks ago.",
+      "text": [
+        "That job you just applied to?",
+        "Frontend Developer|Talentline Jobs · Reposted|Posted 34 days ago|1,200+ applicants",
+        "React Developer|QuickHire Board|Posted 2 months ago|900+ applicants",
+        "Software Engineer|JobNest|Posted 21 days ago|2,000+ applicants"
+      ],
+      "captions": false
+    },
+    {
+      "scene": "sources",
+      "voice": "Rolesetu reads company career pages every morning.",
+      "text": ["Every morning", "Workday", "Greenhouse", "Lever", "Ashby", "Company sites"]
+    },
+    {
+      "scene": "fresh",
+      "voice": "Only jobs posted this week.",
+      "text": [
+        "Posted in the last 7 days",
+        "Backend Engineer|Today|fresh",
+        "Data Analyst|26 days ago|old",
+        "DevOps Engineer L2|2 days ago|fresh",
+        "Java Developer|2 months ago|old",
+        "Software Engineer II|5 days ago|fresh",
+        "QA Engineer|19 days ago|old"
+      ]
+    },
+    {
+      "scene": "matches",
+      "voice": "Only roles that fit your experience, best match first.",
+      "text": [
+        "Best match first",
+        "All cities, Bengaluru 18, Chennai 16, Hyderabad 10",
+        "Orbit Pay|Posted today|67|DevOps Engineer L2|Hyderabad|fit|CI/CD, Docker|Jira|Jira +33",
+        "Kite Health|Posted 5 days ago|59|Software Engineer|Bengaluru|stretch|SQL, PostgreSQL|Power BI|Bash +8"
+      ]
+    },
+    {
+      "scene": "apply",
+      "voice": "Then apply straight on the company's own site.",
+      "text": ["careers.orbitpay.com/jobs/1842", "Orbit Pay · Careers", "DevOps Engineer L2", "Hyderabad · Posted today", "Straight from the company"]
+    },
+    {
+      "scene": "cta",
+      "voice": "Fresh jobs, free on Rolesetu. Link in bio.",
+      "text": ["Fresh jobs · Free", "link in bio"],
+      "captions": false
+    }
+  ]
+}

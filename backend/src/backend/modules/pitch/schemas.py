@@ -51,6 +51,8 @@ class AiAnswerRequest(BaseModel):
     current: Annotated[str, StringConstraints(max_length=5000)] = ""
     # The box's own limit (its maxlength), when it has one.
     max_length: int = Field(default=2000, ge=20, le=5000)
+    # The extension can show picks when only the user can answer; older ones cannot.
+    offer_choices: bool = False
 
 
 class AiUsageRead(BaseModel):
@@ -66,3 +68,7 @@ class AiAnswerRead(BaseModel):
     # Claims the check took out because nothing the user wrote or saved backs them.
     removed: list[str]
     usage: AiUsageRead
+    # When only the user can answer (salary, notice period), `text` is "" and these are
+    # set: ready answers to pick, and what to type for AI to polish.
+    choices: list[str] = []
+    ask: str = ""

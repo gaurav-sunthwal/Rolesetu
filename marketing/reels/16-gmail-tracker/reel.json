@@ -1,0 +1,56 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m738.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v39780.mp4",
+        "start": 8,
+        "end": 12,
+        "audio": false,
+        "focus": 28
+      },
+      "voice": "Interview mail आया... पर किस job का?",
+      "caption": "Interview mail aaya... par kis job ka?",
+      "text": [
+        "Interview mail aaya… kis job ka? 😅"
+      ]
+    },
+    {
+      "scene": "tracker",
+      "voice": "Gmail reply आते ही, tracker खुद update.",
+      "caption": "Gmail reply aate hi, tracker khud update.",
+      "text": [
+        "Nimbus Labs",
+        "Interview invite: Frontend Engineer"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v39782.mp4",
+        "start": 2,
+        "end": 6,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "सब एक जगह.",
+      "caption": "Sab ek jagah."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

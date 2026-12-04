@@ -94,7 +94,7 @@ export function OrdersTable({
                         href={order.razorpay_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="ml-2 text-xs text-blue-700 hover:underline"
+                        className="text-accent-ink ml-2 text-xs hover:underline"
                       >
                         Razorpay ↗
                       </a>

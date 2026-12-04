@@ -32,8 +32,8 @@ const FILTERS = [
 function Metric({ label, value, note }: { label: string; value: string | number; note?: string }) {
   return (
     <Card className="p-5">
-      <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums">{value}</p>
+      <p className="text-xs font-medium text-zinc-500">{label}</p>
+      <p className="mt-1 text-3xl font-semibold tabular-nums">{value}</p>
       {note && <p className="mt-1 text-xs text-zinc-500">{note}</p>}
     </Card>
   );
@@ -191,7 +191,7 @@ function Orders() {
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-        <h2 className="mr-auto font-bold">Payments and given months</h2>
+        <h2 className="mr-auto font-semibold">Payments and given months</h2>
         {FILTERS.map((option) => (
           <button
             key={option.label}
@@ -282,7 +282,7 @@ export default function BillingPage() {
           </div>
 
           <Card>
-            <h2 className="border-b border-zinc-200 px-4 py-3 font-bold">Prices</h2>
+            <h2 className="border-b border-zinc-200 px-4 py-3 font-semibold">Prices</h2>
             {data.plans.length === 0 ? (
               <Empty>No plans.</Empty>
             ) : (
@@ -297,7 +297,7 @@ export default function BillingPage() {
           <Orders />
 
           <Card>
-            <h2 className="px-4 pt-4 font-bold">Changes by admins</h2>
+            <h2 className="px-4 pt-4 font-semibold">Changes by admins</h2>
             <p className="px-4 pb-3 text-sm text-zinc-500">
               Every refund, removal, free month and price change, with who did it and why.
             </p>

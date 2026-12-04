@@ -7,12 +7,11 @@ from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.core import firebase_accounts, storage
+from backend.core import storage
 from backend.core.config import get_settings
 from backend.core.email import is_configured as email_is_configured
 from backend.core.email import send_email
 from backend.core.exceptions import (
-    AppError,
     ConflictError,
     NotFoundError,
     ValidationFailedError,
@@ -47,9 +46,9 @@ from backend.modules.admin.schemas import (
     WaitlistRow,
 )
 from backend.modules.ai_calls import repository as ai_calls_repository
-from backend.modules.billing import subscriptions as billing_subscriptions
 from backend.modules.errors import repository as errors_repository
 from backend.modules.profiles import service as profiles_service
+from backend.modules.users import deletion
 
 logger = logging.getLogger(__name__)
 
@@ -331,27 +330,15 @@ async def user_detail(db: AsyncSession, *, user_id: uuid.UUID) -> AdminUserDetai
 
 
 async def delete_user(db: AsyncSession, *, user_id: uuid.UUID, confirm_email: str) -> str:
-    """Removes the account's data: the stored resume files, then the user row,
-    which takes every other row with it. Returns the Firebase uid, whose
-    sign-in is removed once this is committed (see `remove_sign_in`).
+    """Removes the account's data (see users.deletion). Returns the Firebase uid,
+    whose sign-in is removed once this is committed (see `remove_sign_in`).
     """
     user = await repository.get_user(db, user_id)
     if user is None:
         raise NotFoundError("User not found")
     if confirm_email.strip().lower() != user.email.lower():
         raise ValidationFailedError("Type the account's email address exactly to confirm.")
-    # Stop any autopay before anything is deleted: a deleted account must never be
-    # charged again. If Razorpay cannot be reached, nothing is deleted.
-    await billing_subscriptions.stop_all(db, user_id=user_id, reason="account_deleted")
-    for resume in await repository.resumes(db, user_id):
-        try:
-            await storage.delete_file(resume.storage_key)
-        except AppError:
-            # Deleting the account must not be blocked by one unreachable file.
-            logger.exception("admin delete: could not remove a resume file user=%s", user_id)
-    firebase_uid = user.firebase_uid
-    await db.delete(user)
-    return firebase_uid
+    return await deletion.delete_account(db, user)
 
 
 async def resume_file(
@@ -369,14 +356,13 @@ async def remove_sign_in(firebase_uid: str) -> AccountDeleted:
     """Deletes the person's Firebase sign-in. Run after their data is committed
     as deleted, so a failure here can never leave data behind without a login.
     """
-    try:
-        await firebase_accounts.delete_sign_in(firebase_uid)
-    except firebase_accounts.SignInNotRemovableError as exc:
-        return AccountDeleted(
-            sign_in_removed=False,
-            note=f"{exc} Remove the sign-in in the Firebase console: Authentication, Users.",
-        )
-    return AccountDeleted(sign_in_removed=True)
+    problem = await deletion.remove_sign_in(firebase_uid)
+    if problem is None:
+        return AccountDeleted(sign_in_removed=True)
+    return AccountDeleted(
+        sign_in_removed=False,
+        note=f"{problem} Remove the sign-in in the Firebase console: Authentication, Users.",
+    )
 
 
 async def list_waitlist(db: AsyncSession, *, cursor: str | None, limit: int) -> Page[WaitlistRow]:

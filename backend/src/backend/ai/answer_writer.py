@@ -11,7 +11,7 @@ from backend.ai.llm_client import generate_structured
 from backend.ai.prompts import load_prompt
 from backend.core.config import get_settings
 
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 PROMPT_NAME = f"write_answer.v{PROMPT_VERSION}"
 # Generate and Improve are one kind of call, so they share one name in the call log.
 PURPOSE = "form-answer"
@@ -22,6 +22,10 @@ TIMEOUT_SECONDS = 8.0
 
 class WrittenAnswer(BaseModel):
     answer: str
+    # When only the person can give the answer (salary, notice period): picks to offer,
+    # and what to type for the model to polish.
+    choices: list[str] = []
+    ask: str = ""
 
 
 async def write_answer(context: str) -> WrittenAnswer:

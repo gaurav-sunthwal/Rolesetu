@@ -216,6 +216,9 @@ class _NotACharge(Exception):
 async def _record_charge(db: AsyncSession, row: BillingSubscription, payment_id: str) -> bool:
     """Turns one confirmed monthly charge into a paid month of Pro. True if it was
     new. The caller holds the user's billing lock and the subscription's row lock."""
+    if row.user_id is None:
+        # Autopay is stopped before an account is deleted; a late charge has nobody to give Pro to.
+        raise _NotACharge(f"payment {payment_id} is for a deleted account's mandate")
     if await subs_repo.order_for_payment(db, payment_id) is not None:
         return False  # the checkout and the webhook both got here; once is enough
     payment = await razorpay.fetch_payment(payment_id)

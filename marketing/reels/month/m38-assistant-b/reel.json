@@ -1,0 +1,55 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m738.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v25575.mp4",
+        "start": 2.5,
+        "end": 6.5,
+        "audio": false,
+        "focus": 40
+      },
+      "voice": "Word file फिर से खोलूँ?",
+      "caption": "Word file phir se kholun?",
+      "text": [
+        "Word file phir se khulegi? 😩"
+      ]
+    },
+    {
+      "scene": "resume",
+      "voice": "बोलो: Docker add करो. हो गया.",
+      "caption": "Bolo: Docker add karo. Ho gaya.",
+      "text": [
+        "Same fonts. Same layout."
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v9075.mp4",
+        "start": 4,
+        "end": 8,
+        "audio": false,
+        "focus": 60
+      },
+      "voice": "Plain words में.",
+      "caption": "Plain words mein."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

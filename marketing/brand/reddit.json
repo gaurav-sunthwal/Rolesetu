@@ -1,0 +1,29 @@
+{
+  "_comment": "Where the agent looks for threads to help with. allow_mention=true only after you have read that subreddit's rules and they allow mentioning your own tool. post_ok=true for subreddits made for sharing projects.",
+  "reply_subreddits": [
+    {"name": "jobs", "allow_mention": false},
+    {"name": "resumes", "allow_mention": false},
+    {"name": "careerguidance", "allow_mention": false},
+    {"name": "jobsearchhacks", "allow_mention": false},
+    {"name": "developersIndia", "allow_mention": false},
+    {"name": "ITCareerQuestions", "allow_mention": false},
+    {"name": "recruitinghell", "allow_mention": false},
+    {"name": "IndianWorkplace", "allow_mention": false}
+  ],
+  "search_terms": [
+    "no responses applications",
+    "resume not getting shortlisted",
+    "ATS score",
+    "tailor resume",
+    "applied to 100 jobs",
+    "job application tracker",
+    "autofill job applications",
+    "fresher job search"
+  ],
+  "post_subreddits": [
+    {"name": "SideProject"},
+    {"name": "alphaandbetausers"},
+    {"name": "indiehackers"},
+    {"name": "IMadeThis"}
+  ]
+}

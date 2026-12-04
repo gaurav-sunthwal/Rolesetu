@@ -61,6 +61,15 @@ class AdminStats(BaseModel):
     extension_connected: int
     extension_active_week: int
     waitlist: int
+    # The last 24 hours: people who did anything, job checks, applications tracked.
+    active_users_today: int
+    job_checks_today: int
+    applications_today: int
+    # Website visitors (one per browser per day), and extension users: signed-in
+    # people plus active browsers that are not signed in.
+    visitors_today: int
+    extension_people_today: int
+    extension_browsers_unsigned_today: int
     previews_today: int
     errors_today: int
     # Reads through the paid page reader in the last day, by visitors and by users.

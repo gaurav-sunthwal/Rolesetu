@@ -9,7 +9,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any, Literal, cast
 
-from sqlalchemy import Date, Select, and_, exists, func, or_, select
+from sqlalchemy import Date, Select, and_, exists, func, or_, select, union
 from sqlalchemy import cast as sql_cast
 from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +17,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.modules.admin.models import OutreachEmail
 from backend.modules.applications.models import Application
 from backend.modules.errors.models import ErrorEvent
+from backend.modules.ext_events.models import ExtEvent
+from backend.modules.ext_installs.models import ExtInstall
 from backend.modules.extension.models import ExtensionToken
 from backend.modules.inbox.models import Integration
 from backend.modules.matches.models import Job, Match
@@ -24,6 +26,7 @@ from backend.modules.previews.models import JobPreview
 from backend.modules.profiles.models import Profile
 from backend.modules.resumes.models import ResumeFile
 from backend.modules.users.models import User
+from backend.modules.visits.models import SiteVisit
 from backend.modules.waitlist.models import WaitlistEntry
 
 Cursor = tuple[datetime, uuid.UUID] | None
@@ -64,6 +67,33 @@ async def dashboard(
             select(ExtensionToken.id).where(ExtensionToken.last_used_at > active_since)
         ),
         "waitlist": count(select(WaitlistEntry.id)),
+        # Anyone who did something in the period: signed up, checked a job, tracked
+        # an application, or used the extension. `union` drops the repeats.
+        "active_users_today": select(func.count())
+        .select_from(
+            union(
+                select(User.id).where(User.created_at > since),
+                select(Match.user_id).where(Match.created_at > since),
+                select(Application.user_id).where(Application.created_at > since),
+                select(ExtensionToken.user_id).where(ExtensionToken.last_used_at > since),
+            ).subquery()
+        )
+        .scalar_subquery(),
+        "job_checks_today": count(select(Match.id).where(Match.created_at > since)),
+        "applications_today": count(select(Application.id).where(Application.created_at > since)),
+        # One row per visitor per calendar day, so someone who visits either side of
+        # midnight counts twice; close enough for a daily glance.
+        "visitors_today": count(select(SiteVisit.id).where(SiteVisit.created_at > since)),
+        # Signed-in people whose extension sent any event, and browsers with the
+        # extension that are not signed in but were active.
+        "extension_people_today": count(
+            select(ExtEvent.user_id).where(ExtEvent.created_at > since).distinct()
+        ),
+        "extension_browsers_unsigned_today": count(
+            select(ExtInstall.id).where(
+                ExtInstall.user_id.is_(None), ExtInstall.last_seen_at > since
+            )
+        ),
         "errors_today": count(select(ErrorEvent.id).where(ErrorEvent.created_at > since)),
         "previews_today": count(select(JobPreview.id).where(JobPreview.created_at > since)),
         "paid_reads_by_users": count(

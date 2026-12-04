@@ -4,7 +4,17 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { Badge, Card, Empty, ErrorNote, Loading, PageHeader, td, th } from '@/components/ui';
+import {
+  Badge,
+  Card,
+  Empty,
+  ErrorNote,
+  Loading,
+  PageHeader,
+  pillRow,
+  td,
+  th,
+} from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { PERIODS, SOURCES, sourceLabel } from '@/lib/errors';
 import { timeAgo } from '@/lib/format';
@@ -39,7 +49,7 @@ export default function ErrorsPage() {
         <p className="text-xs text-zinc-500">Refreshes every 30 seconds</p>
       </PageHeader>
 
-      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Period">
+      <div className={`${pillRow} mb-3`} role="group" aria-label="Period">
         {PERIODS.map((period) => (
           <button
             key={period.hours}
@@ -51,7 +61,7 @@ export default function ErrorsPage() {
           </button>
         ))}
       </div>
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Where it happened">
+      <div className={`${pillRow} mb-6`} role="group" aria-label="Where it happened">
         <button
           onClick={() => setSource(null)}
           aria-pressed={source === null}

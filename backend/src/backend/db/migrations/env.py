@@ -2,12 +2,13 @@ import asyncio
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import pool
+from sqlalchemy import pool, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from backend.core.config import get_settings
 from backend.db.base import Base
+from backend.db.session import connect_args
 
 # Importing each module's models here registers them on Base.metadata,
 # which is what makes `alembic revision --autogenerate` pick them up.
@@ -32,7 +33,9 @@ from backend.modules.resumes import models as resumes_models  # noqa: F401
 from backend.modules.saved_answers import models as saved_answers_models  # noqa: F401
 from backend.modules.shares import models as shares_models  # noqa: F401
 from backend.modules.social import models as social_models  # noqa: F401
+from backend.modules.throttle import models as throttle_models  # noqa: F401
 from backend.modules.users import models as users_models  # noqa: F401
+from backend.modules.visits import models as visits_models  # noqa: F401
 from backend.modules.waitlist import models as waitlist_models  # noqa: F401
 
 # this is the Alembic Config object, which provides
@@ -78,10 +81,18 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+# Any fixed number; every copy of the API must use the same one.
+MIGRATION_LOCK_KEY = 815_204_771
+
+
 def do_run_migrations(connection: Connection) -> None:
     context.configure(connection=connection, target_metadata=target_metadata)
 
     with context.begin_transaction():
+        # Every API copy runs migrations when it starts. If two start together, the
+        # second waits here until the first commits, then finds nothing left to do.
+        # A transaction lock (not a session lock) so it also holds through Neon's pooler.
+        connection.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": MIGRATION_LOCK_KEY})
         context.run_migrations()
 
 
@@ -95,6 +106,7 @@ async def run_async_migrations() -> None:
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=connect_args(get_settings().database_url),
     )
 
     async with connectable.connect() as connection:

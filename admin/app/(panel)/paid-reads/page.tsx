@@ -14,13 +14,13 @@ export default function PaidReadsPage() {
       />
       <div className="space-y-8">
         <section aria-labelledby="by-users">
-          <h2 id="by-users" className="mb-3 font-bold">
+          <h2 id="by-users" className="mb-3 font-semibold">
             By signed-in users, in job checks
           </h2>
           <JobChecksList hours={24} paid />
         </section>
         <section aria-labelledby="by-visitors">
-          <h2 id="by-visitors" className="mb-3 font-bold">
+          <h2 id="by-visitors" className="mb-3 font-semibold">
             By visitors, on the landing page
           </h2>
           <PreviewsList hours={24} paid />

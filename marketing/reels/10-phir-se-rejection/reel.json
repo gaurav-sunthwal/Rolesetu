@@ -1,0 +1,72 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m738.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v25575.mp4",
+        "start": 2.5,
+        "end": 6.5,
+        "audio": false,
+        "focus": 40
+      },
+      "voice": "फिर से rejection?",
+      "caption": "Phir se rejection?",
+      "text": [
+        "Phir se rejection? 💀"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v45953.mp4",
+        "start": 5,
+        "end": 9,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "और वजह कोई नहीं बताता.",
+      "caption": "Aur wajah koi nahi batata."
+    },
+    {
+      "scene": "panel",
+      "voice": "Rolesetu हर skill check करता है: strong, partial, missing.",
+      "caption": "Rolesetu har skill check karta hai: strong, partial, missing.",
+      "text": [
+        "React:strong",
+        "TypeScript:strong",
+        "Next.js:partial",
+        "Testing:partial",
+        "Docker:missing",
+        "AWS:missing"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v9075.mp4",
+        "start": 4,
+        "end": 8,
+        "audio": false,
+        "focus": 60
+      },
+      "voice": "अब blind apply नहीं.",
+      "caption": "Ab blind apply nahi."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

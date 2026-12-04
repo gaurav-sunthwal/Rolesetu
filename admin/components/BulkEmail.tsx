@@ -32,7 +32,7 @@ export function BulkEmail() {
     <Card className="mb-6 w-full p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-bold">Email everyone without the extension</h2>
+          <h2 className="font-semibold">Email everyone without the extension</h2>
           {defaults.data && (
             <p className="mt-1 text-sm text-zinc-600">
               {defaults.data.recipients === 0

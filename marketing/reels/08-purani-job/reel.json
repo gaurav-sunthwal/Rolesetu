@@ -1,0 +1,96 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+18%",
+  "song": "media/m349.mp3",
+  "song_start": 0,
+  "music_volume": 0.16,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v45922.mp4",
+        "start": 0.3,
+        "end": 4.0,
+        "audio": false,
+        "focus": 45
+      },
+      "text": [
+        "POV: job 2 mahine purani nikli 🤡"
+      ],
+      "voice": "जिस job पे अभी apply किया, वो दो महीने पुरानी निकली.",
+      "caption": "Jis job pe abhi apply kiya, wo 2 mahine purani nikli."
+    },
+    {
+      "scene": "stale",
+      "voice": "हर बार वही पुरानी jobs.",
+      "caption": "Har baar wahi purani jobs.",
+      "text": [
+        "That job you just applied to?",
+        "Frontend Developer|Talentline Jobs · Reposted|Posted 34 days ago|1,200+ applicants",
+        "React Developer|QuickHire Board|Posted 2 months ago|900+ applicants",
+        "Software Engineer|JobNest|Posted 21 days ago|2,000+ applicants"
+      ]
+    },
+    {
+      "scene": "sources",
+      "voice": "Rolesetu हर सुबह companies की अपनी careers sites पढ़ता है.",
+      "caption": "Rolesetu har subah companies ki apni careers sites padhta hai.",
+      "text": [
+        "Every morning",
+        "Workday",
+        "Greenhouse",
+        "Lever",
+        "Ashby",
+        "Company sites"
+      ]
+    },
+    {
+      "scene": "fresh",
+      "voice": "सिर्फ़ पिछले सात दिन की jobs.",
+      "caption": "Sirf pichhle 7 din ki jobs.",
+      "text": [
+        "Posted in the last 7 days",
+        "Backend Engineer|Today|fresh",
+        "Data Analyst|26 days ago|old",
+        "DevOps Engineer L2|2 days ago|fresh",
+        "Java Developer|2 months ago|old",
+        "Software Engineer II|5 days ago|fresh",
+        "QA Engineer|19 days ago|old"
+      ]
+    },
+    {
+      "scene": "matches",
+      "voice": "जो तुम्हारे experience में fit हों, best match पहले.",
+      "caption": "Jo tumhare experience mein fit hon, best match pehle.",
+      "text": [
+        "Best match first",
+        "All cities, Bengaluru 18, Chennai 16, Hyderabad 10",
+        "Orbit Pay|Posted today|67|DevOps Engineer L2|Hyderabad|fit|CI/CD, Docker|Jira|Jira +33",
+        "Kite Health|Posted 5 days ago|59|Software Engineer|Bengaluru|stretch|SQL, PostgreSQL|Power BI|Bash +8"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v48960.mp4",
+        "start": 2.0,
+        "end": 4.0,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Fresh jobs, सही jobs.",
+      "caption": "Fresh jobs, sahi jobs."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free Chrome extension. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

@@ -49,6 +49,8 @@ def _razorpay_url(order: BillingOrder) -> str | None:
 
 
 def order_read(order: BillingOrder, email: str) -> OrderAdminRead:
+    # Admin lists join the order's user, so a kept order of a deleted account never gets here.
+    assert order.user_id is not None
     grant = order.amount == 0
     return OrderAdminRead(
         id=order.id,
@@ -109,21 +111,28 @@ async def _restack_user(db: AsyncSession, user_id: uuid.UUID) -> None:
     restack(await repository.paid_orders(db, user_id, _ALL_PAID), datetime.now(UTC))
 
 
-async def _locked(db: AsyncSession, order_id: uuid.UUID) -> BillingOrder:
-    """The order, under its user's billing lock (the same one payments take) and its
-    row lock, so an admin change and a payment settling never overlap."""
+async def _locked(db: AsyncSession, order_id: uuid.UUID) -> tuple[BillingOrder, uuid.UUID]:
+    """The order and its user, under the user's billing lock (the same one payments
+    take) and the order's row lock, so an admin change and a payment settling never
+    overlap."""
     found = await repo.get_order(db, order_id)
     if found is None:
         raise NotFoundError("That payment was not found.")
-    await repository.lock_user(db, found.user_id)
+    if found.user_id is None:
+        raise ConflictError(
+            "This payment belongs to a deleted account. Use the Razorpay dashboard if it"
+            " needs a refund."
+        )
+    user_id = found.user_id
+    await repository.lock_user(db, user_id)
     order = await repo.lock_order(db, order_id)
     if order is None:
         raise NotFoundError("That payment was not found.")
-    return order
+    return order, user_id
 
 
-async def _read(db: AsyncSession, order: BillingOrder) -> OrderAdminRead:
-    rows = await repo.user_orders(db, order.user_id)
+async def _read(db: AsyncSession, order: BillingOrder, user_id: uuid.UUID) -> OrderAdminRead:
+    rows = await repo.user_orders(db, user_id)
     email = rows[0][1] if rows else ""
     return order_read(order, email)
 
@@ -256,7 +265,7 @@ async def grant(
         days=body.days,
     )
     logger.info("Admin %s gave user %s %s days of Pro", admin_email, user_id, body.days)
-    return await _read(db, order)
+    return await _read(db, order, user_id)
 
 
 async def refund(
@@ -268,14 +277,14 @@ async def refund(
     finds it refunded. If Razorpay's answer is lost, the payment is read back: a
     refund that went through is recorded, never asked for again.
     """
-    order = await _locked(db, order_id)
+    order, user_id = await _locked(db, order_id)
     if order.status == "refunded":
-        return await _read(db, order)
+        return await _read(db, order, user_id)
     if order.status != "paid" or order.amount == 0 or not order.razorpay_payment_id:
         raise ConflictError("Only a paid payment can be refunded. Remove a given month instead.")
     # A refund means they should not be charged again: autopay stops first, so if
     # Razorpay cannot be reached nothing has happened yet.
-    await subscriptions.stop_all(db, user_id=order.user_id, reason="admin_refund")
+    await subscriptions.stop_all(db, user_id=user_id, reason="admin_refund")
 
     refund_id: str | None = None
     try:
@@ -297,12 +306,12 @@ async def refund(
     order.refunded_at = now
     order.refund_id = refund_id
     order.note = note
-    await _restack_user(db, order.user_id)
+    await _restack_user(db, user_id)
     # A month paid with a friend's referral reward gives the reward back.
     await referrals.release(db, order_id=order.id)
     repo.add_action(
         db,
-        user_id=order.user_id,
+        user_id=user_id,
         order_id=order.id,
         action="refund",
         admin_email=admin_email,
@@ -310,25 +319,25 @@ async def refund(
         amount=order.amount,
     )
     logger.info("Admin %s refunded order %s", admin_email, order.id)
-    return await _read(db, order)
+    return await _read(db, order, user_id)
 
 
 async def revoke(
     db: AsyncSession, *, admin_email: str, order_id: uuid.UUID, note: str
 ) -> OrderAdminRead:
     """Takes away the Pro one row gave, without a refund."""
-    order = await _locked(db, order_id)
+    order, user_id = await _locked(db, order_id)
     if order.status == "revoked":
-        return await _read(db, order)
+        return await _read(db, order, user_id)
     if order.status != "paid":
         raise ConflictError("Only an active or upcoming month can be removed.")
-    await subscriptions.stop_all(db, user_id=order.user_id, reason="admin_revoke")
+    await subscriptions.stop_all(db, user_id=user_id, reason="admin_revoke")
     order.status = "revoked"
     order.note = note
-    await _restack_user(db, order.user_id)
+    await _restack_user(db, user_id)
     repo.add_action(
         db,
-        user_id=order.user_id,
+        user_id=user_id,
         order_id=order.id,
         action="revoke",
         admin_email=admin_email,
@@ -336,7 +345,7 @@ async def revoke(
         amount=order.amount,
         days=order.days,
     )
-    return await _read(db, order)
+    return await _read(db, order, user_id)
 
 
 async def end_pro(

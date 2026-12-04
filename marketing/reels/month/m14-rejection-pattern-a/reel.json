@@ -1,0 +1,60 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m738.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v32028.mp4",
+        "start": 3,
+        "end": 7,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "हर बार reject, एक ही वजह?",
+      "caption": "Har baar reject, ek hi wajah?",
+      "text": [
+        "Har baar same reason se reject? 🤔"
+      ]
+    },
+    {
+      "scene": "panel",
+      "voice": "Rejected jobs में कौन सी skill बार बार missing, Rolesetu बताता है.",
+      "caption": "Rejected jobs mein kaun si skill baar baar missing, Rolesetu batata hai.",
+      "text": [
+        "React:strong",
+        "TypeScript:strong",
+        "Next.js:partial",
+        "Testing:partial",
+        "Docker:missing",
+        "AWS:missing"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v9075.mp4",
+        "start": 4,
+        "end": 8,
+        "audio": false,
+        "focus": 60
+      },
+      "voice": "अब वही सीखो.",
+      "caption": "Ab wahi seekho."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

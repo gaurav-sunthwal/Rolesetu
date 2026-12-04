@@ -15,7 +15,13 @@ export interface paths {
     get: operations['read_current_user_api_v1_users_me_get'];
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * Delete My Account
+     * @description Deletes the caller's account and everything stored for it, for good.
+     *     Dashboard sign-in only (never the extension's key), and the caller repeats
+     *     their email address. A suspended account can still do this: it is their data.
+     */
+    delete: operations['delete_my_account_api_v1_users_me_delete'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1105,6 +1111,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/inbox/gmail/connect': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Connect Gmail
+     * @description Finishes connecting with what Google's redirect brought back, for the
+     *     signed-in user only, then starts reading their recent job mail.
+     */
+    post: operations['connect_gmail_api_v1_inbox_gmail_connect_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/inbox/gmail': {
     parameters: {
       query?: never;
@@ -1542,6 +1569,48 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/unusual-activity': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Unusual Activity
+     * @description Accounts that sent changes faster than a person can in the last week,
+     *     and every suspended account.
+     */
+    get: operations['read_unusual_activity_api_v1_admin_unusual_activity_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{user_id}/suspension': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suspend User
+     * @description Pauses the account: it can't use the API until this is lifted. Nothing is deleted.
+     */
+    post: operations['suspend_user_api_v1_admin_users__user_id__suspension_post'];
+    /** Unsuspend User */
+    delete: operations['unsuspend_user_api_v1_admin_users__user_id__suspension_delete'];
     options?: never;
     head?: never;
     patch?: never;
@@ -2047,6 +2116,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/social/videos/upload-url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start Video Upload
+     * @description A link to upload a reel straight to storage. Confirm the key afterwards.
+     */
+    post: operations['start_video_upload_api_v1_admin_social_videos_upload_url_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/social/videos/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirm Video
+     * @description Checks a reel uploaded with an upload link. Returns its key and a preview link.
+     */
+    post: operations['confirm_video_api_v1_admin_social_videos_confirm_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/social/videos': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload Video
+     * @description Stores a reel (MP4) sent through the API, when a direct upload is not possible.
+     */
+    post: operations['upload_video_api_v1_admin_social_videos_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/social/posts': {
     parameters: {
       query?: never;
@@ -2054,7 +2183,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List Posts */
+    /**
+     * List Posts
+     * @description Newest first. `view=queue`: not yet up everywhere; `view=posted`: up somewhere.
+     */
     get: operations['list_posts_api_v1_admin_social_posts_get'];
     put?: never;
     /**
@@ -2062,6 +2194,129 @@ export interface paths {
      * @description Saves a draft. Nothing is posted until the draft is scheduled.
      */
     post: operations['create_post_api_v1_admin_social_posts_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/social/stats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Stats
+     * @description Each platform's totals for posts that went up in the last `days` days.
+     */
+    get: operations['read_stats_api_v1_admin_social_stats_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/social/dashboard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Dashboard
+     * @description The totals at the top of the Social page: views (and the last 24 hours'), likes,
+     *     what was posted, and what is next.
+     */
+    get: operations['read_dashboard_api_v1_admin_social_dashboard_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/social/reels': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Reel Stats
+     * @description The newest `limit` posted reels and posts with their numbers, most viewed first.
+     *     A ranking, so it is a bounded list rather than pages.
+     */
+    get: operations['read_reel_stats_api_v1_admin_social_reels_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/social/queue/order': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reorder Queue
+     * @description Reorders scheduled posts: the times stay, the posts move into them.
+     */
+    post: operations['reorder_queue_api_v1_admin_social_queue_order_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/social/check-now': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Check Now
+     * @description Posts anything due and reads stale numbers now, instead of at the next hourly check.
+     */
+    post: operations['check_now_api_v1_admin_social_check_now_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/social/stats/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Refresh Stats
+     * @description Reads every recent post's numbers again now. Takes a few seconds; the
+     *     page reloads the stats afterwards.
+     */
+    post: operations['refresh_stats_api_v1_admin_social_stats_refresh_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2097,7 +2352,8 @@ export interface paths {
     put?: never;
     /**
      * Schedule Post
-     * @description Approves a draft to go out at the given time, or within a minute.
+     * @description Approves a draft to go out at the given time, or now. A scheduled post can
+     *     be given a new time the same way.
      */
     post: operations['schedule_post_api_v1_admin_social_posts__post_id__schedule_post'];
     delete?: never;
@@ -2490,6 +2746,16 @@ export interface components {
       /** Removed */
       removed: string[];
       usage: components['schemas']['AiUsageRead'];
+      /**
+       * Choices
+       * @default []
+       */
+      choices: string[];
+      /**
+       * Ask
+       * @default
+       */
+      ask: string;
     };
     /**
      * AiAnswerRequest
@@ -2527,6 +2793,11 @@ export interface components {
        * @default 2000
        */
       max_length: number;
+      /**
+       * Offer Choices
+       * @default false
+       */
+      offer_choices: boolean;
     };
     /** AiCallRead */
     AiCallRead: {
@@ -2943,6 +3214,11 @@ export interface components {
     };
     /** Body_upload_resume_api_v1_resume_post */
     Body_upload_resume_api_v1_resume_post: {
+      /** File */
+      file: string;
+    };
+    /** Body_upload_video_api_v1_admin_social_videos_post */
+    Body_upload_video_api_v1_admin_social_videos_post: {
       /** File */
       file: string;
     };
@@ -4066,6 +4342,16 @@ export interface components {
       /** Users */
       users: number;
     };
+    /**
+     * GmailConnect
+     * @description What Google's redirect brought back, handed on by the signed-in dashboard.
+     */
+    GmailConnect: {
+      /** Code */
+      code: string;
+      /** State */
+      state: string;
+    };
     /** GrantWrite */
     GrantWrite: {
       /** Days */
@@ -4549,6 +4835,21 @@ export interface components {
        */
       created_at: string;
     };
+    /** NextPost */
+    NextPost: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+      /**
+       * Scheduled At
+       * Format: date-time
+       */
+      scheduled_at: string;
+    };
     /** NoteWrite */
     NoteWrite: {
       /** Note */
@@ -4906,6 +5207,52 @@ export interface components {
       /** Note */
       note?: string | null;
     };
+    /** PlatformLink */
+    PlatformLink: {
+      /**
+       * Platform
+       * @enum {string}
+       */
+      platform: 'linkedin' | 'facebook' | 'instagram' | 'youtube';
+      /** Url */
+      url: string | null;
+    };
+    /** PlatformTotals */
+    PlatformTotals: {
+      /**
+       * Platform
+       * @enum {string}
+       */
+      platform: 'linkedin' | 'facebook' | 'instagram' | 'youtube';
+      /** Posts */
+      posts: number;
+      /** Views */
+      views: number;
+      /** Reach */
+      reach: number;
+      /** Likes */
+      likes: number;
+      /** Comments */
+      comments: number;
+      /** Shares */
+      shares: number;
+      /** Saves */
+      saves: number;
+      /** Avg Watch Seconds */
+      avg_watch_seconds: number | null;
+    };
+    /** PlatformViews */
+    PlatformViews: {
+      /**
+       * Platform
+       * @enum {string}
+       */
+      platform: 'linkedin' | 'facebook' | 'instagram' | 'youtube';
+      /** Views */
+      views: number;
+      /** Views 24H */
+      views_24h: number;
+    };
     /** PriceRead */
     PriceRead: {
       /** Plan */
@@ -5006,7 +5353,7 @@ export interface components {
        * Provider
        * @enum {string}
        */
-      provider: 'linkedin' | 'meta';
+      provider: 'linkedin' | 'meta' | 'youtube';
       /** Configured */
       configured: boolean;
     };
@@ -5038,6 +5385,48 @@ export interface components {
       key: string;
       /** Text */
       text: string;
+    };
+    /** QueueOrder */
+    QueueOrder: {
+      /** Post Ids */
+      post_ids: string[];
+    };
+    /**
+     * ReelStats
+     * @description One posted reel or post in the stats table, its platforms added up.
+     */
+    ReelStats: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+      /** Thumbnail Url */
+      thumbnail_url: string | null;
+      /** Image Url */
+      image_url: string | null;
+      /** Views */
+      views: number;
+      /** Views By Platform */
+      views_by_platform: {
+        [key: string]: number | null;
+      };
+      /** Likes */
+      likes: number;
+      /** Comments */
+      comments: number;
+      /** Shares */
+      shares: number;
+      /** Avg Watch Ms */
+      avg_watch_ms: number | null;
+      /** Views Since Refresh */
+      views_since_refresh: number | null;
+      /** Posted At */
+      posted_at: string | null;
+      /** Links */
+      links: components['schemas']['PlatformLink'][];
     };
     /** ReferralClaim */
     ReferralClaim: {
@@ -5084,6 +5473,11 @@ export interface components {
        * @enum {string}
        */
       status: 'joined' | 'unlocked' | 'used';
+    };
+    /** RefreshStarted */
+    RefreshStarted: {
+      /** Started */
+      started: boolean;
     };
     /**
      * Respell
@@ -5354,7 +5748,7 @@ export interface components {
        * Platform
        * @enum {string}
        */
-      platform: 'linkedin' | 'facebook' | 'instagram';
+      platform: 'linkedin' | 'facebook' | 'instagram' | 'youtube';
       /** Name */
       name: string;
       /**
@@ -5362,6 +5756,8 @@ export interface components {
        * @enum {string}
        */
       status: 'active' | 'expired';
+      /** Followers */
+      followers: number | null;
       /** Expires At */
       expires_at: string | null;
       /** Connected By */
@@ -5371,6 +5767,31 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+    };
+    /**
+     * SocialDashboard
+     * @description The tiles at the top of the Social page. All time, unless it says 24h.
+     */
+    SocialDashboard: {
+      /** Total Views */
+      total_views: number;
+      /** Views 24H */
+      views_24h: number;
+      /** Platforms */
+      platforms: components['schemas']['PlatformViews'][];
+      /** Likes */
+      likes: number;
+      /** Comments */
+      comments: number;
+      /** Posted 24H */
+      posted_24h: number;
+      /** Posted Total */
+      posted_total: number;
+      /** Queued */
+      queued: number;
+      next_post: components['schemas']['NextPost'] | null;
+      /** Refreshed At */
+      refreshed_at: string | null;
     };
     /** SocialOverview */
     SocialOverview: {
@@ -5390,6 +5811,16 @@ export interface components {
       text: string;
       /** Image Url */
       image_url: string | null;
+      /** Video Key */
+      video_key: string | null;
+      /** Video Url */
+      video_url: string | null;
+      /** Youtube Title */
+      youtube_title: string | null;
+      /** Youtube Description */
+      youtube_description: string | null;
+      /** Thumbnail Url */
+      thumbnail_url: string | null;
       /**
        * Status
        * @enum {string}
@@ -5415,8 +5846,27 @@ export interface components {
       text: string;
       /** Image Url */
       image_url?: string | null;
+      /** Video Key */
+      video_key?: string | null;
+      /** Youtube Title */
+      youtube_title?: string | null;
+      /** Youtube Description */
+      youtube_description?: string | null;
+      /** Thumbnail Url */
+      thumbnail_url?: string | null;
       /** Account Ids */
       account_ids: string[];
+    };
+    /** SocialStats */
+    SocialStats: {
+      /** Days */
+      days: number;
+      /** Platforms */
+      platforms: components['schemas']['PlatformTotals'][];
+      /** Accounts */
+      accounts: components['schemas']['SocialAccountRead'][];
+      /** Refreshed At */
+      refreshed_at: string | null;
     };
     /** SocialTargetRead */
     SocialTargetRead: {
@@ -5434,7 +5884,7 @@ export interface components {
        * Platform
        * @enum {string}
        */
-      platform: 'linkedin' | 'facebook' | 'instagram';
+      platform: 'linkedin' | 'facebook' | 'instagram' | 'youtube';
       /** Account Name */
       account_name: string;
       /**
@@ -5448,6 +5898,22 @@ export interface components {
       error: string | null;
       /** Posted At */
       posted_at: string | null;
+      /** Views */
+      views: number | null;
+      /** Reach */
+      reach: number | null;
+      /** Likes */
+      likes: number | null;
+      /** Comments */
+      comments: number | null;
+      /** Shares */
+      shares: number | null;
+      /** Saves */
+      saves: number | null;
+      /** Avg Watch Ms */
+      avg_watch_ms: number | null;
+      /** Metrics At */
+      metrics_at: string | null;
     };
     /** Streaks */
     Streaks: {
@@ -5502,6 +5968,23 @@ export interface components {
       razorpay_payment_id: string;
       /** Razorpay Signature */
       razorpay_signature: string;
+    };
+    /** SuspendWrite */
+    SuspendWrite: {
+      /** Reason */
+      reason: string;
+    };
+    /** SuspensionRead */
+    SuspensionRead: {
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Suspended At */
+      suspended_at: string | null;
+      /** Suspended Reason */
+      suspended_reason: string | null;
     };
     /**
      * TailorRequest
@@ -5562,6 +6045,33 @@ export interface components {
       /** Offers */
       offers: number;
     };
+    /** UnusualActivity */
+    UnusualActivity: {
+      /** Flag At Writes Per Minute */
+      flag_at_writes_per_minute: number;
+      /** Rows */
+      rows: components['schemas']['UnusualActivityRow'][];
+    };
+    /** UnusualActivityRow */
+    UnusualActivityRow: {
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Email */
+      email: string;
+      /** Busiest Minute */
+      busiest_minute: number;
+      /** Writes 7D */
+      writes_7d: number;
+      /** Last Active */
+      last_active: string | null;
+      /** Suspended At */
+      suspended_at: string | null;
+      /** Suspended Reason */
+      suspended_reason: string | null;
+    };
     /** UserBillingAdmin */
     UserBillingAdmin: {
       /**
@@ -5612,6 +6122,32 @@ export interface components {
       browsers: number;
       /** Updated Into */
       updated_into: number;
+    };
+    /** VideoConfirm */
+    VideoConfirm: {
+      /** Key */
+      key: string;
+    };
+    /** VideoUploadRequest */
+    VideoUploadRequest: {
+      /** Size Bytes */
+      size_bytes: number;
+    };
+    /** VideoUploadUrl */
+    VideoUploadUrl: {
+      /** Key */
+      key: string;
+      /** Upload Url */
+      upload_url: string;
+    };
+    /** VideoUploaded */
+    VideoUploaded: {
+      /** Key */
+      key: string;
+      /** Url */
+      url: string;
+      /** Size Bytes */
+      size_bytes: number;
     };
     /** WaitlistJoin */
     WaitlistJoin: {
@@ -5747,6 +6283,35 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['UserRead'];
+        };
+      };
+    };
+  };
+  delete_my_account_api_v1_users_me_delete: {
+    parameters: {
+      query: {
+        confirm_email: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };
@@ -7603,6 +8168,39 @@ export interface operations {
       };
     };
   };
+  connect_gmail_api_v1_inbox_gmail_connect_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GmailConnect'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InboxStatus'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   disconnect_gmail_api_v1_inbox_gmail_delete: {
     parameters: {
       query?: never;
@@ -8289,6 +8887,92 @@ export interface operations {
         };
         content: {
           'application/pdf': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_unusual_activity_api_v1_admin_unusual_activity_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnusualActivity'];
+        };
+      };
+    };
+  };
+  suspend_user_api_v1_admin_users__user_id__suspension_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SuspendWrite'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SuspensionRead'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  unsuspend_user_api_v1_admin_users__user_id__suspension_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SuspensionRead'];
         };
       };
       /** @description Validation Error */
@@ -9053,7 +9737,7 @@ export interface operations {
       query?: never;
       header?: never;
       path: {
-        provider: 'linkedin' | 'meta';
+        provider: 'linkedin' | 'meta' | 'youtube';
       };
       cookie?: never;
     };
@@ -9141,11 +9825,111 @@ export interface operations {
       };
     };
   };
+  start_video_upload_api_v1_admin_social_videos_upload_url_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VideoUploadRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VideoUploadUrl'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  confirm_video_api_v1_admin_social_videos_confirm_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VideoConfirm'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VideoUploaded'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  upload_video_api_v1_admin_social_videos_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_upload_video_api_v1_admin_social_videos_post'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VideoUploaded'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   list_posts_api_v1_admin_social_posts_get: {
     parameters: {
       query?: {
         cursor?: string | null;
         limit?: number;
+        view?: 'all' | 'queue' | 'posted';
       };
       header?: never;
       path?: never;
@@ -9202,6 +9986,161 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_stats_api_v1_admin_social_stats_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SocialStats'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_dashboard_api_v1_admin_social_dashboard_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SocialDashboard'];
+        };
+      };
+    };
+  };
+  read_reel_stats_api_v1_admin_social_reels_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReelStats'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  reorder_queue_api_v1_admin_social_queue_order_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['QueueOrder'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SocialPostRead'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  check_now_api_v1_admin_social_check_now_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RefreshStarted'];
+        };
+      };
+    };
+  };
+  refresh_stats_api_v1_admin_social_stats_refresh_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RefreshStarted'];
         };
       };
     };

@@ -99,4 +99,5 @@ markers = [
     "records_ai_calls: the test checks AI call recording, so calls are really written",
     "signup_alerts: the test checks the new sign-up email, so it catches that email itself",
     "real_resume_ai: the test supplies its own resume AI answer instead of the stub",
+    "write_limits: the test checks the site-wide write limit, so changes are really counted",
 ]

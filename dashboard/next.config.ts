@@ -14,7 +14,48 @@ if (!backendOrigin && process.env.VERCEL_ENV === 'production') {
   throw new Error('BACKEND_ORIGIN must be set for production builds');
 }
 
+const apiOrigin = process.env.NEXT_PUBLIC_API_BASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_API_BASE_URL).origin
+  : '';
+
+// Enforced: rules that cannot break a page (no plugins, no <base> hijack, never
+// framed by another site, forms only post here).
+const enforcedPolicy =
+  "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+
+// Report-only for now: where scripts may come from and what the page may talk to.
+// The browser logs what it would block (DevTools console) without blocking it.
+// Once sign-in, checkout and Clarity show no reports, move this into the enforced one.
+const reportedPolicy = [
+  "default-src 'self'",
+  // Next.js inlines its own boot scripts; nonces would need every page rendered per request.
+  "script-src 'self' 'unsafe-inline' https://apis.google.com https://checkout.razorpay.com https://www.clarity.ms https://*.clarity.ms https://va.vercel-scripts.com",
+  `connect-src 'self' ${apiOrigin} https://*.googleapis.com https://*.firebaseapp.com https://*.razorpay.com https://*.clarity.ms https://c.bing.com`,
+  'frame-src https://*.firebaseapp.com https://accounts.google.com https://api.razorpay.com https://checkout.razorpay.com https://www.youtube-nocookie.com',
+  "img-src 'self' data: blob: https:",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  enforcedPolicy,
+].join('; ');
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: enforcedPolicy },
+  { key: 'Content-Security-Policy-Report-Only', value: reportedPolicy },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  // Never inside another site's frame, so nobody can trick a click on "Delete account".
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  // The Google sign-in and Razorpay popups need to report back to this window.
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
   async rewrites() {
     if (!backendOrigin) return [];
     return {

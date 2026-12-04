@@ -14,6 +14,7 @@ The product spec is in [project.md](project.md). Engineering rules are in
 | [dashboard/](dashboard/) | The web app: profile, job checks, resume updates, applications | Next.js, TypeScript, Tailwind |
 | [backend/](backend/) | The API and all the logic | FastAPI, Python 3.12, PostgreSQL |
 | [extension/](extension/) | Chrome extension: score on job pages, autofill, apply tracking | WXT, React, Manifest V3 |
+| [marketing/](marketing/) | Marketing agent: daily Reels, Shorts, LinkedIn and Reddit posts, approve-first | Python, LangGraph, Remotion |
 
 The dashboard and the extension only ever talk to the backend. Nothing else touches the
 database.

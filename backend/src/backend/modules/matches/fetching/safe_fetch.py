@@ -9,7 +9,7 @@ internet address. Responses are also capped in size and time.
 import asyncio
 import ipaddress
 import socket
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import httpx
 
@@ -34,7 +34,9 @@ class PageBlockedError(PageFetchError):
     """
 
 
-async def assert_public(url: str) -> None:
+async def assert_public(url: str) -> str:
+    """Checks the link only reaches the public internet. Returns the address it
+    was checked against, which the request must then use (see `_pinned`)."""
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise PageFetchError("That does not look like a web link. It should start with https://")
@@ -45,9 +47,19 @@ async def assert_public(url: str) -> None:
         resolved = await loop.getaddrinfo(parts.hostname, None, type=socket.SOCK_STREAM)
     except socket.gaierror as exc:
         raise PageFetchError("That website could not be found. Check the link.") from exc
-    for entry in resolved:
-        if not ipaddress.ip_address(entry[4][0]).is_global:
-            raise PageFetchError("That link points to a private address and cannot be opened.")
+    addresses = [ipaddress.ip_address(entry[4][0]) for entry in resolved]
+    if not addresses or not all(address.is_global for address in addresses):
+        raise PageFetchError("That link points to a private address and cannot be opened.")
+    return str(addresses[0])
+
+
+def _pinned(url: str, address: str) -> str:
+    """The link with its host swapped for the checked address. Without this the
+    name would be looked up again when connecting, and a site could answer that
+    second lookup with a private address (DNS rebinding)."""
+    parts = urlsplit(url)
+    host = f"[{address}]" if ":" in address else address
+    return urlunsplit(parts._replace(netloc=host if parts.port is None else f"{host}:{parts.port}"))
 
 
 def _error_for_status(status: int) -> PageFetchError:
@@ -70,10 +82,22 @@ async def fetch_page(url: str) -> tuple[str, str]:
         "Accept-Language": "en",
     }
     try:
-        async with httpx.AsyncClient(timeout=TIMEOUT, follow_redirects=False) as client:
+        # No kept connections: one made for one site's name must not carry another's
+        # request just because both sites share an address.
+        no_reuse = httpx.Limits(max_keepalive_connections=0)
+        async with httpx.AsyncClient(
+            timeout=TIMEOUT, follow_redirects=False, limits=no_reuse
+        ) as client:
             for _ in range(MAX_REDIRECTS + 1):
-                await assert_public(url)
-                async with client.stream("GET", url, headers=headers) as response:
+                address = await assert_public(url)
+                parts = urlsplit(url)
+                async with client.stream(
+                    "GET",
+                    _pinned(url, address),
+                    # The site still sees, and its certificate is checked against, its own name.
+                    headers={**headers, "Host": parts.netloc},
+                    extensions={"sni_hostname": parts.hostname},
+                ) as response:
                     if response.is_redirect and "location" in response.headers:
                         # Followed by hand, so every hop is checked like the first.
                         url = urljoin(url, response.headers["location"])

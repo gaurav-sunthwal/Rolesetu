@@ -21,14 +21,12 @@ export default function SkillCatalogsPage() {
       />
       {list.isPending ? <Loading /> : null}
       {list.isError ? <ErrorNote message={errorMessage(list.error)} /> : null}
-      {list.data?.length === 0 ? (
-        <Empty>No field dictionary has been generated yet.</Empty>
-      ) : null}
+      {list.data?.length === 0 ? <Empty>No field dictionary has been generated yet.</Empty> : null}
       <div className="space-y-4">
         {list.data?.map((catalog) => (
           <Card key={catalog.field_key}>
             <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-4 py-3">
-              <h2 className="font-bold">{catalog.field_key}</h2>
+              <h2 className="font-semibold">{catalog.field_key}</h2>
               <Badge>{catalog.source}</Badge>
               <span className="text-xs text-zinc-500">
                 {catalog.created_at ? formatDateTime(catalog.created_at) : '—'}

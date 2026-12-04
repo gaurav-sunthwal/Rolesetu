@@ -1,0 +1,55 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m349.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v4634.mp4",
+        "start": 2,
+        "end": 6,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Resume edit किया, format खराब.",
+      "caption": "Resume edit kiya, format kharab.",
+      "text": [
+        "Resume edit = format kharab 💀"
+      ]
+    },
+    {
+      "scene": "resume",
+      "voice": "Rolesetu तुम्हारी अपनी PDF बदलता है, same fonts.",
+      "caption": "Rolesetu tumhari apni PDF badalta hai, same fonts.",
+      "text": [
+        "Same fonts. Same layout."
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v6153.mp4",
+        "start": 2,
+        "end": 6,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Layout वही रहेगा.",
+      "caption": "Layout wahi rahega."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

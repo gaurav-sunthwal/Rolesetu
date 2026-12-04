@@ -1,0 +1,94 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+18%",
+  "song": "media/m738.mp3",
+  "song_start": 0,
+  "music_volume": 0.16,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v39780.mp4",
+        "start": 8.0,
+        "end": 12.0,
+        "audio": false,
+        "focus": 28
+      },
+      "text": [
+        "POV: subah ka pehla email 💀"
+      ],
+      "voice": "सुबह का पहला email: we regret to inform you.",
+      "caption": "Subah ka pehla email: 'we regret to inform you.'"
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v45953.mp4",
+        "start": 5.0,
+        "end": 9.0,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "पचासवीं rejection, और वजह किसी ने नहीं बताई.",
+      "caption": "50th rejection, aur wajah kisi ne nahi batayi."
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v4508.mp4",
+        "start": 0.0,
+        "end": 3.0,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "सच ये है: तुम blind apply कर रहे हो.",
+      "caption": "Sach ye hai: tum blind apply kar rahe ho."
+    },
+    {
+      "scene": "jobpage",
+      "voice": "Rolesetu हर job पे तुम्हारा match score दिखाता है.",
+      "caption": "Rolesetu har job pe tumhara match score dikhata hai.",
+      "text": [
+        "Frontend Engineer",
+        "Nimbus Labs · Bengaluru · Hybrid",
+        "62"
+      ]
+    },
+    {
+      "scene": "panel",
+      "voice": "कौन सी skill strong, कौन सी missing, सब साफ़.",
+      "caption": "Kaun si skill strong, kaun si missing, sab saaf.",
+      "text": [
+        "React:strong",
+        "TypeScript:strong",
+        "Next.js:partial",
+        "Testing:partial",
+        "Docker:missing",
+        "AWS:missing"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v9075.mp4",
+        "start": 4.0,
+        "end": 7.0,
+        "audio": false,
+        "focus": 60
+      },
+      "voice": "अब सिर्फ़ उन jobs पे apply करो जो fit हों.",
+      "caption": "Ab sirf un jobs pe apply karo jo fit hon."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free Chrome extension. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

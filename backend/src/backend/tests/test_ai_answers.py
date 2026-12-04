@@ -31,16 +31,20 @@ PRO = credits.CREDITS_PER_MONTH["pro"]
 
 
 class FakeModel:
-    def __init__(self, answer: str, *, fails: bool = False) -> None:
+    def __init__(
+        self, answer: str, *, fails: bool = False, choices: list[str] | None = None, ask: str = ""
+    ) -> None:
         self.answer = answer
         self.fails = fails
+        self.choices = choices or []
+        self.ask = ask
         self.calls: list[dict[str, Any]] = []
 
     async def __call__(self, prompt: str, **kwargs: Any) -> WrittenAnswer:
         self.calls.append({"prompt": prompt, **kwargs})
         if self.fails:
             raise llm_client.LLMUnavailableError()
-        return WrittenAnswer(answer=self.answer)
+        return WrittenAnswer(answer=self.answer, choices=self.choices, ask=self.ask)
 
 
 @pytest.fixture(autouse=True)
@@ -181,6 +185,68 @@ async def test_nothing_truthful_to_say_is_an_error_and_costs_nothing(
     response = await client.post(URL, json={**BODY, "question": "Notice period?"})
     assert response.status_code == 422
     assert "Please type your answer" in response.json()["detail"]
+    assert await used_of(client) == 0
+
+
+def test_a_pick_may_hold_a_number_but_never_an_unbacked_skill() -> None:
+    picks = ai_answers.honest_choices(
+        [
+            "My expected monthly retainer is 25,000.",
+            "I have 2 years of Kafka.",
+            "",
+        ],
+        "Skills: React.",
+        limit=200,
+    )
+    assert picks == ["My expected monthly retainer is 25,000."]
+
+
+async def test_only_the_user_can_answer_so_picks_are_offered(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        answer_writer,
+        "write_answer",
+        FakeModel(
+            "",
+            choices=[
+                "I can join immediately.",
+                "I have 4 years of Kafka.",
+                "I can join in 30 days.",
+            ],
+            ask="your notice period",
+        ),
+    )
+    response = await client.post(
+        URL, json={**BODY, "question": "Notice period?", "offer_choices": True}
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["text"] == ""
+    assert body["choices"] == ["I can join immediately.", "I can join in 30 days."]
+    assert body["ask"] == "your notice period"
+    assert await used_of(client) == 1
+
+
+async def test_with_no_picks_the_user_is_still_asked_for_the_facts(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(answer_writer, "write_answer", FakeModel("", ask="your time slot"))
+    response = await client.post(URL, json={**BODY, "question": "Slot?", "offer_choices": True})
+    assert response.status_code == 200, response.text
+    assert response.json()["text"] == ""
+    assert response.json()["choices"] == []
+    assert response.json()["ask"] == "your time slot"
+
+
+async def test_an_older_extension_still_gets_the_error_not_an_empty_answer(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        answer_writer, "write_answer", FakeModel("", choices=["I can join immediately."])
+    )
+    response = await client.post(URL, json={**BODY, "question": "Notice period?"})
+    assert response.status_code == 422
     assert await used_of(client) == 0
 
 

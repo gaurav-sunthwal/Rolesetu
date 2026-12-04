@@ -1,0 +1,57 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m369.mp3",
+  "song_start": 12,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v32846.mp4",
+        "start": 0.5,
+        "end": 4.5,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "LinkedIn पे blind apply?",
+      "caption": "LinkedIn pe blind apply?",
+      "text": [
+        "LinkedIn pe blind apply? 🙈"
+      ]
+    },
+    {
+      "scene": "jobpage",
+      "voice": "LinkedIn, Naukri, Indeed: Apply के पास ही match score.",
+      "caption": "LinkedIn, Naukri, Indeed: Apply ke paas hi match score.",
+      "text": [
+        "Frontend Engineer",
+        "Nimbus Labs · Bengaluru · Hybrid",
+        "62"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v24633.mp4",
+        "start": 1,
+        "end": 5,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "Apply से पहले पता.",
+      "caption": "Apply se pehle pata."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

@@ -27,7 +27,7 @@ import type { AccountDeleted, UserDetail } from '@/lib/types';
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</dt>
+      <dt className="text-xs font-medium text-zinc-500">{label}</dt>
       <dd className="mt-1 text-sm">{children}</dd>
     </div>
   );
@@ -36,7 +36,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card>
-      <h2 className="border-b border-zinc-200 px-4 py-3 font-bold">{title}</h2>
+      <h2 className="border-b border-zinc-200 px-4 py-3 font-semibold">{title}</h2>
       {children}
     </Card>
   );
@@ -67,9 +67,7 @@ function ProfileSection({ profile }: { profile: UserDetail['profile'] }) {
       </dl>
       <div className="space-y-4 border-t border-zinc-200 p-4 text-sm">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-            Skills ({profile.skills.length})
-          </p>
+          <p className="text-xs font-medium text-zinc-500">Skills ({profile.skills.length})</p>
           <p className="mt-1.5 flex flex-wrap gap-1.5">
             {profile.skills.length === 0
               ? '—'
@@ -77,7 +75,7 @@ function ProfileSection({ profile }: { profile: UserDetail['profile'] }) {
           </p>
         </div>
         <div>
-          <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+          <p className="text-xs font-medium text-zinc-500">
             Experience ({profile.experience.length})
           </p>
           <ul className="mt-1.5 space-y-1">
@@ -154,7 +152,7 @@ function DeleteAccount({ id, email }: { id: string; email: string }) {
   if (leftover) {
     return (
       <Card className="p-4 ring-amber-200">
-        <h2 className="font-bold text-amber-900">Data deleted, sign-in still there</h2>
+        <h2 className="font-semibold text-amber-900">Data deleted, sign-in still there</h2>
         <p className="mt-1 max-w-2xl text-sm text-zinc-700">
           Everything Rolesetu stored for {email} is gone. Their Firebase sign-in was not removed:{' '}
           {leftover}
@@ -178,7 +176,7 @@ function DeleteAccount({ id, email }: { id: string; email: string }) {
 
   return (
     <Card className="p-4 ring-red-200">
-      <h2 className="font-bold text-red-800">Delete this account</h2>
+      <h2 className="font-semibold text-red-800">Delete this account</h2>
       <p className="mt-1 max-w-2xl text-sm text-zinc-600">
         Removes the profile, resume files, job checks, applications, saved answers and the Gmail
         connection, then their Google sign-in. It cannot be undone.

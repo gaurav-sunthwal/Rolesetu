@@ -3,7 +3,7 @@
 import { Suspense } from 'react';
 
 import { JobChecksList } from '@/components/lists/JobChecksList';
-import { PageHeader, pill } from '@/components/ui';
+import { PageHeader, pill, pillRow } from '@/components/ui';
 import { formatDate } from '@/lib/format';
 import { useSetUrlFilters, useUrlFilter } from '@/lib/url-filter';
 
@@ -29,7 +29,7 @@ function JobChecks() {
         title="Job checks"
         subtitle="Every job any user has checked against their profile, newest first."
       />
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filters">
+      <div className={`${pillRow} mb-6`} role="group" aria-label="Filters">
         {PERIODS.map((period) => (
           <button
             key={period.label}

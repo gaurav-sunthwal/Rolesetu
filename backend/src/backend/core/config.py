@@ -15,6 +15,13 @@ class Settings(BaseSettings):
 
     # Postgres (Neon) + pgvector
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/rolesetu"
+    # Connections one API process keeps open, plus how many more it may open in a burst.
+    # Kept small so several processes fit under Neon's connection limit.
+    db_pool_size: int = 5
+    db_max_overflow: int = 5
+    # A request waiting this long for a free connection fails with an error
+    # instead of hanging while the database is overloaded.
+    db_pool_timeout_seconds: float = 10.0
 
     # Firebase Auth — service account JSON path, used to verify ID tokens
     firebase_service_account_path: str | None = None
@@ -31,6 +38,10 @@ class Settings(BaseSettings):
 
     # CORS — dashboard origin(s)
     cors_origins: list[str] = ["http://localhost:3000"]
+    # Shared with the dashboard's /api proxy (PROXY_SECRET in Vercel). Only a request
+    # carrying it has a visitor address worth believing (see client_ip). Unset: the
+    # address headers are believed from anyone, which is spoofable.
+    proxy_secret: str | None = None
 
     # Cloudflare R2 (S3-compatible)
     r2_account_id: str | None = None

@@ -39,7 +39,7 @@ export function ExtensionTimeline({
 
   return (
     <Card>
-      <h2 className="border-b border-zinc-200 px-4 py-3 font-bold">{title}</h2>
+      <h2 className="border-b border-zinc-200 px-4 py-3 font-semibold">{title}</h2>
       {events.isPending ? (
         <Loading rows={4} />
       ) : events.isError ? (

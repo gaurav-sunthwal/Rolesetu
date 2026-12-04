@@ -1,0 +1,60 @@
+{
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+22%",
+  "song": "media/m281.mp3",
+  "song_start": 8,
+  "music_volume": 0.18,
+  "lines": [
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v4508.mp4",
+        "start": 0,
+        "end": 4,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "मेरे resume में कमी क्या है?",
+      "caption": "Mere resume mein kami kya hai?",
+      "text": [
+        "Kya kami hai mere resume mein? 🤔"
+      ]
+    },
+    {
+      "scene": "panel",
+      "voice": "Rolesetu हर skill check करता है: strong, partial, missing.",
+      "caption": "Rolesetu har skill check karta hai: strong, partial, missing.",
+      "text": [
+        "React:strong",
+        "TypeScript:strong",
+        "Next.js:partial",
+        "Testing:partial",
+        "Docker:missing",
+        "AWS:missing"
+      ]
+    },
+    {
+      "scene": "clip",
+      "clip": {
+        "path": "media/v45460.mp4",
+        "start": 2,
+        "end": 6,
+        "audio": false,
+        "focus": 50
+      },
+      "voice": "अब blind apply नहीं.",
+      "caption": "Ab blind apply nahi."
+    },
+    {
+      "scene": "signup",
+      "voice": "Free. Link bio में.",
+      "text": [
+        "Make your free account",
+        "Continue with Google",
+        "Free · no time limit",
+        "link in bio"
+      ],
+      "captions": false
+    }
+  ]
+}

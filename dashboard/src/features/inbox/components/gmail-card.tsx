@@ -2,7 +2,7 @@
 
 import { Loader2, Mail, RefreshCw } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/components/app/confirm-dialog';
@@ -10,7 +10,7 @@ import { SectionCard } from '@/components/app/section-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getGmailConnectUrl } from '@/features/inbox/api';
-import { useDisconnectGmail, useInboxSync } from '@/features/inbox/hooks';
+import { useConnectGmail, useDisconnectGmail, useInboxSync } from '@/features/inbox/hooks';
 import { errorMessage } from '@/lib/api/client';
 import { timeAgo } from '@/lib/format';
 
@@ -30,11 +30,34 @@ const OUTCOMES: Record<string, { ok: boolean; message: string }> = {
 /** Connects, syncs and disconnects Gmail. Lives on Settings. */
 export function GmailCard() {
   const router = useRouter();
-  const outcome = useSearchParams().get('gmail');
+  const params = useSearchParams();
+  const outcome = params.get('gmail');
   const { status, syncing, starting, syncNow } = useInboxSync();
   const disconnect = useDisconnectGmail();
+  const finish = useConnectGmail();
   const [connecting, setConnecting] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  // Google's code works once, so a second run of the effect must not send it again.
+  const finishing = useRef(false);
+
+  // Back from Google: finish connecting as the signed-in user. The API refuses a
+  // link started from another account, so nobody can attach this mailbox to theirs.
+  useEffect(() => {
+    const code = params.get('code');
+    const state = params.get('state');
+    if (outcome !== 'finish' || !code || !state || finishing.current) return;
+    finishing.current = true;
+    setConnecting(true);
+    router.replace('/app/settings');
+    finish.mutate(
+      { code, state },
+      {
+        onSuccess: () => toast.success(OUTCOMES.connected.message),
+        onError: (error) => toast.error(errorMessage(error)),
+        onSettled: () => setConnecting(false),
+      },
+    );
+  }, [outcome, params, router, finish]);
 
   // Say how the trip to Google went, once, then tidy the address bar.
   useEffect(() => {

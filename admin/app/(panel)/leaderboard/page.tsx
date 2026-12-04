@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { Badge, Card, Empty, ErrorNote, Loading, PageHeader, pill } from '@/components/ui';
+import { Badge, Card, Empty, ErrorNote, Loading, PageHeader, pill, pillRow } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDate, timeAgo } from '@/lib/format';
 import type { Leaderboard, LeaderFeature, LeaderRow } from '@/lib/types';
@@ -48,7 +48,7 @@ export default function LeaderboardPage() {
         title="Leaderboard"
         subtitle="Who uses Rolesetu most, and which features they use. Counted from what each feature already records."
       >
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Period">
+        <div className={pillRow} role="group" aria-label="Period">
           {PERIODS.map((period) => (
             <button
               key={period.label}
@@ -111,7 +111,7 @@ function Board({
       <FeatureMix features={data.features} totals={data.totals} />
 
       <section aria-labelledby="top-three">
-        <h2 id="top-three" className="mb-3 font-bold">
+        <h2 id="top-three" className="mb-3 font-semibold">
           Top users
         </h2>
         <div className="grid gap-4 lg:grid-cols-3">
@@ -123,7 +123,7 @@ function Board({
 
       {rest.length > 0 ? (
         <Card>
-          <h2 className="px-4 pt-4 font-bold">Everyone else</h2>
+          <h2 className="px-4 pt-4 font-semibold">Everyone else</h2>
           <p className="px-4 pb-3 text-sm text-zinc-500">
             Click a user to see every feature they used.
           </p>
@@ -148,8 +148,8 @@ function Board({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <Card className="p-5">
-      <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{label}</p>
-      <p className="mt-1 truncate text-2xl font-bold tabular-nums">{value}</p>
+      <p className="text-xs font-medium text-zinc-500">{label}</p>
+      <p className="mt-1 truncate text-2xl font-semibold tabular-nums">{value}</p>
     </Card>
   );
 }
@@ -169,7 +169,7 @@ function FeatureMix({
   const max = used[0]?.count ?? 1;
   return (
     <Card className="p-4">
-      <h2 className="font-bold">Features used by everyone</h2>
+      <h2 className="font-semibold">Features used by everyone</h2>
       <ul className="mt-3 space-y-2">
         {used.map((feature) => (
           <li
@@ -196,7 +196,7 @@ function Avatar({ user, size = 'md' }: { user: LeaderRow; size?: 'md' | 'lg' }) 
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full bg-zinc-900 font-bold text-white ${size === 'lg' ? 'size-12 text-lg' : 'size-9 text-sm'}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-zinc-900 font-semibold text-white ${size === 'lg' ? 'size-12 text-lg' : 'size-9 text-sm'}`}
     >
       {letter}
     </span>
@@ -258,7 +258,7 @@ function PodiumCard({ user, labels }: { user: LeaderRow; labels: Record<string, 
         <div className="flex min-w-0 items-center gap-3">
           <Avatar user={user} size="lg" />
           <div className="min-w-0">
-            <p className="truncate font-bold">{user.name || user.email.split('@')[0]}</p>
+            <p className="truncate font-semibold">{user.name || user.email.split('@')[0]}</p>
             <p className="truncate text-xs text-zinc-500">{user.email}</p>
           </div>
         </div>
@@ -285,7 +285,7 @@ function PodiumCard({ user, labels }: { user: LeaderRow; labels: Record<string, 
       </div>
       <Link
         href={`/users/${user.user_id}`}
-        className="mt-4 text-sm font-semibold text-sky-700 hover:underline"
+        className="text-accent-ink mt-4 text-sm font-semibold hover:underline"
       >
         Open profile →
       </Link>
@@ -296,10 +296,8 @@ function PodiumCard({ user, labels }: { user: LeaderRow; labels: Record<string, 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-zinc-50 px-2 py-2">
-      <dt className="text-[0.6875rem] font-semibold tracking-wide text-zinc-500 uppercase">
-        {label}
-      </dt>
-      <dd className="mt-0.5 font-bold tabular-nums">{value}</dd>
+      <dt className="text-[0.6875rem] font-medium text-zinc-500">{label}</dt>
+      <dd className="mt-0.5 font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -325,7 +323,7 @@ function UserRow({
         aria-expanded={open}
         className="grid w-full grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-3 text-left hover:bg-zinc-50 md:grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,2fr)_6rem]"
       >
-        <span className="text-center text-sm font-bold text-zinc-500 tabular-nums">
+        <span className="text-center text-sm font-semibold text-zinc-500 tabular-nums">
           #{user.rank}
         </span>
         <span className="flex min-w-0 items-center gap-3">
@@ -344,7 +342,7 @@ function UserRow({
           <TopChips user={user} labels={labels} />
         </span>
         <span className="col-start-2 text-sm md:col-start-auto md:text-right">
-          <span className="font-bold tabular-nums">{n(user.total_actions)}</span>
+          <span className="font-semibold tabular-nums">{n(user.total_actions)}</span>
           <span className="text-zinc-500"> actions</span>
           <span className="block text-xs text-zinc-500">{user.active_days} active days</span>
         </span>
@@ -370,7 +368,7 @@ function UserDetail({ user, features }: { user: LeaderRow; features: LeaderFeatu
         <p className="text-zinc-500">Last active {timeAgo(user.last_active_at)}</p>
         <Link
           href={`/users/${user.user_id}`}
-          className="inline-block font-semibold text-sky-700 hover:underline"
+          className="text-accent-ink inline-block font-semibold hover:underline"
         >
           Open profile →
         </Link>

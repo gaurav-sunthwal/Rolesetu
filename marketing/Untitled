@@ -1,0 +1,46 @@
+# Copy to .env and fill in. Every channel is optional: one without keys is skipped.
+# Setup steps for each key: docs/runbooks/marketing-agent.md
+
+# --- AI (required) ---------------------------------------------------------
+# The same Gemini keys the backend uses (free tier is enough for ~10 calls a day).
+LLM_API_KEY_1=
+LLM_API_KEY_2=
+
+# --- Approvals on your phone (strongly recommended) -----------------------
+# Make a bot with @BotFather, send it any message, then run `uv run marketing telegram-chat-id`.
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+# Channels that publish without asking you. Reddit is never allowed here.
+# Example: AUTO_APPROVE=["linkedin","youtube","instagram"]
+AUTO_APPROVE=[]
+
+# --- Hosting the reel for Instagram (Meta downloads videos from a link) ----
+R2_ACCOUNT_ID=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_BUCKET=
+
+# --- Instagram Reels ----------------------------------------------------------
+# A long-lived Page token for the Facebook Page linked to the Instagram business account.
+META_PAGE_TOKEN=
+INSTAGRAM_USER_ID=
+
+# --- YouTube Shorts -----------------------------------------------------------
+# A "Desktop app" OAuth client. Then run `uv run marketing connect-youtube` once.
+YOUTUBE_CLIENT_ID=
+YOUTUBE_CLIENT_SECRET=
+
+# --- LinkedIn -------------------------------------------------------------------
+# Token with w_member_social + openid + profile (LinkedIn's OAuth token generator). Lasts 60 days.
+LINKEDIN_ACCESS_TOKEN=
+
+# --- Reddit ---------------------------------------------------------------------
+# A "script" app at reddit.com/prefs/apps. Accounts with 2FA need it turned off for script apps.
+REDDIT_CLIENT_ID=
+REDDIT_CLIENT_SECRET=
+REDDIT_USERNAME=
+REDDIT_PASSWORD=
+
+# --- Optional -------------------------------------------------------------------
+# TIMEZONE=Asia/Kolkata
+# TTS_VOICE=en-IN-PrabhatNeural

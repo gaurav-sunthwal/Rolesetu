@@ -52,6 +52,8 @@ from backend.modules.ext_events import repository as events_repo
 from backend.modules.ext_events.schemas import ExtAnalytics, ExtEventRead, ExtEventStats
 from backend.modules.ext_installs import repository as installs_repo
 from backend.modules.ext_installs.schemas import InstallStats
+from backend.modules.throttle import admin as throttle_admin
+from backend.modules.throttle.admin import SuspendWrite, SuspensionRead, UnusualActivity
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -260,6 +262,35 @@ async def delete_user(
     # The data is deleted for good before the sign-in is touched.
     await db.commit()
     return await service.remove_sign_in(firebase_uid)
+
+
+@router.get("/unusual-activity", response_model=UnusualActivity)
+async def read_unusual_activity(
+    _: Admin = Depends(get_admin), db: AsyncSession = Depends(get_db)
+) -> UnusualActivity:
+    """Accounts that sent changes faster than a person can in the last week,
+    and every suspended account."""
+    return await throttle_admin.unusual_activity(db)
+
+
+@router.post("/users/{user_id}/suspension", response_model=SuspensionRead)
+async def suspend_user(
+    user_id: uuid.UUID,
+    payload: SuspendWrite,
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> SuspensionRead:
+    """Pauses the account: it can't use the API until this is lifted. Nothing is deleted."""
+    return await throttle_admin.suspend(db, user_id=user_id, reason=payload.reason)
+
+
+@router.delete("/users/{user_id}/suspension", response_model=SuspensionRead)
+async def unsuspend_user(
+    user_id: uuid.UUID,
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> SuspensionRead:
+    return await throttle_admin.unsuspend(db, user_id=user_id)
 
 
 @router.get("/waitlist", response_model=Page[WaitlistRow])

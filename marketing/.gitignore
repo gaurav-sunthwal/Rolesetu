@@ -1,0 +1,10 @@
+# Local state: drafts, tokens, metrics. Never committed.
+data/
+# Rendered videos and the per-draft assets copied in for rendering.
+studio/out/
+studio/public/runs/
+studio/node_modules/
+.venv/
+# Downloaded stock clips and music: large, and the licence covers use in videos, not
+# sharing the raw files. Re-download from the links in each reel's notes.
+reels/*/media/

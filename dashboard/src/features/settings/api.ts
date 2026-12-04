@@ -47,3 +47,8 @@ export async function connectExtension(): Promise<ExtensionConnected> {
 export async function disconnectExtension(): Promise<void> {
   await api.delete('/extension/connection');
 }
+
+/** Deletes the account and everything stored for it, for good. `confirmEmail` must be the account's. */
+export async function deleteAccount(confirmEmail: string): Promise<void> {
+  await api.delete('/users/me', { params: { confirm_email: confirmEmail } });
+}

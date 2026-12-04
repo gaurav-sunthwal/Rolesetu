@@ -4,6 +4,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 
 import { Clarity } from '@/components/clarity';
 import { Providers } from '@/components/providers';
+import { VisitCounter } from '@/components/visit-counter';
 import { SITE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site';
 
 import './globals.css';
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <Providers>{children}</Providers>
         <Clarity />
         <Analytics />
+        <VisitCounter />
       </body>
     </html>
   );

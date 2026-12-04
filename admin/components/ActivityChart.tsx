@@ -9,19 +9,19 @@ const SERIES = [
   {
     key: 'signups',
     label: 'Sign-ups',
-    color: 'bg-zinc-900',
+    color: 'bg-indigo-500',
     list: (day: string) => `/users?joined_on=${day}`,
   },
   {
     key: 'job_checks',
     label: 'Job checks',
-    color: 'bg-blue-500',
+    color: 'bg-sky-400',
     list: (day: string) => `/job-checks?day=${day}`,
   },
   {
     key: 'applications',
     label: 'Applications',
-    color: 'bg-emerald-500',
+    color: 'bg-emerald-400',
     list: (day: string) => `/applications?day=${day}`,
   },
 ] as const;
@@ -34,13 +34,15 @@ export function ActivityChart({ days }: { days: Day[] }) {
   const series = SERIES.filter((item) => days.some((day) => day[item.key] !== undefined));
   const top = Math.max(1, ...days.flatMap((day) => series.map((item) => day[item.key] ?? 0)));
   const labelEvery = Math.max(1, Math.ceil(days.length / 14));
+  // Past a month the bars are too thin for numbers to stay readable.
+  const showNumbers = days.length <= 31;
 
   return (
     <div>
       <p className="flex flex-wrap gap-4 text-xs text-zinc-500">
         {series.map((item) => (
           <span key={item.key} className="flex items-center gap-1.5">
-            <span className={`size-2.5 rounded-sm ${item.color}`} /> {item.label}
+            <span className={`size-2 rounded-full ${item.color}`} /> {item.label}
           </span>
         ))}
         <span>Click a bar to see that day.</span>
@@ -48,14 +50,23 @@ export function ActivityChart({ days }: { days: Day[] }) {
       <div className={`mt-5 flex h-48 items-end ${days.length > 60 ? 'gap-px' : 'gap-1.5'}`}>
         {days.map((day, index) => (
           <div key={day.day} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
-            <div className="flex flex-1 items-end gap-0.5">
+            <div className="flex flex-1 items-end gap-0.5 pt-4">
               {series.map((item) => {
                 const value = day[item.key] ?? 0;
+                // The number sits on top of its bar; the row's top padding makes room
+                // for the tallest bar's number.
                 const bar = (
-                  <span
-                    className={`block w-full rounded-t ${item.color}`}
-                    style={{ height: `${(value / top) * 100}%` }}
-                  />
+                  <span className="flex h-full w-full flex-col items-center justify-end">
+                    {value > 0 && showNumbers && (
+                      <span className="mb-0.5 text-[10px] leading-none whitespace-nowrap text-zinc-600 tabular-nums">
+                        {value}
+                      </span>
+                    )}
+                    <span
+                      className={`block w-full shrink-0 rounded-t-[3px] ${item.color}`}
+                      style={{ height: `${(value / top) * 100}%` }}
+                    />
+                  </span>
                 );
                 const label = `${formatDay(day.day)}: ${value} ${item.label.toLowerCase()}`;
                 // The whole column is the target, so a short bar is as easy to hit as a tall one.

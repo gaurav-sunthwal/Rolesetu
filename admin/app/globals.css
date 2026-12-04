@@ -1,8 +1,48 @@
 @import 'tailwindcss';
 
+/*
+ * Graphite neutrals for every surface, so the numbers carry the colour. The one
+ * accent is Rolesetu's cobalt from the public site. Spacing, radius and motion
+ * values follow unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ */
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-page: #fafafa;
+  --color-card: #ffffff;
+  --color-raised: #f4f4f5;
+  --color-ink: #171717;
+  --color-ink-2: #525252;
+  --color-ink-3: #737373;
+  --color-line: rgb(23 23 23 / 0.08);
+  --color-accent: #2061f5;
+  --color-accent-ink: #1950cc;
+  --color-good: #16a34a;
+  --color-bad: #dc2626;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-rise: rise 0.4s var(--ease-out) both;
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 :root {
@@ -10,6 +50,53 @@
 }
 
 body {
-  background: var(--color-zinc-100);
-  color: var(--color-zinc-900);
+  color: var(--color-ink);
+  background-color: var(--color-page);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A loading placeholder. In a layer, so `rounded-*` utilities can still change its corners. */
+@layer components {
+  .skeleton {
+    border-radius: 0.5rem;
+    background: linear-gradient(
+      90deg,
+      var(--color-raised) 0%,
+      #ececee 50%,
+      var(--color-raised) 100%
+    );
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  /*
+   * The signature: a key total is closed off with a thin double rule, the way a
+   * ledger closes a column at the end of the day.
+   */
+  .ledger-total {
+    border-bottom: 3px double var(--color-ink);
+    padding-bottom: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* iOS zooms the page into any field under 16px; on phones, fields are 16px. */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }

@@ -58,6 +58,14 @@ uv run alembic upgrade head
 
 # Types
 pnpm gen:api-types           # regenerate TS types from FastAPI OpenAPI
+
+# Marketing agent (from marketing/; setup: docs/runbooks/marketing-agent.md)
+uv run marketing web                 # live dashboard on 127.0.0.1:8765
+uv run marketing tick --plan-now     # write today's drafts now
+uv run marketing serve               # reel server for admin → Marketing (127.0.0.1:8770)
+uv run marketing backup              # copy the agent's database to R2
+uv run ruff check . && uv run ruff format --check . && uv run mypy src && uv run pytest
+cd studio && pnpm typecheck
 ```
 
 ---
