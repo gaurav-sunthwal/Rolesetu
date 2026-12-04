@@ -38,6 +38,9 @@ export default defineContentScript({
 
     const ui = await createShadowRootUi<Root>(ctx, {
       name: 'rolesetu-root',
+      // Closed: the page's own scripts cannot reach in and press Fill (or Write
+      // with AI) for the user, which would hand their profile to a hostile form.
+      mode: 'closed',
       position: 'inline',
       anchor: 'body',
       onMount(container, shadow) {

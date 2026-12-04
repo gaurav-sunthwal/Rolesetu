@@ -188,7 +188,8 @@ function makeBar() {
   document.querySelector(`[${HOST_ATTRIBUTE}]`)?.remove();
   const host = document.createElement('div');
   host.setAttribute(HOST_ATTRIBUTE, '');
-  const root = host.attachShadow({ mode: 'open' });
+  // Closed, so the page cannot press these buttons itself (spending AI credits, saving answers).
+  const root = host.attachShadow({ mode: 'closed' });
   const style = document.createElement('style');
   style.textContent = STYLES;
   const bar = document.createElement('div');
