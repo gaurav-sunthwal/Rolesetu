@@ -217,7 +217,7 @@ async def schedule_post(
         # "Post now" goes out straight away, not at the next check. Saved first,
         # so the publisher finds it.
         await db.commit()
-        background_tasks.add_task(publisher.publish_due, only=[post_id])
+        background_tasks.add_task(publisher.publish_due, only=[post_id], spaced=False)
     return post
 
 

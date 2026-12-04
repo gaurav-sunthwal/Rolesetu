@@ -72,13 +72,21 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(api_router)
 
+    # Also under /api/v1, so it can be reached through the website's /api proxy, the
+    # same path users take. The deploy workflow polls it until `commit` is the one
+    # it just shipped.
     @app.get("/health")
+    @app.get("/api/v1/health")
     async def health() -> dict[str, str]:
         if not settings.semantic_matching:
             matcher = "off"
         else:
             matcher = "ready" if semantic.get_matcher() is not None else "loading"
-        return {"status": "ok", "semantic_matcher": matcher}
+        return {
+            "status": "ok",
+            "semantic_matcher": matcher,
+            "commit": settings.render_git_commit or "unknown",
+        }
 
     return app
 

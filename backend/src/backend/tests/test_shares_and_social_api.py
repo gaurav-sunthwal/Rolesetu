@@ -523,3 +523,84 @@ async def test_dragging_the_queue_swaps_times_not_posts(admin: AsyncClient) -> N
 async def test_reordering_is_admin_only(client: AsyncClient) -> None:
     body = {"post_ids": [str(uuid.uuid4()), str(uuid.uuid4())]}
     assert (await client.post(f"{API}/admin/social/queue/order", json=body)).status_code == 403
+
+
+# --- after downtime: one post at a time, two hours apart ----------------------------
+
+
+async def scheduled_posts(
+    admin: AsyncClient, account_id: uuid.UUID, texts: list[str]
+) -> list[uuid.UUID]:
+    """Posts scheduled in the past, oldest first: what piles up while the API is down."""
+    ids: list[uuid.UUID] = []
+    for hours_ago, words in zip(range(len(texts) + 2, 2, -1), texts, strict=True):
+        draft = (
+            await admin.post(
+                f"{API}/admin/social/posts", json={"text": words, "account_ids": [str(account_id)]}
+            )
+        ).json()
+        async with get_sessionmaker()() as db:
+            post = await db.get(SocialPost, uuid.UUID(draft["id"]))
+            assert post is not None
+            post.status, post.scheduled_at = (
+                "scheduled",
+                datetime.now(UTC) - timedelta(hours=hours_ago),
+            )
+            await db.commit()
+        ids.append(uuid.UUID(draft["id"]))
+    return ids
+
+
+@pytest.fixture
+def sent(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    texts: list[str] = []
+
+    async def fake_send(account: SocialAccount, post: SocialPost) -> Published:
+        texts.append(post.text)
+        return Published(url="https://www.linkedin.com/feed/update/urn:li:share:9/")
+
+    monkeypatch.setattr(publisher, "send_to_platform", fake_send)
+    return texts
+
+
+async def test_posts_that_piled_up_go_out_one_at_a_time(
+    admin: AsyncClient, sent: list[str]
+) -> None:
+    account_id = await add_account(admin, "linkedin")
+    ours = await scheduled_posts(admin, account_id, ["first", "second", "third"])
+
+    now = datetime.now(UTC)
+    assert await publisher.publish_due(now, only=ours) == 1
+    assert sent == ["first"]  # the oldest, and only that one
+
+    # The next checks within two hours of it hold the rest back.
+    assert await publisher.publish_due(now + timedelta(minutes=10), only=ours) == 0
+    assert await publisher.publish_due(now + timedelta(minutes=110), only=ours) == 0
+    assert sent == ["first"]
+
+    assert await publisher.publish_due(now + timedelta(hours=2, minutes=1), only=ours) == 1
+    assert sent == ["first", "second"]
+
+
+async def test_post_now_and_retries_are_not_held_back(admin: AsyncClient, sent: list[str]) -> None:
+    account_id = await add_account(admin, "linkedin")
+    first, second, third = await scheduled_posts(admin, account_id, ["one", "two", "three"])
+
+    now = datetime.now(UTC)
+    ours = [first, second, third]
+    await publisher.publish_due(now, only=ours)
+    assert sent == ["one"]
+
+    # A post already sent to an account, waiting to retry the others, goes on.
+    async with get_sessionmaker()() as db:
+        await db.execute(
+            text("UPDATE social_post_targets SET attempts = 1 WHERE post_id = :id"),
+            {"id": third},
+        )
+        await db.commit()
+    assert await publisher.publish_due(now + timedelta(minutes=10), only=ours) == 1
+    assert sent == ["one", "three"]
+
+    # "Post now" is the admin's call: it is not spaced.
+    assert await publisher.publish_due(now + timedelta(minutes=20), only=ours, spaced=False) == 1
+    assert sent == ["one", "three", "two"]

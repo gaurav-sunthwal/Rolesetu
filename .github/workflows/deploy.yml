@@ -1,0 +1,157 @@
+# CD: ships main to production, after CI has passed and after you approve it.
+#
+# It is the manual checklist, automated, in the same order:
+#   1. API:  fast-forward render-deploy to the commit; Render rebuilds from that branch.
+#            Wait until the live API reports that commit (a SMOKE TEST).
+#   2. Web:  only once the new API is live (the site calls its routes), build and
+#            deploy the dashboard and admin panel to Vercel, then check both answer.
+#
+# The pause for approval comes from the "production" ENVIRONMENT (repo Settings →
+# Environments): a job that names it waits until a listed reviewer clicks Approve.
+name: Deploy
+
+on:
+  # Chaining: this workflow starts when the CI workflow finishes.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # "Run workflow" button: redeploy the current main by hand (still needs approval).
+  workflow_dispatch:
+
+# Deploys never overlap and are never cut off halfway: a newer one waits its turn.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: write # to push the commit to the render-deploy branch
+
+env:
+  # The commit to ship: the one CI just checked, or main's tip for a manual run.
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  api:
+    name: Deploy API (Render)
+    # Only after a green CI run caused by a push to main (not a pull request),
+    # or a manual run.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # THE GATE. The job waits here for your approval before any step runs.
+    environment:
+      name: production
+      url: https://rolesetu.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0 # full history, to compare with render-deploy
+
+      # Never overwrite: render-deploy may only move forward along main's history.
+      # If it holds something main doesn't (a hand-pushed hotfix, or a newer deploy
+      # approved first), stop and let a person decide.
+      - name: Check render-deploy can fast-forward
+        run: |
+          git fetch origin render-deploy
+          if ! git merge-base --is-ancestor origin/render-deploy "$SHA"; then
+            echo "::error::render-deploy has commits that $SHA does not. Not overwriting it."
+            exit 1
+          fi
+
+      - name: Ship the commit to render-deploy (Render rebuilds from it)
+        run: git push origin "$SHA:refs/heads/render-deploy"
+
+      # A deploy is done when the NEW version serves traffic, not when a command
+      # exits. Poll through the website's /api proxy, the path users take, until
+      # /health reports this commit. Render's Docker build takes several minutes.
+      - name: Wait for the new API to be live
+        run: |
+          for attempt in $(seq 1 120); do
+            live=$(curl -fsS -m 10 "https://rolesetu.vercel.app/api/v1/health?t=$(date +%s)" \
+              | jq -r '.commit // empty' 2>/dev/null || true)
+            if [ "$live" = "$SHA" ]; then
+              echo "API is live on $SHA after $attempt checks."
+              exit 0
+            fi
+            echo "Check $attempt: live commit is '${live:-unreachable}', waiting for $SHA"
+            sleep 10
+          done
+          echo "::error::The API did not report $SHA within 20 minutes. Check the deploy in Render."
+          exit 1
+
+  web:
+    name: Deploy ${{ matrix.app }} (Vercel)
+    needs: api # only after the new API is live
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: dashboard
+            project_var: VERCEL_DASHBOARD_PROJECT_ID
+            token_secret: VERCEL_TOKEN_DASHBOARD
+            url: https://rolesetu.vercel.app
+          - app: admin
+            project_var: VERCEL_ADMIN_PROJECT_ID
+            token_secret: VERCEL_TOKEN_ADMIN
+            url: https://rolesetu-admin.vercel.app
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    env:
+      # VARIABLES (vars.*) are plain settings, visible in logs. SECRETS (secrets.*)
+      # are hidden: GitHub masks them as *** if they ever get printed.
+      # Each app has its own token, scoped to that one Vercel project, so a leaked
+      # token can only ever touch one site.
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars[matrix.project_var] }}
+      VERCEL_TOKEN: ${{ secrets[matrix.token_secret] }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: ${{ matrix.app }}/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ${{ matrix.app }}/pnpm-lock.yaml
+
+      # Pinned to the version you deploy with locally, so CI behaves the same.
+      - name: Install the Vercel CLI
+        run: npm install --global vercel@61.1.0
+
+      # Downloads the project's production settings and environment variables
+      # (the real NEXT_PUBLIC_* values) into .vercel/ on this throwaway machine.
+      - name: Pull production settings
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      # Builds here, in CI, then uploads only the finished output (--prebuilt):
+      # what was built from this exact commit is what goes live.
+      - name: Build
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      - name: Check the site answers
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl -fsS -m 10 -o /dev/null "${{ matrix.url }}"; then
+              echo "${{ matrix.url }} is up."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::${{ matrix.url }} did not answer after the deploy."
+          exit 1

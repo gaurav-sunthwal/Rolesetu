@@ -11,7 +11,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.ai.profile_understanding import understand_profile
+from backend.ai.profile_understanding import ProfileUnderstanding, understand_profile
 from backend.core import storage
 from backend.modules.ai_calls.service import called_by
 from backend.modules.domain_catalogs import service as domain_catalogs
@@ -32,7 +32,9 @@ def _write_of(profile: Profile) -> ProfileWrite:
     )
 
 
-async def _resume_understanding(db: AsyncSession, user_id: uuid.UUID):
+async def _resume_understanding(
+    db: AsyncSession, user_id: uuid.UUID
+) -> ProfileUnderstanding | None:
     resume = await latest_resume(db, user_id)
     if resume is None or resume.status != "parsed":
         return None

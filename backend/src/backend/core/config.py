@@ -180,6 +180,8 @@ class Settings(BaseSettings):
     font_dir: str | None = None
     model_cache_dir: str = ".model_cache"
     llm_key_check_timeout_seconds: float = 10.0
+    # The commit this server runs, set by Render on every deploy. /health reports it.
+    render_git_commit: str | None = None
 
     # Symmetric key (Fernet) used to encrypt user-supplied API keys at rest.
     encryption_key: str | None = None
