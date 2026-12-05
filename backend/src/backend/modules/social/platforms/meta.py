@@ -373,6 +373,57 @@ async def instagram_stats(*, access_token: str, media_id: str) -> Stats:
     )
 
 
+async def facebook_video_stats(*, access_token: str, video_id: str) -> Stats:
+    """A Page video's numbers. Views need Page insights access; without it,
+    likes and comments still come back."""
+    headers = {"Authorization": f"Bearer {access_token}"}
+    async with make_client() as client:
+        basics = await send(
+            client,
+            PLATFORM,
+            "GET",
+            f"{_graph()}/{video_id}",
+            headers=headers,
+            params={"fields": "likes.summary(true).limit(0),comments.summary(true).limit(0)"},
+        )
+        views: int | None = None
+        try:
+            insights = await send(
+                client,
+                PLATFORM,
+                "GET",
+                f"{_graph()}/{video_id}/video_insights",
+                headers=headers,
+                params={"metric": "total_video_views"},
+            )
+            for metric in insights.json().get("data", []):
+                views = _insight_value(metric)
+        except TokenRejectedError:
+            raise
+        except PostRejectedError:
+            pass
+    body = basics.json()
+    return Stats(
+        views=views,
+        likes=(body.get("likes") or {}).get("summary", {}).get("total_count"),
+        comments=(body.get("comments") or {}).get("summary", {}).get("total_count"),
+    )
+
+
+async def facebook_followers(*, access_token: str, page_id: str) -> int | None:
+    async with make_client() as client:
+        response = await send(
+            client,
+            PLATFORM,
+            "GET",
+            f"{_graph()}/{page_id}",
+            headers={"Authorization": f"Bearer {access_token}"},
+            params={"fields": "followers_count"},
+        )
+    count = response.json().get("followers_count")
+    return int(count) if isinstance(count, int) else None
+
+
 async def instagram_followers(*, access_token: str, account_id: str) -> int | None:
     async with make_client() as client:
         response = await send(

@@ -298,10 +298,6 @@ def check_fits(
             raise ValidationFailedError("YouTube needs a video. Upload a reel, or untick YouTube.")
         if not youtube_title:
             raise ValidationFailedError("Give the YouTube video a title.")
-    if "linkedin" in platforms and video_key:
-        raise ValidationFailedError(
-            "Posting videos to LinkedIn is not supported yet. Untick LinkedIn for reels."
-        )
 
 
 def _check_post(post: SocialPost | SocialPostWrite, platforms: set[str]) -> None:

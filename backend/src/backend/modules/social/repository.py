@@ -222,7 +222,7 @@ async def stuck_publishing(
 
 # --- numbers ------------------------------------------------------------------
 
-MEASURED_PLATFORMS = ("instagram", "youtube")
+MEASURED_PLATFORMS = ("instagram", "youtube", "facebook")
 
 
 async def targets_needing_numbers(

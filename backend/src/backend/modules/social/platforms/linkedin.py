@@ -6,14 +6,18 @@ LinkedIn gives these tokens for 60 days and no refresh token, so an admin
 reconnects about every two months; the admin panel warns before it lapses.
 """
 
+import asyncio
 import re
 from datetime import UTC, datetime, timedelta
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
+
+import httpx
 
 from backend.core.config import get_settings
 from backend.modules.social.platforms.base import (
     ConnectedAccount,
     PlatformNotConfiguredError,
+    PostRejectedError,
     Published,
     download_image,
     make_client,
@@ -27,6 +31,9 @@ _AUTH_URL = "https://www.linkedin.com/oauth/v2/authorization"
 _TOKEN_URL = "https://www.linkedin.com/oauth/v2/accessToken"  # noqa: S105 - an address
 _USERINFO_URL = "https://api.linkedin.com/v2/userinfo"
 _REST = "https://api.linkedin.com/rest"
+# LinkedIn processes a video before a post can show it; usually well under a minute.
+_VIDEO_READY_CHECKS = 40
+_VIDEO_READY_WAIT_SECONDS = 5.0
 
 # LinkedIn reads post text as its own markup, where these characters mean
 # something. Each one is escaped so the text appears exactly as written.
@@ -121,13 +128,87 @@ def _headers(access_token: str) -> dict[str, str]:
     }
 
 
+async def _upload_video(
+    client: httpx.AsyncClient, access_token: str, author: str, video: bytes
+) -> str:
+    """Uploads the video in the parts LinkedIn asks for, waits until it is ready,
+    and returns its URN."""
+    started = await send(
+        client,
+        PLATFORM,
+        "POST",
+        f"{_REST}/videos?action=initializeUpload",
+        headers=_headers(access_token),
+        json={
+            "initializeUploadRequest": {
+                "owner": author,
+                "fileSizeBytes": len(video),
+                "uploadCaptions": False,
+                "uploadThumbnail": False,
+            }
+        },
+    )
+    value = started.json()["value"]
+    urn = str(value["video"])
+    etags: list[str] = []
+    for part in value["uploadInstructions"]:
+        uploaded = await send(
+            client,
+            PLATFORM,
+            "PUT",
+            str(part["uploadUrl"]),
+            headers={"Content-Type": "application/octet-stream"},
+            content=video[int(part["firstByte"]) : int(part["lastByte"]) + 1],
+        )
+        etags.append(uploaded.headers.get("etag", "").strip('"'))
+    await send(
+        client,
+        PLATFORM,
+        "POST",
+        f"{_REST}/videos?action=finalizeUpload",
+        headers=_headers(access_token),
+        json={
+            "finalizeUploadRequest": {
+                "video": urn,
+                "uploadToken": value.get("uploadToken", ""),
+                "uploadedPartIds": etags,
+            }
+        },
+    )
+    for _ in range(_VIDEO_READY_CHECKS):
+        state = await send(
+            client,
+            PLATFORM,
+            "GET",
+            f"{_REST}/videos/{quote(urn, safe='')}",
+            headers=_headers(access_token),
+        )
+        status = state.json().get("status")
+        if status == "AVAILABLE":
+            return urn
+        if status == "PROCESSING_FAILED":
+            raise PostRejectedError(
+                "LinkedIn could not process the video. It must be an MP4, 3 seconds to"
+                " 30 minutes long, and under 500 MB."
+            )
+        await asyncio.sleep(_VIDEO_READY_WAIT_SECONDS)
+    raise PostRejectedError("LinkedIn took too long to process the video. Try again.")
+
+
 async def publish(
-    *, access_token: str, member_id: str, text: str, image_url: str | None
+    *,
+    access_token: str,
+    member_id: str,
+    text: str,
+    image_url: str | None,
+    video: bytes | None = None,
 ) -> Published:
     author = f"urn:li:person:{member_id}"
-    async with make_client() as client:
+    async with make_client(get_settings().social_upload_timeout_seconds) as client:
         content = None
-        if image_url:
+        if video is not None:
+            content = {"media": {"id": await _upload_video(client, access_token, author, video)}}
+        elif image_url:
             image = await download_image(client, image_url)
             started = await send(
                 client,

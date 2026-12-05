@@ -153,6 +153,9 @@ class Settings(BaseSettings):
     meta_app_secret: str | None = None
     meta_redirect_uri: str = "http://localhost:8000/api/v1/admin/social/meta/callback"
     meta_graph_version: str = "v23.0"
+    # Added to every post's text, so people can click through. Its own setting, so a
+    # laptop posting from a local API still links to the real site.
+    social_link_url: str = "https://rolesetu.tech"
     social_timeout_seconds: float = 20.0
     # Sending a reel's file to YouTube takes longer than an ordinary request.
     social_upload_timeout_seconds: float = 180.0

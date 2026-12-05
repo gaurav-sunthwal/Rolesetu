@@ -19,6 +19,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import text
 
+from backend.core.config import get_settings
 from backend.core.encryption import decrypt_text
 from backend.db.session import get_sessionmaker
 from backend.modules.social import repository, videos
@@ -56,14 +57,37 @@ MEASURE_EVERY = timedelta(hours=6)
 MAX_MEASURED_PER_ROUND = 40
 
 
+_TEXT_LIMITS = {
+    "linkedin": linkedin.MAX_TEXT,
+    "facebook": meta.MAX_FACEBOOK_TEXT,
+    "instagram": meta.MAX_INSTAGRAM_TEXT,
+    "youtube": youtube.MAX_DESCRIPTION,
+}
+
+
+def with_link(text: str, platform: str) -> str:
+    """The post's text with a link to the site at the end, tagged with the platform so
+    the Traffic page shows where visits came from. Left as it is when the text already
+    links the site, or when the link would push it past the platform's limit."""
+    site = get_settings().social_link_url.rstrip("/")
+    if site.split("://")[-1] in text:
+        return text
+    line = f"Try Rolesetu free: {site}/?utm_source={platform}&utm_medium=social&utm_campaign=reel"
+    linked = f"{text.rstrip()}\n\n{line}"
+    return linked if len(linked) <= _TEXT_LIMITS.get(platform, 0) else text
+
+
 async def send_to_platform(account: SocialAccount, post: SocialPost) -> Published:
     token = decrypt_text(account.access_token)
-    text, image_url, video_key = post.text, post.image_url, post.video_key
+    image_url, video_key = post.image_url, post.video_key
+    text = with_link(post.text, account.platform)
     if account.platform == "linkedin":
-        if video_key:
-            raise PostRejectedError("Posting videos to LinkedIn is not supported yet.")
         return await linkedin.publish(
-            access_token=token, member_id=account.external_id, text=text, image_url=image_url
+            access_token=token,
+            member_id=account.external_id,
+            text=text,
+            image_url=image_url,
+            video=await videos.read(video_key) if video_key else None,
         )
     if account.platform == "youtube":
         if not video_key:
@@ -71,7 +95,7 @@ async def send_to_platform(account: SocialAccount, post: SocialPost) -> Publishe
         return await youtube.publish(
             refresh_token=token,
             title=post.youtube_title or text.splitlines()[0][: youtube.MAX_TITLE],
-            description=post.youtube_description or text,
+            description=with_link(post.youtube_description or post.text, "youtube"),
             video=await videos.read(video_key),
         )
     video_url = await videos.link(video_key, videos.PLATFORM_SECONDS) if video_key else None
@@ -246,6 +270,8 @@ async def _read_numbers(account: SocialAccount, target: SocialPostTarget) -> Sta
         return await meta.instagram_stats(access_token=token, media_id=target.external_id)
     if account.platform == "youtube":
         return await youtube.stats(refresh_token=token, video_id=target.external_id)
+    if account.platform == "facebook":
+        return await meta.facebook_video_stats(access_token=token, video_id=target.external_id)
     return None
 
 
@@ -255,6 +281,8 @@ async def _read_followers(account: SocialAccount) -> int | None:
         return await meta.instagram_followers(access_token=token, account_id=account.external_id)
     if account.platform == "youtube":
         return await youtube.subscribers(refresh_token=token, channel_id=account.external_id)
+    if account.platform == "facebook":
+        return await meta.facebook_followers(access_token=token, page_id=account.external_id)
     return None
 
 

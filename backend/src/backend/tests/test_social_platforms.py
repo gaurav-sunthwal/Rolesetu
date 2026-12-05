@@ -38,7 +38,7 @@ def fake_platform(monkeypatch: pytest.MonkeyPatch) -> Callable[[Handler], list[h
         def client() -> httpx.AsyncClient:
             return httpx.AsyncClient(transport=httpx.MockTransport(recording))
 
-        monkeypatch.setattr(linkedin, "make_client", client)
+        monkeypatch.setattr(linkedin, "make_client", lambda seconds=None: client())
         monkeypatch.setattr(meta, "make_client", client)
         monkeypatch.setattr(youtube, "make_client", lambda seconds=None: client())
         return seen
@@ -108,6 +108,78 @@ async def test_linkedin_image_post_uploads_first(
     assert [request.method for request in seen] == ["GET", "POST", "PUT", "POST"]
     assert seen[2].content == b"jpeg-bytes"
     assert json.loads(seen[3].content)["content"] == {"media": {"id": "urn:li:image:9"}}
+
+
+async def test_linkedin_video_post_uploads_each_part_then_waits_until_ready(
+    fake_platform: Callable[[Handler], list[httpx.Request]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(linkedin, "_VIDEO_READY_WAIT_SECONDS", 0)
+    checks: list[str] = ["PROCESSING", "AVAILABLE"]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "initializeUpload" in url:
+            parts = [
+                {"uploadUrl": "https://up.example.com/1", "firstByte": 0, "lastByte": 3},
+                {"uploadUrl": "https://up.example.com/2", "firstByte": 4, "lastByte": 5},
+            ]
+            value = {"video": "urn:li:video:7", "uploadInstructions": parts, "uploadToken": ""}
+            return httpx.Response(200, json={"value": value})
+        if request.url.host == "up.example.com":
+            return httpx.Response(200, headers={"etag": f'"{request.url.path[-1]}"'})
+        if "finalizeUpload" in url:
+            return httpx.Response(200)
+        if request.method == "GET":
+            return httpx.Response(200, json={"status": checks.pop(0)})
+        return httpx.Response(201, headers={"x-restli-id": "urn:li:share:5"})
+
+    seen = fake_platform(handler)
+    published = await linkedin.publish(
+        access_token="tok", member_id="abc", text="Reel", image_url=None, video=b"abcdef"
+    )
+    assert published.url == "https://www.linkedin.com/feed/update/urn:li:share:5/"
+    assert [r.content for r in seen if r.url.host == "up.example.com"] == [b"abcd", b"ef"]
+    finalize = next(r for r in seen if "finalizeUpload" in str(r.url))
+    assert json.loads(finalize.content)["finalizeUploadRequest"]["uploadedPartIds"] == ["1", "2"]
+    assert json.loads(seen[-1].content)["content"] == {"media": {"id": "urn:li:video:7"}}
+
+
+async def test_linkedin_video_that_fails_processing_is_not_posted(
+    fake_platform: Callable[[Handler], list[httpx.Request]],
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "initializeUpload" in str(request.url):
+            value = {"video": "urn:li:video:8", "uploadInstructions": [], "uploadToken": ""}
+            return httpx.Response(200, json={"value": value})
+        if request.method == "GET":
+            return httpx.Response(200, json={"status": "PROCESSING_FAILED"})
+        return httpx.Response(200)
+
+    seen = fake_platform(handler)
+    with pytest.raises(PostRejectedError, match="could not process"):
+        await linkedin.publish(
+            access_token="tok", member_id="abc", text="Reel", image_url=None, video=b"x"
+        )
+    assert not any(str(r.url).endswith("/rest/posts") for r in seen)
+
+
+async def test_facebook_video_numbers_without_insights_access_still_count_likes(
+    fake_platform: Callable[[Handler], list[httpx.Request]],
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/video_insights"):
+            return httpx.Response(400, json={"error": {"message": "(#10) No permission"}})
+        return httpx.Response(
+            200,
+            json={
+                "likes": {"summary": {"total_count": 4}},
+                "comments": {"summary": {"total_count": 1}},
+            },
+        )
+
+    fake_platform(handler)
+    stats = await meta.facebook_video_stats(access_token="tok", video_id="v1")
+    assert (stats.views, stats.likes, stats.comments) == (None, 4, 1)
 
 
 @pytest.mark.parametrize(
@@ -422,8 +494,7 @@ def test_reel_posts_that_a_platform_would_refuse_are_stopped_early() -> None:
         service.check_fits("Hi", "https://x.example.com/a.jpg", {"youtube"}, youtube_title="t")
     with pytest.raises(ValidationFailedError, match="title"):
         service.check_fits("Hi", None, {"youtube"}, video_key=reel)
-    with pytest.raises(ValidationFailedError, match="LinkedIn"):
-        service.check_fits("Hi", None, {"linkedin"}, video_key=reel)
+    service.check_fits("Hi", None, {"linkedin"}, video_key=reel)  # LinkedIn takes reels too
     with pytest.raises(ValidationFailedError, match="not both"):
         service.check_fits("Hi", "https://x.example.com/a.jpg", {"facebook"}, video_key=reel)
 
@@ -455,3 +526,16 @@ def test_views_gained_in_the_last_day() -> None:
     assert service.views_gained(None, None, history, cutoff) == 0
     assert service.since_last_reading(history) == 30
     assert service.since_last_reading(history[:1]) is None
+
+
+def test_every_post_gets_a_tracked_link_to_the_site() -> None:
+    linked = publisher.with_link("Har tool paid hai? #jobs", "linkedin")
+    assert linked.startswith("Har tool paid hai? #jobs\n\n")
+    assert linked.endswith(
+        "https://rolesetu.tech/?utm_source=linkedin&utm_medium=social&utm_campaign=reel"
+    )
+    # Already linked: left alone, so the link never appears twice.
+    assert publisher.with_link("See rolesetu.tech today", "facebook") == "See rolesetu.tech today"
+    # A link that would break the platform's limit is left out rather than cutting the text.
+    full = "x" * meta.MAX_INSTAGRAM_TEXT
+    assert publisher.with_link(full, "instagram") == full
