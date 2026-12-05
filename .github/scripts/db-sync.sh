@@ -9,9 +9,16 @@ set -euo pipefail
 
 mode=${1:-auto}
 export PGTZ=UTC PGDATESTYLE=ISO  # same row text on every run, so fingerprints compare
+# Accepts the app's form too (postgresql+asyncpg://...?ssl=require): psql needs libpq's.
 # pg_dump needs a direct connection; Neon's pooler host has "-pooler" in it.
-MAIN=${MAIN_DATABASE_URL/-pooler./.}
-BACKUP=${BACKUP_DATABASE_URL/-pooler./.}
+libpq() {
+  local url=${1/postgresql+asyncpg:/postgresql:}
+  url=${url/\?ssl=/?sslmode=}
+  url=${url/&ssl=/&sslmode=}
+  echo "${url/-pooler./.}"
+}
+MAIN=$(libpq "$MAIN_DATABASE_URL")
+BACKUP=$(libpq "$BACKUP_DATABASE_URL")
 
 q() { psql "$1" -X -tA -v ON_ERROR_STOP=1 -c "$2"; }
 

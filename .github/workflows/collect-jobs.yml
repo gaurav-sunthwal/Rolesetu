@@ -8,9 +8,8 @@
 # It is safe alongside the API's loop: both take the same lease in the database, and
 # a run only starts when the last one finished more than 20 hours ago.
 #
-# Needs one repository secret (Settings → Secrets and variables → Actions):
-#   DATABASE_URL  the same value as DATABASE_URL on Render. When the API is switched
-#                 to the backup database, switch this too.
+# Database: the DATABASE_URL secret if it is set (the same value as on Render),
+# otherwise MAIN_DATABASE_URL, the one the backup job uses. Either URL form works.
 name: collect-jobs
 
 on:
@@ -38,16 +37,34 @@ jobs:
       run:
         working-directory: backend
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
       # Keeps SQL out of the log.
       DEBUG: "false"
     steps:
-      - name: Check the database secret is set
+      # The app needs postgresql+asyncpg://...?ssl=require; the backup secret is in
+      # libpq's form (postgresql://...?sslmode=require&channel_binding=require).
+      - name: Read the database address
+        env:
+          SECRET_URL: ${{ secrets.DATABASE_URL || secrets.MAIN_DATABASE_URL }}
         run: |
-          if [ -z "$DATABASE_URL" ]; then
+          if [ -z "$SECRET_URL" ]; then
             echo "::error::Add the DATABASE_URL secret (Settings → Secrets and variables → Actions)."
             exit 1
           fi
+          url=$(python3 - <<'PY'
+          import os
+          from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+          parts = urlsplit(os.environ["SECRET_URL"].strip())
+          query = {
+              ("ssl" if key == "sslmode" else key): value
+              for key, value in parse_qsl(parts.query)
+              if key != "channel_binding"  # asyncpg does not take it
+          }
+          print(urlunsplit(parts._replace(scheme="postgresql+asyncpg", query=urlencode(query))))
+          PY
+          )
+          echo "::add-mask::$url"
+          echo "DATABASE_URL=$url" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v4
 
