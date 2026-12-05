@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import update
 
+from backend.core.security import get_current_user
 from backend.db.session import get_sessionmaker
 from backend.main import app
 from backend.modules.extension import service as extension_service
@@ -63,7 +64,12 @@ async def test_the_key_reads_only_its_own_invite_code(make_client: ClientFactory
     own_code = (await dashboard.get("/api/v1/referrals/me")).json()["code"]
     other_code = (await other.get("/api/v1/referrals/me")).json()["code"]
 
-    async with extension_client(token) as extension:
-        read = await extension.get("/api/v1/referrals/me")
+    # make_client fakes auth from a header; drop that so the real key check runs.
+    fake_auth = app.dependency_overrides.pop(get_current_user)
+    try:
+        async with extension_client(token) as extension:
+            read = await extension.get("/api/v1/referrals/me")
+    finally:
+        app.dependency_overrides[get_current_user] = fake_auth
     assert read.status_code == 200
     assert read.json()["code"] == own_code != other_code
