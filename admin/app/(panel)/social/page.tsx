@@ -8,6 +8,7 @@ import { PostComposer } from '@/components/social/PostComposer';
 import { Dashboard } from '@/components/social/Dashboard';
 import { PostQueue } from '@/components/social/PostQueue';
 import { ReelStatsTable } from '@/components/social/ReelStatsTable';
+import { ReelTable } from '@/components/social/ReelTable';
 import { SOCIAL_ENABLED } from '@/lib/features';
 import { useSocialOverview } from '@/lib/social';
 import type { SocialPost } from '@/lib/types';
@@ -51,6 +52,7 @@ export default function SocialPage() {
 }
 
 const TABS = [
+  { id: 'reels', label: 'All reels' },
   { id: 'queue', label: 'Queue' },
   { id: 'stats', label: 'Stats' },
   { id: 'upload', label: 'Upload' },
@@ -61,7 +63,7 @@ type Tab = (typeof TABS)[number]['id'];
 function SocialSection() {
   const overview = useSocialOverview();
   const [editing, setEditing] = useState<SocialPost | null>(null);
-  const [tab, setTab] = useState<Tab>('queue');
+  const [tab, setTab] = useState<Tab>('reels');
 
   return (
     <div className="space-y-6">
@@ -84,6 +86,11 @@ function SocialSection() {
           </button>
         ))}
       </nav>
+      {tab === 'reels' && (
+        <Suspense fallback={null}>
+          <ReelTable />
+        </Suspense>
+      )}
       {tab === 'queue' && (
         <PostQueue
           onEdit={(post) => {

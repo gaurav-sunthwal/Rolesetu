@@ -37,7 +37,7 @@ export const YOUTUBE_TITLE_LIMIT = 100;
 // The API refuses larger reels (SOCIAL_VIDEO_MAX_MB).
 export const MAX_VIDEO_MB = 100;
 
-export type PostView = 'queue' | 'posted';
+export type PostView = 'queue' | 'posted' | 'all';
 
 export function useSocialOverview() {
   return useQuery({
@@ -51,8 +51,9 @@ export function useSocialPosts(view: PostView) {
     queryKey: [...KEY, 'posts', view],
     queryFn: ({ pageParam }) =>
       api<SocialPostPage>('/admin/social/posts', {
-        // The queue is read whole (it is drawn in time order); posted pages load on demand.
-        params: { cursor: pageParam, view, limit: view === 'queue' ? '100' : '25' },
+        // The queue and the reel table are read whole (they sort and filter on the page);
+        // posted pages load on demand.
+        params: { cursor: pageParam, view, limit: view === 'posted' ? '25' : '100' },
       }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.next_cursor ?? undefined,

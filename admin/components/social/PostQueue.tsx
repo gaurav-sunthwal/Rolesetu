@@ -150,7 +150,9 @@ function TargetNumbers({ target }: { target: SocialTarget }) {
  * away, skipping the three-hour wait, after one confirmation, and can be pressed
  * again if it fails. `dark` styles them for the full-screen preview.
  */
-function UploadNow({ post, dark = false }: { post: SocialPost; dark?: boolean }) {
+const ADDABLE: SocialPlatform[] = ['facebook', 'linkedin'];
+
+export function UploadNow({ post, dark = false }: { post: SocialPost; dark?: boolean }) {
   const [confirming, setConfirming] = useState<SocialPlatform | 'all' | null>(null);
   const upload = useUploadNow();
   const connected = useSocialOverview().data?.accounts ?? [];
@@ -159,13 +161,13 @@ function UploadNow({ post, dark = false }: { post: SocialPost; dark?: boolean })
       post.targets.filter((target) => target.status !== 'posted').map((target) => target.platform),
     ),
   ];
-  // Facebook, connected after these posts were queued: the API adds it on upload.
-  // Only with exactly one Page, as the API refuses to guess between several.
-  const facebookPages = connected.filter((a) => a.platform === 'facebook' && a.status === 'active');
-  const addable: SocialPlatform[] =
-    facebookPages.length === 1 && !post.targets.some((t) => t.platform === 'facebook')
-      ? ['facebook']
-      : [];
+  // Platforms connected after this post was queued: the API adds them on upload.
+  // Only with exactly one account there, as the API refuses to guess between several.
+  const addable = ADDABLE.filter(
+    (platform) =>
+      connected.filter((a) => a.platform === platform && a.status === 'active').length === 1 &&
+      !post.targets.some((t) => t.platform === platform),
+  );
   if (post.status === 'publishing' || missing.length + addable.length === 0) return null;
 
   const go = dark
@@ -384,7 +386,7 @@ const SHORT: Record<SocialPlatform, string> = {
   linkedin: 'IN',
 };
 
-const titleOf = (post: SocialPost) =>
+export const titleOf = (post: SocialPost) =>
   post.youtube_title ?? (post.text.trim().split('\n')[0] || 'Untitled');
 
 /** Views across platforms, or null before the first reading. */
@@ -403,7 +405,7 @@ function whenOf(post: SocialPost): string {
   return STATUS[post.status].label;
 }
 
-function Chips({ post }: { post: SocialPost }) {
+export function Chips({ post }: { post: SocialPost }) {
   return (
     <span className="flex flex-wrap gap-1.5">
       {post.targets.map((target) => {
@@ -493,7 +495,7 @@ function FeedItem({
  * Every reel with a video, as a vertical feed like Reels: scroll or swipe from one to the
  * next, or use the arrows. Only the reel in view plays.
  */
-function PreviewFeed({
+export function PreviewFeed({
   posts,
   startId,
   onClose,

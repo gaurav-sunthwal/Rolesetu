@@ -5,8 +5,8 @@ import type { ReactNode } from 'react';
 import { PageHeader, button } from '@/components/ui';
 import { errorMessage } from '@/lib/api';
 import { formatDateTime, timeAgo } from '@/lib/format';
-import { useCheckNow, useRefreshStats, useSocialDashboard } from '@/lib/social';
-import type { SocialDashboard } from '@/lib/types';
+import { useCheckNow, useRefreshStats, useSocialDashboard, useSocialOverview } from '@/lib/social';
+import type { SocialDashboard, SocialPlatform } from '@/lib/types';
 
 function Gain({ value }: { value: number }) {
   return (
@@ -27,7 +27,7 @@ function Tile({ label, value, note }: { label: string; value: string; note: Reac
   );
 }
 
-function platformViews(board: SocialDashboard, platform: 'instagram' | 'youtube') {
+function platformViews(board: SocialDashboard, platform: SocialPlatform) {
   return board.platforms.find((item) => item.platform === platform) ?? { views: 0, views_24h: 0 };
 }
 
@@ -40,6 +40,10 @@ export function Dashboard() {
   const next = data?.next_post;
   const instagram = data ? platformViews(data, 'instagram') : null;
   const youtube = data ? platformViews(data, 'youtube') : null;
+  const facebook = data ? platformViews(data, 'facebook') : null;
+  const accounts = useSocialOverview().data?.accounts ?? [];
+  const connected = (platform: SocialPlatform) =>
+    accounts.some((account) => account.platform === platform && account.status === 'active');
   const error = refresh.error ?? check.error ?? board.error;
 
   return (
@@ -81,14 +85,14 @@ export function Dashboard() {
       )}
 
       {!data ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-busy="true">
-          {Array.from({ length: 6 }, (_, i) => (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-busy="true">
+          {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="skeleton h-28 rounded-2xl" />
           ))}
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile
               label="Total views"
               value={data.total_views.toLocaleString()}
@@ -103,6 +107,28 @@ export function Dashboard() {
               label="YouTube views"
               value={(youtube?.views ?? 0).toLocaleString()}
               note={<Gain value={youtube?.views_24h ?? 0} />}
+            />
+            <Tile
+              label="Facebook views"
+              value={connected('facebook') ? (facebook?.views ?? 0).toLocaleString() : '—'}
+              note={
+                connected('facebook') ? (
+                  <Gain value={facebook?.views_24h ?? 0} />
+                ) : (
+                  <span className="text-zinc-500">Not connected</span>
+                )
+              }
+            />
+            <Tile
+              label="LinkedIn views"
+              value="—"
+              note={
+                <span className="text-zinc-500">
+                  {connected('linkedin')
+                    ? 'LinkedIn does not share views for profile posts'
+                    : 'Not connected'}
+                </span>
+              }
             />
             <Tile
               label="Likes"
