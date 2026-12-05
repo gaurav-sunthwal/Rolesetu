@@ -36,6 +36,7 @@ from backend.modules.admin.schemas import (
     OutreachRead,
     SignupSources,
     SiteTraffic,
+    TrafficReport,
     WaitlistRow,
 )
 from backend.modules.billing import admin as billing_admin
@@ -125,6 +126,19 @@ async def read_site_traffic(
 ) -> SiteTraffic:
     """Website visitors by where they came from: search engines, AI assistants, other sites."""
     return await service.site_traffic(db, days=days)
+
+
+@router.get("/traffic/report", response_model=TrafficReport)
+async def read_traffic_report(
+    # Visits are kept for 90 days.
+    days: Annotated[int, Query(ge=1, le=90)] = 30,
+    source: Annotated[str | None, Query(max_length=255)] = None,
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> TrafficReport:
+    """The Traffic page: visitors per day by channel, sources against the period
+    before and their sign-ups, landing pages, campaigns, devices and countries."""
+    return await service.traffic_report(db, days=days, source=source)
 
 
 @router.get("/crawlers", response_model=CrawlerTraffic)

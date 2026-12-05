@@ -1543,6 +1543,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/traffic/report': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Traffic Report
+     * @description The Traffic page: visitors per day by channel, sources against the period
+     *     before and their sign-ups, landing pages, campaigns, devices and countries.
+     */
+    get: operations['read_traffic_report_api_v1_admin_traffic_report_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/crawlers': {
     parameters: {
       query?: never;
@@ -6486,6 +6507,19 @@ export interface components {
       /** Offers */
       offers: number;
     };
+    /** TrafficCampaign */
+    TrafficCampaign: {
+      /** Source */
+      source?: string | null;
+      /** Medium */
+      medium?: string | null;
+      /** Campaign */
+      campaign?: string | null;
+      /** Content */
+      content?: string | null;
+      /** Visitors */
+      visitors: number;
+    };
     /** TrafficCount */
     TrafficCount: {
       /**
@@ -6499,6 +6533,127 @@ export interface components {
       landing?: string | null;
       /** Visitors */
       visitors: number;
+    };
+    /** TrafficDay */
+    TrafficDay: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /**
+       * Search
+       * @default 0
+       */
+      search: number;
+      /**
+       * Ai
+       * @default 0
+       */
+      ai: number;
+      /**
+       * Referral
+       * @default 0
+       */
+      referral: number;
+      /**
+       * Direct
+       * @default 0
+       */
+      direct: number;
+    };
+    /** TrafficLabel */
+    TrafficLabel: {
+      /**
+       * Label
+       * @description None: not known.
+       */
+      label?: string | null;
+      /** Visitors */
+      visitors: number;
+    };
+    /** TrafficLanding */
+    TrafficLanding: {
+      /** Landing */
+      landing: string;
+      /** Visitors */
+      visitors: number;
+      /**
+       * Search
+       * @default 0
+       */
+      search: number;
+      /**
+       * Ai
+       * @default 0
+       */
+      ai: number;
+      /**
+       * Referral
+       * @default 0
+       */
+      referral: number;
+      /**
+       * Direct
+       * @default 0
+       */
+      direct: number;
+    };
+    /**
+     * TrafficReport
+     * @description Everything about website visitors in the last `days`, one per browser per day.
+     *     With `source` set, the visits are only those from that source.
+     */
+    TrafficReport: {
+      /** Days */
+      days: number;
+      /** Source */
+      source?: string | null;
+      /** Visitors */
+      visitors: number;
+      /**
+       * Previous Visitors
+       * @description Visitors in the `days` before this period.
+       */
+      previous_visitors: number;
+      /** Today */
+      today: number;
+      /** Signups */
+      signups: number;
+      /** Daily */
+      daily: components['schemas']['TrafficDay'][];
+      /** Sources */
+      sources: components['schemas']['TrafficSource'][];
+      /** Landings */
+      landings: components['schemas']['TrafficLanding'][];
+      /** Campaigns */
+      campaigns: components['schemas']['TrafficCampaign'][];
+      /** Devices */
+      devices: components['schemas']['TrafficLabel'][];
+      /** Countries */
+      countries: components['schemas']['TrafficLabel'][];
+    };
+    /** TrafficSource */
+    TrafficSource: {
+      /**
+       * Channel
+       * @description search, ai, referral; None: direct.
+       */
+      channel?: string | null;
+      /** Source */
+      source?: string | null;
+      /** Visitors */
+      visitors: number;
+      /**
+       * Previous
+       * @description Visitors from this source in the period before.
+       */
+      previous: number;
+      /**
+       * Signups
+       * @description Accounts created in the period from this source.
+       */
+      signups: number;
     };
     /** UnusualActivity */
     UnusualActivity: {
@@ -6620,6 +6775,12 @@ export interface components {
       referrer?: string | null;
       /** Utm Source */
       utm_source?: string | null;
+      /** Utm Medium */
+      utm_medium?: string | null;
+      /** Utm Campaign */
+      utm_campaign?: string | null;
+      /** Utm Content */
+      utm_content?: string | null;
       /** Landing */
       landing?: string | null;
     };
@@ -9283,6 +9444,38 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['SiteTraffic'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_traffic_report_api_v1_admin_traffic_report_get: {
+    parameters: {
+      query?: {
+        days?: number;
+        source?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TrafficReport'];
         };
       };
       /** @description Validation Error */

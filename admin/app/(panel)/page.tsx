@@ -6,9 +6,6 @@ import type { ReactNode } from 'react';
 
 import { ActivityChart } from '@/components/ActivityChart';
 import { Icon } from '@/components/NavLinks';
-import { SignupSources } from '@/components/SignupSources';
-import { SiteTraffic } from '@/components/SiteTraffic';
-import { AiCrawlers } from '@/components/AiCrawlers';
 import { Card, ErrorNote, Skeleton } from '@/components/ui';
 import { api, errorMessage, LIVE_REFRESH_MS } from '@/lib/api';
 import { SOCIAL_ENABLED } from '@/lib/features';
@@ -299,9 +296,6 @@ function Dashboard() {
       </section>
 
       <Activity />
-      <SiteTraffic />
-      <AiCrawlers />
-      <SignupSources />
     </div>
   );
 }

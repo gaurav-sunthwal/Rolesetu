@@ -6,7 +6,7 @@ routes that require an admin.
 """
 
 import uuid
-from datetime import date, datetime
+from datetime import UTC, date, datetime, time
 from typing import Any, Literal, cast
 
 from sqlalchemy import Date, Select, and_, exists, func, or_, select, union
@@ -195,6 +195,54 @@ async def site_traffic(db: AsyncSession, *, since: datetime) -> dict[str, list[A
         "sources": list((await db.execute(sources)).tuples()),
         "landings": list((await db.execute(landings)).tuples()),
     }
+
+
+async def traffic_report(
+    db: AsyncSession, *, since: date, previous_since: date, source: str | None
+) -> dict[str, list[Any]]:
+    """Visits from `since` on, grouped every way the Traffic page shows them. With
+    `source`, only that source's visits, except for the list of sources itself."""
+    n = func.count().label("n")
+    window = SiteVisit.day >= since
+    picked = [window, SiteVisit.source == source] if source else [window]
+    before = [SiteVisit.day >= previous_since, SiteVisit.day < since]
+    if source:
+        before.append(SiteVisit.source == source)
+    tags = (SiteVisit.utm_medium, SiteVisit.utm_campaign, SiteVisit.utm_content)
+    queries: dict[str, Any] = {
+        "daily": select(SiteVisit.day, SiteVisit.channel, n)
+        .where(*picked)
+        .group_by(SiteVisit.day, SiteVisit.channel),
+        "sources": select(SiteVisit.channel, SiteVisit.source, n)
+        .where(window)
+        .group_by(SiteVisit.channel, SiteVisit.source)
+        .order_by(n.desc())
+        .limit(100),
+        "previous": select(SiteVisit.channel, SiteVisit.source, n)
+        .where(*before)
+        .group_by(SiteVisit.channel, SiteVisit.source),
+        "landings": select(SiteVisit.landing, SiteVisit.channel, n)
+        .where(*picked, SiteVisit.landing.is_not(None))
+        .group_by(SiteVisit.landing, SiteVisit.channel),
+        "campaigns": select(SiteVisit.source, *tags, n)
+        .where(*picked, or_(*(tag.is_not(None) for tag in tags)))
+        .group_by(SiteVisit.source, *tags)
+        .order_by(n.desc())
+        .limit(50),
+        "devices": select(SiteVisit.device, n)
+        .where(*picked)
+        .group_by(SiteVisit.device)
+        .order_by(n.desc()),
+        "countries": select(SiteVisit.country, n)
+        .where(*picked)
+        .group_by(SiteVisit.country)
+        .order_by(n.desc())
+        .limit(25),
+        "signups": select(User.signup_utm_source, User.signup_referrer, n)
+        .where(User.created_at >= datetime.combine(since, time.min, UTC))
+        .group_by(User.signup_utm_source, User.signup_referrer),
+    }
+    return {key: list((await db.execute(query)).tuples()) for key, query in queries.items()}
 
 
 async def crawler_traffic(db: AsyncSession, *, since: date) -> dict[str, list[Any]]:

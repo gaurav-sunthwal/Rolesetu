@@ -18,6 +18,8 @@ class SiteVisit(IdMixin, Base):
     __table_args__ = (
         UniqueConstraint("visitor", "day", name="uq_site_visits_visitor_day"),
         Index("ix_site_visits_created", "created_at"),
+        Index("ix_site_visits_day", "day"),
+        Index("ix_site_visits_source_day", "source", "day"),
     )
 
     visitor: Mapped[str] = mapped_column(String(64))
@@ -29,6 +31,14 @@ class SiteVisit(IdMixin, Base):
     source: Mapped[str | None] = mapped_column(String(255), default=None)
     # The page it landed on, path only (no query string).
     landing: Mapped[str | None] = mapped_column(String(200), default=None)
+    # The link's other UTM tags, for telling one campaign or post from another.
+    utm_medium: Mapped[str | None] = mapped_column(String(100), default=None)
+    utm_campaign: Mapped[str | None] = mapped_column(String(100), default=None)
+    utm_content: Mapped[str | None] = mapped_column(String(100), default=None)
+    # "mobile", "tablet" or "desktop", read from the browser's user agent.
+    device: Mapped[str | None] = mapped_column(String(10), default=None)
+    # Two-letter country code from the site's host (Vercel); never anything finer.
+    country: Mapped[str | None] = mapped_column(String(2), default=None)
 
 
 class CrawlerHit(IdMixin, Base):

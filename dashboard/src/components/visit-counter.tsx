@@ -6,6 +6,9 @@ import { sourceFromPage } from '@/features/signup-source/source';
 
 const API = (process.env.NEXT_PUBLIC_API_BASE_URL ?? '').replace(/\/$/, '');
 const STORED = 'rolesetu.visited';
+const TAG = /^[\w.\-+ ]{1,100}$/;
+
+const tag = (value: string | null) => (value && TAG.test(value.trim()) ? value.trim() : null);
 
 /**
  * Tells the API this browser opened the site today, once a day, for the admin
@@ -34,6 +37,9 @@ export function VisitCounter() {
       body: JSON.stringify({
         referrer: source?.referrer ?? null,
         utm_source: source?.utm_source ?? null,
+        utm_medium: source?.utm_medium ?? null,
+        utm_campaign: source?.utm_campaign ?? null,
+        utm_content: tag(new URLSearchParams(location.search).get('utm_content')),
         // Paths with other characters are left out rather than refused by the API.
         landing: /^\/[\w\-./]*$/.test(path) ? path : null,
       }),

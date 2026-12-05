@@ -67,6 +67,62 @@ class SiteTraffic(BaseModel):
     landings: list[TrafficCount]
 
 
+class TrafficDay(BaseModel):
+    day: date
+    search: int = 0
+    ai: int = 0
+    referral: int = 0
+    direct: int = 0
+
+
+class TrafficSource(BaseModel):
+    channel: str | None = Field(default=None, description="search, ai, referral; None: direct.")
+    source: str | None = None
+    visitors: int
+    previous: int = Field(description="Visitors from this source in the period before.")
+    signups: int = Field(description="Accounts created in the period from this source.")
+
+
+class TrafficLanding(BaseModel):
+    landing: str
+    visitors: int
+    search: int = 0
+    ai: int = 0
+    referral: int = 0
+    direct: int = 0
+
+
+class TrafficCampaign(BaseModel):
+    source: str | None = None
+    medium: str | None = None
+    campaign: str | None = None
+    content: str | None = None
+    visitors: int
+
+
+class TrafficLabel(BaseModel):
+    label: str | None = Field(default=None, description="None: not known.")
+    visitors: int
+
+
+class TrafficReport(BaseModel):
+    """Everything about website visitors in the last `days`, one per browser per day.
+    With `source` set, the visits are only those from that source."""
+
+    days: int
+    source: str | None = None
+    visitors: int
+    previous_visitors: int = Field(description="Visitors in the `days` before this period.")
+    today: int
+    signups: int
+    daily: list[TrafficDay]
+    sources: list[TrafficSource]
+    landings: list[TrafficLanding]
+    campaigns: list[TrafficCampaign]
+    devices: list[TrafficLabel]
+    countries: list[TrafficLabel]
+
+
 class CrawlerCount(BaseModel):
     bot: str | None = None
     kind: str | None = Field(default=None, description="ai or search")

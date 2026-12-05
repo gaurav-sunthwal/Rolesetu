@@ -14,6 +14,7 @@ const ICONS = {
     'M12 9v4m0 4h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   chart: 'M4 20V10m6 10V4m6 16v-7m4 7H2',
+  trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
   trophy: 'M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 3m10-3h3a3 3 0 0 1-3 3',
   shield: 'M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6zM12 8v4m0 3h.01',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2',
@@ -99,6 +100,7 @@ const GROUPS: NavGroup[] = [
   {
     title: 'Growth',
     links: [
+      { href: '/traffic', label: 'Traffic', icon: 'trend' },
       ...(SOCIAL_ENABLED ? [{ href: '/social', label: 'Reels', icon: 'film' as const }] : []),
       { href: '/marketing', label: 'Marketing', icon: 'megaphone' },
     ],

@@ -48,14 +48,20 @@ from backend.modules.admin.schemas import (
     SiteReads,
     SiteTraffic,
     SourceCount,
+    TrafficCampaign,
     TrafficCount,
+    TrafficDay,
+    TrafficLabel,
+    TrafficLanding,
+    TrafficReport,
+    TrafficSource,
     WaitlistRow,
 )
 from backend.modules.ai_calls import repository as ai_calls_repository
 from backend.modules.errors import repository as errors_repository
 from backend.modules.profiles import service as profiles_service
 from backend.modules.users import deletion
-from backend.modules.visits.service import CRAWLER_KIND
+from backend.modules.visits.service import CRAWLER_KIND, classify
 
 logger = logging.getLogger(__name__)
 
@@ -654,6 +660,85 @@ async def site_traffic(db: AsyncSession, *, days: int) -> SiteTraffic:
         channels=channels,
         sources=[TrafficCount(channel=c, source=s, visitors=v) for c, s, v in found["sources"]],
         landings=[TrafficCount(landing=page, visitors=v) for page, v in found["landings"]],
+    )
+
+
+CHANNEL_FIELD = {"search": "search", "ai": "ai", "referral": "referral", None: "direct"}
+
+
+async def traffic_report(db: AsyncSession, *, days: int, source: str | None) -> TrafficReport:
+    today = datetime.now(UTC).date()
+    since = today - timedelta(days=days - 1)
+    found = await repository.traffic_report(
+        db, since=since, previous_since=since - timedelta(days=days), source=source
+    )
+
+    daily = {
+        since + timedelta(days=i): TrafficDay(day=since + timedelta(days=i)) for i in range(days)
+    }
+    for day, channel, n in found["daily"]:
+        if day in daily:
+            setattr(daily[day], CHANNEL_FIELD.get(channel, "referral"), n)
+
+    # Sign-ups go through the same sorting as visits, so "x" or "chatgpt.com" on an
+    # account lines up with the visits it came from.
+    signups: dict[tuple[str | None, str | None], int] = {}
+    for utm_source, referrer, n in found["signups"]:
+        key = classify(referrer, utm_source)
+        signups[key] = signups.get(key, 0) + n
+    previous = {(channel, src): n for channel, src, n in found["previous"]}
+    sources = [
+        TrafficSource(
+            channel=channel,
+            source=src,
+            visitors=n,
+            previous=previous.get((channel, src), 0),
+            signups=signups.get((channel, src), 0),
+        )
+        for channel, src, n in found["sources"]
+    ]
+    # Sources that brought sign-ups but no counted visit still belong in the table.
+    seen = {(row.channel, row.source) for row in sources}
+    sources += [
+        TrafficSource(
+            channel=channel,
+            source=src,
+            visitors=0,
+            previous=previous.get((channel, src), 0),
+            signups=n,
+        )
+        for (channel, src), n in signups.items()
+        if (channel, src) not in seen
+    ]
+    if source:
+        sources = [row for row in sources if row.source == source]
+
+    landings: dict[str, TrafficLanding] = {}
+    for landing, channel, n in found["landings"]:
+        page = landings.setdefault(landing, TrafficLanding(landing=landing, visitors=0))
+        page.visitors += n
+        field = CHANNEL_FIELD.get(channel, "referral")
+        setattr(page, field, getattr(page, field) + n)
+
+    visitors = sum(row.search + row.ai + row.referral + row.direct for row in daily.values())
+    return TrafficReport(
+        days=days,
+        source=source,
+        visitors=visitors,
+        previous_visitors=sum(previous.values()),
+        today=sum(n for day, _, n in found["daily"] if day == today),
+        signups=sum(row.signups for row in sources),
+        daily=list(daily.values()),
+        sources=sources,
+        landings=sorted(landings.values(), key=lambda row: row.visitors, reverse=True)[:30],
+        campaigns=[
+            TrafficCampaign(
+                source=src, medium=medium, campaign=campaign, content=content, visitors=n
+            )
+            for src, medium, campaign, content, n in found["campaigns"]
+        ],
+        devices=[TrafficLabel(label=label, visitors=n) for label, n in found["devices"]],
+        countries=[TrafficLabel(label=label, visitors=n) for label, n in found["countries"]],
     )
 
 

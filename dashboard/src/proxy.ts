@@ -44,6 +44,11 @@ export function proxy(request: NextRequest, event: NextFetchEvent) {
   if (!secret) return NextResponse.next();
   const headers = new Headers(request.headers);
   headers.set('x-rolesetu-proxy', secret);
+  // The visitor's country for the admin Traffic page, from Vercel only: a value the
+  // browser sent itself is dropped, since the API believes this header from here.
+  const country = request.headers.get('x-vercel-ip-country');
+  if (country) headers.set('x-visitor-country', country);
+  else headers.delete('x-visitor-country');
   return NextResponse.next({ request: { headers } });
 }
 

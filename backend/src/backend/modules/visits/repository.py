@@ -15,11 +15,16 @@ async def add(
     channel: str | None = None,
     source: str | None = None,
     landing: str | None = None,
+    tags: dict[str, str | None] | None = None,
+    device: str | None = None,
+    country: str | None = None,
 ) -> None:
     """Records the visit once per visitor per day. A later visit that says where it
     came from fills in a visit already counted as direct; it never adds a second row."""
+    tags = tags or {}
+    where_from = {"channel": channel, "source": source, "landing": landing, **tags}
     new_visit = insert(SiteVisit).values(
-        visitor=visitor, day=day, channel=channel, source=source, landing=landing
+        visitor=visitor, day=day, device=device, country=country, **where_from
     )
     keys = [SiteVisit.visitor, SiteVisit.day]
     if channel is None:
@@ -28,7 +33,7 @@ async def add(
     await db.execute(
         new_visit.on_conflict_do_update(
             index_elements=keys,
-            set_={"channel": channel, "source": source, "landing": landing},
+            set_=where_from,
             where=SiteVisit.channel.is_(None),
         )
     )

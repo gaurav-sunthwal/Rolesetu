@@ -10,7 +10,7 @@ from sqlalchemy import delete, func, select
 from backend.core.config import get_settings
 from backend.db.session import get_sessionmaker
 from backend.modules.visits.models import CrawlerHit, SiteVisit
-from backend.modules.visits.service import classify, crawler_of, visitor_key
+from backend.modules.visits.service import classify, crawler_of, device_of, visitor_key
 
 VISITS = "/api/v1/public/visits"
 BROWSER = "Mozilla/5.0 (Macintosh) Safari/605.1.15"
@@ -86,6 +86,65 @@ async def test_a_tagged_visit_fills_in_a_direct_one_from_the_same_day(
     async with get_sessionmaker()() as db:
         visits = (await db.execute(select(SiteVisit).where(SiteVisit.visitor == key))).all()
     assert [(v.channel, v.source, v.landing) for (v,) in visits] == [("referral", "x", "/jobs")]
+
+
+def test_the_device_is_read_from_the_browser() -> None:
+    assert device_of(BROWSER) == "desktop"
+    assert device_of("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Mobile/15E148 Safari") == "mobile"
+    assert (
+        device_of("Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/131 Mobile Safari") == "mobile"
+    )
+    assert device_of("Mozilla/5.0 (Linux; Android 14; SM-X710) Chrome/131 Safari") == "tablet"
+    assert device_of("Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) Safari") == "tablet"
+
+
+async def _visit_of(address: str) -> SiteVisit:
+    key = visitor_key(datetime.now(UTC).date().isoformat(), address, BROWSER)
+    async with get_sessionmaker()() as db:
+        return (await db.execute(select(SiteVisit).where(SiteVisit.visitor == key))).scalar_one()
+
+
+async def test_a_visit_keeps_its_campaign_device_and_country(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "proxy_secret", "s3cret")
+    address = f"test-{uuid.uuid4()}"
+    headers = {
+        "x-real-ip": address,
+        "user-agent": BROWSER,
+        "x-rolesetu-proxy": "s3cret",
+        "x-visitor-country": "in",
+    }
+    body = {
+        "utm_source": "X",
+        "utm_medium": "Social",
+        "utm_campaign": "launch",
+        "utm_content": "builder_story",
+    }
+    assert (await client.post(VISITS, headers=headers, json=body)).status_code == 204
+
+    visit = await _visit_of(address)
+    assert (visit.source, visit.utm_medium, visit.utm_campaign, visit.utm_content) == (
+        "x",
+        "social",
+        "launch",
+        "builder_story",
+    )
+    assert (visit.device, visit.country) == ("desktop", "IN")
+
+
+async def test_the_country_is_believed_only_from_the_proxy(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "proxy_secret", "s3cret")
+    address = f"test-{uuid.uuid4()}"
+    headers = {"x-real-ip": address, "user-agent": BROWSER, "x-visitor-country": "US"}
+    assert (await client.post(VISITS, headers=headers)).status_code == 204
+    # Without the proxy's secret the address is not believed either, so look it up as such.
+    key = visitor_key(datetime.now(UTC).date().isoformat(), "unproxied", BROWSER)
+    async with get_sessionmaker()() as db:
+        visit = (await db.execute(select(SiteVisit).where(SiteVisit.visitor == key))).scalar_one()
+    assert visit.country is None
 
 
 async def test_a_full_address_is_refused(client: AsyncClient) -> None:

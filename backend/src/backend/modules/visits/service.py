@@ -98,6 +98,19 @@ def classify(referrer: str | None, utm_source: str | None) -> tuple[str | None, 
     return None, None
 
 
+_TABLET = re.compile(r"ipad|tablet|kindle|silk/", re.IGNORECASE)
+_MOBILE = re.compile(r"mobi|iphone|ipod|android", re.IGNORECASE)
+
+
+def device_of(user_agent: str) -> str:
+    """mobile, tablet or desktop. Android tablets leave out "Mobile" from their agent."""
+    if _TABLET.search(user_agent) or (
+        "android" in user_agent.lower() and "mobile" not in user_agent.lower()
+    ):
+        return "tablet"
+    return "mobile" if _MOBILE.search(user_agent) else "desktop"
+
+
 async def record_visit(
     db: AsyncSession,
     *,
@@ -106,6 +119,8 @@ async def record_visit(
     referrer: str | None = None,
     utm_source: str | None = None,
     landing: str | None = None,
+    tags: dict[str, str | None] | None = None,
+    country: str | None = None,
     now: datetime | None = None,
 ) -> bool:
     """Counts the visit. False when it was not counted (a bot)."""
@@ -120,6 +135,10 @@ async def record_visit(
         channel=channel,
         source=source,
         landing=landing,
+        # A direct visit has nothing for campaign tags to describe.
+        tags=tags if channel else None,
+        device=device_of(user_agent),
+        country=country,
     )
     if random.random() < PRUNE_CHANCE:
         await repository.prune(db, now - KEEP_FOR)

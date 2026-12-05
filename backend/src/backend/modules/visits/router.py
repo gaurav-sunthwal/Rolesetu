@@ -9,6 +9,10 @@ from backend.modules.visits import service
 
 router = APIRouter(prefix="/public", tags=["public"])
 
+TAG = r"^[\w.\-+ ]+$"
+# Set by the site's proxy from Vercel's own country header (dashboard/src/proxy.ts).
+COUNTRY_HEADER = "x-visitor-country"
+
 
 class VisitIn(BaseModel):
     """Where the visit came from. Hosts and a path only: never a full address."""
@@ -16,7 +20,10 @@ class VisitIn(BaseModel):
     referrer: str | None = Field(
         default=None, max_length=255, pattern=r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+$"
     )
-    utm_source: str | None = Field(default=None, max_length=100, pattern=r"^[\w.\-+ ]+$")
+    utm_source: str | None = Field(default=None, max_length=100, pattern=TAG)
+    utm_medium: str | None = Field(default=None, max_length=100, pattern=TAG)
+    utm_campaign: str | None = Field(default=None, max_length=100, pattern=TAG)
+    utm_content: str | None = Field(default=None, max_length=100, pattern=TAG)
     landing: str | None = Field(default=None, max_length=200, pattern=r"^/[\w\-./]*$")
 
 
@@ -37,8 +44,28 @@ async def record_visit(
         referrer=visit.referrer,
         utm_source=visit.utm_source,
         landing=visit.landing,
+        tags={
+            "utm_medium": _lower(visit.utm_medium),
+            "utm_campaign": _lower(visit.utm_campaign),
+            "utm_content": _lower(visit.utm_content),
+        },
+        country=_country(request),
     )
     return Response(status_code=204)
+
+
+def _lower(tag: str | None) -> str | None:
+    return tag.strip().lower() if tag else None
+
+
+def _country(request: Request) -> str | None:
+    """Believed only from the proxy: anyone calling the API directly could send any."""
+    code = request.headers.get(COUNTRY_HEADER, "").strip().upper()
+    return (
+        code
+        if came_through_proxy(request) and len(code) == 2 and code.isascii() and code.isalpha()
+        else None
+    )
 
 
 class CrawlerHitIn(BaseModel):
