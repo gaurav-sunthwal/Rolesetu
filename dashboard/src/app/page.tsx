@@ -496,7 +496,15 @@ export default function LandingPage() {
                 <span className="block">Questions,</span>
                 <span className="text-primary block">answered plainly.</span>
               </Display>
-              <FaqList faqs={HOME_FAQS} />
+              <div>
+                <FaqList faqs={HOME_FAQS} />
+                <Link
+                  href="/faq"
+                  className="text-primary mt-6 inline-block text-sm font-medium underline-offset-4 hover:underline"
+                >
+                  See all questions
+                </Link>
+              </div>
             </div>
           </section>
 

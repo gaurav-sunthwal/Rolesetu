@@ -11,7 +11,7 @@ export const NAV_LINKS = [
   { href: '/#extension', label: 'Extension' },
   { href: '/#features', label: 'Features' },
   { href: '/#pricing', label: 'Pricing' },
-  { href: '/#faq', label: 'FAQ' },
+  { href: '/faq', label: 'FAQ' },
 ] as const;
 
 export function SiteHeader() {

@@ -13,6 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     })),
     {
+      url: absoluteUrl('/faq'),
+      lastModified: SITE.updated,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
       url: absoluteUrl('/privacy'),
       lastModified: SITE.updated,
       changeFrequency: 'yearly',

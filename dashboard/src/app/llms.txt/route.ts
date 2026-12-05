@@ -1,4 +1,5 @@
-import { FEATURE_PAGES, featurePath, HOME_FAQS } from '@/content/marketing';
+import { FAQ_GROUPS } from '@/content/faq';
+import { FEATURE_PAGES, featurePath } from '@/content/marketing';
 import { absoluteUrl, SITE } from '@/lib/site';
 
 /**
@@ -17,7 +18,11 @@ function body(): string {
     ...page.details.map((detail) => `- ${detail.title}: ${detail.body}`),
     '',
   ]);
-  const questions = HOME_FAQS.flatMap((faq) => [`### ${faq.question}`, '', faq.answer, '']);
+  const questions = FAQ_GROUPS.flatMap((group) => [
+    `### ${group.title}`,
+    '',
+    ...group.faqs.flatMap((faq) => [`#### ${faq.question}`, '', faq.answer, '']),
+  ]);
 
   return [
     `# ${SITE.name} (RoleSetu)`,
@@ -30,6 +35,7 @@ function body(): string {
     `- Type: AI Job Application Assistant, Resume Match Checker & Chrome Browser Extension`,
     `- Current Extension Version: 1.1.8`,
     `- Official Website: ${SITE.url}`,
+    `- FAQ: ${absoluteUrl('/faq')}`,
     `- Chrome Web Store: ${SITE.chromeExtensionUrl}`,
     `- Open Source GitHub Repository: https://github.com/gaurav-sunthwal/Rolesetu`,
     `- Last updated: ${SITE.updated}`,
@@ -48,6 +54,8 @@ function body(): string {
     '',
     ...facts,
     '## Frequently asked questions',
+    '',
+    `Full list with structured data: ${absoluteUrl('/faq')}`,
     '',
     ...questions,
   ].join('\n');

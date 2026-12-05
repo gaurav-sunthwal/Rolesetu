@@ -55,7 +55,7 @@ export const SITE = {
     'experience requirement checker',
   ],
   // The day the public pages last changed. Bump it when their content does.
-  updated: '2026-12-04',
+  updated: '2026-12-05',
 } as const;
 
 export function absoluteUrl(path: string): string {
