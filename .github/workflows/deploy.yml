@@ -45,7 +45,7 @@ jobs:
     # THE GATE. The job waits here for your approval before any step runs.
     environment:
       name: production
-      url: https://rolesetu.vercel.app
+      url: https://rolesetu.tech
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,7 +72,7 @@ jobs:
       - name: Wait for the new API to be live
         run: |
           for attempt in $(seq 1 120); do
-            live=$(curl -fsS -m 10 "https://rolesetu.vercel.app/api/v1/health?t=$(date +%s)" \
+            live=$(curl -fsS -m 10 "https://rolesetu.tech/api/v1/health?t=$(date +%s)" \
               | jq -r '.commit // empty' 2>/dev/null || true)
             if [ "$live" = "$SHA" ]; then
               echo "API is live on $SHA after $attempt checks."
@@ -103,7 +103,7 @@ jobs:
           - app: dashboard
             project_var: VERCEL_DASHBOARD_PROJECT_ID
             token_secret: VERCEL_TOKEN_DASHBOARD
-            url: https://rolesetu.vercel.app
+            url: https://rolesetu.tech
           - app: admin
             project_var: VERCEL_ADMIN_PROJECT_ID
             token_secret: VERCEL_TOKEN_ADMIN

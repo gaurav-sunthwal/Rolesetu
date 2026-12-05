@@ -5,7 +5,7 @@ only if it is stated here. Keep this in step with `dashboard/src/content/marketi
 and `pricing.ts`; when a feature or price changes, change it here too.
 
 ## Links
-- Website: https://rolesetu.vercel.app
+- Website: https://rolesetu.tech
 - Chrome extension: https://chromewebstore.google.com/detail/bbpdnhlpapbkiadfdnkhacamojlkfbjl
 - Built and run by one developer in India.
 

@@ -25,10 +25,10 @@ logger = logging.getLogger(__name__)
 PROMPTS_DIR = Path(__file__).parent / "prompts"
 PROMPT_VERSIONS: dict[str, int] = {
     "planner": 1,
-    "short": 3,
+    "short": 4,
     "linkedin": 1,
     "reddit_reply": 1,
-    "reddit_post": 1,
+    "reddit_post": 2,
     "critic": 2,
     "revise": 1,
     "reel_angle": 2,

@@ -1,0 +1,119 @@
+"""Counting this week's jobs for the public jobs and skills pages. No database."""
+
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+
+from backend.modules.career_jobs import market
+from backend.modules.career_jobs.store import Collection, StoredJob
+
+
+def _job(
+    n: int,
+    title: str,
+    *,
+    company: str = "google",
+    places: tuple[str, ...] = ("Pune",),
+    description: str = "",
+    min_years: float | None = None,
+    source: str | None = None,
+    posted: date | None = None,
+) -> StoredJob:
+    return StoredJob(
+        id=f"{company}:{n}",
+        company_slug=company,
+        title=title,
+        url=f"https://careers.example.com/{n}",
+        location=", ".join(places),
+        places=list(places),
+        posted_on=posted,
+        first_seen=date(2026, 12, 1),
+        description=description,
+        min_years=min_years,
+        max_years=None,
+        experience_source=source,
+        experience_quote=None,
+    )
+
+
+@pytest.mark.parametrize(
+    ("title", "role"),
+    [
+        ("Senior Frontend Engineer", "frontend-engineer"),
+        ("Full Stack Developer (React)", "full-stack-developer"),
+        ("Software Engineer II, Backend", "backend-engineer"),
+        ("Machine Learning Engineer, Data Platform", "machine-learning-engineer"),
+        ("SDE 1", "software-engineer"),
+        ("Android Developer", "mobile-developer"),
+        ("Product Manager", "product-manager"),
+        ("Sales Executive", None),
+    ],
+)
+def test_titles_are_counted_under_one_role(title: str, role: str | None) -> None:
+    found = market.role_of(title)
+    assert (found.slug if found else None) == role
+
+
+def test_a_fresher_job_is_one_open_to_a_year_or_less() -> None:
+    assert market.is_fresher_job(_job(1, "SDE", min_years=0))
+    assert market.is_fresher_job(_job(1, "SDE", source="fresher"))
+    assert not market.is_fresher_job(_job(1, "SDE", min_years=3))
+    assert not market.is_fresher_job(_job(1, "SDE"))
+
+
+def test_counts_roles_cities_skills_and_leaves_out_added_companies() -> None:
+    jobs = [
+        _job(
+            1,
+            "Frontend Engineer",
+            description="React, TypeScript and account management",
+            min_years=0,
+        ),
+        _job(2, "Frontend Engineer", description="React", places=("Pune", "Bengaluru")),
+        _job(3, "Sales Executive", places=("Mumbai",)),
+        # A site a user added: public pages count catalog companies only.
+        _job(4, "Frontend Engineer", company="workday-someone", description="React"),
+    ]
+    entries = market.entries_of(Collection(version=1, jobs=jobs))
+    summary = market.summarise(Collection(version=1, jobs=jobs), entries)
+
+    assert summary.total_jobs == 3
+    [role] = summary.roles
+    assert (role.slug, role.jobs, role.fresher_jobs) == ("frontend-engineer", 2, 1)
+    assert role.skills[0].name == "React" and role.skills[0].jobs == 2
+    # Non-technical dictionary skills are not counted on the public pages.
+    assert "Account management" not in {skill.name for skill in role.skills}
+    assert {c.slug: c.jobs for c in summary.cities} == {"pune": 2, "bengaluru": 1, "mumbai": 1}
+    assert {(c.city, c.role, c.jobs) for c in summary.city_roles} == {
+        ("pune", "frontend-engineer", 2),
+        ("bengaluru", "frontend-engineer", 1),
+    }
+    [pair] = summary.company_roles
+    assert (pair.company, pair.role, pair.jobs) == ("google", "frontend-engineer", 2)
+
+
+def test_jobs_page_filters_and_lists_newest_first() -> None:
+    jobs = [
+        _job(1, "Frontend Engineer", posted=date(2026, 12, 1), min_years=0),
+        _job(2, "Frontend Engineer", posted=date(2026, 12, 3), min_years=4),
+        _job(3, "Backend Engineer", posted=date(2026, 12, 4)),
+    ]
+    entries = market.entries_of(Collection(version=1, jobs=jobs))
+
+    page = market.jobs_page(
+        entries, city="pune", role="frontend-engineer", company=None, freshers=False, limit=10
+    )
+    assert page.total == 2
+    assert [job.url[-1] for job in page.items] == ["2", "1"]
+
+    freshers = market.jobs_page(
+        entries, city=None, role=None, company="google", freshers=True, limit=10
+    )
+    assert [job.url[-1] for job in freshers.items] == ["1"]
+
+
+def test_a_collection_older_than_two_days_is_stale() -> None:
+    now = datetime(2026, 12, 5, 9, tzinfo=UTC)
+    assert not market.is_stale(now - timedelta(hours=30), now)
+    assert market.is_stale(now - timedelta(days=3), now)
+    assert market.is_stale(None, now)

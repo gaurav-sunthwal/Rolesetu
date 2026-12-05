@@ -87,3 +87,79 @@ class CareerJobPage(BaseModel):
     scored_percent: int = Field(ge=0, le=100)
     # True while `items` is an older list for this profile and a newer one is still scoring.
     refreshing: bool
+
+
+class SkillCount(BaseModel):
+    name: str
+    # How many of the jobs counted name this skill.
+    jobs: int
+
+
+class MarketRole(BaseModel):
+    slug: str
+    name: str
+    jobs: int
+    fresher_jobs: int
+    skills: list[SkillCount]
+
+
+class MarketCity(BaseModel):
+    slug: str
+    name: str
+    jobs: int
+    fresher_jobs: int
+
+
+class MarketCityRole(BaseModel):
+    city: str
+    role: str
+    jobs: int
+    fresher_jobs: int
+
+
+class MarketCompany(BaseModel):
+    slug: str
+    name: str
+    jobs: int
+
+
+class MarketCompanyRole(BaseModel):
+    company: str
+    company_name: str
+    role: str
+    jobs: int
+    skills: list[SkillCount]
+
+
+class JobMarket(BaseModel):
+    """This week's public job listings, counted by role, city and company."""
+
+    collected_at: datetime | None
+    # True when no collection has finished for a while, so the jobs are older than `days`.
+    stale: bool
+    days: int
+    total_jobs: int
+    skills: list[SkillCount]
+    roles: list[MarketRole]
+    cities: list[MarketCity]
+    city_roles: list[MarketCityRole]
+    companies: list[MarketCompany]
+    company_roles: list[MarketCompanyRole]
+
+
+class MarketJob(BaseModel):
+    title: str
+    company: str
+    company_slug: str
+    location: str
+    url: str
+    posted_on: date | None
+    first_seen: date
+    min_years: float | None
+    max_years: float | None
+
+
+class MarketJobPage(BaseModel):
+    # Jobs that pass the filters; `items` is the newest of them.
+    total: int
+    items: list[MarketJob]

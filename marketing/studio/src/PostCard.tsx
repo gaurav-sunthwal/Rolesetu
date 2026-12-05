@@ -30,7 +30,7 @@ export const PostCard: React.FC<PostCardProps> = ({ headline, subline }) => (
       <div style={{ marginTop: 44, fontSize: 46, fontWeight: 600, lineHeight: 1.3, opacity: 0.88 }}>{subline}</div>
     </div>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <div style={{ fontSize: 38, fontWeight: 800 }}>rolesetu.vercel.app</div>
+      <div style={{ fontSize: 38, fontWeight: 800 }}>rolesetu.tech</div>
       <div
         style={{
           padding: '14px 28px',

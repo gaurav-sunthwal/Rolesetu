@@ -25,7 +25,7 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.core.exceptions import RateLimitedError, ValidationFailedError
-from backend.modules.career_jobs import store
+from backend.modules.career_jobs import market, store
 from backend.modules.career_jobs.collect import DAYS, catalog_companies, collect
 from backend.modules.career_jobs.detect import detect_source
 from backend.modules.career_jobs.fit import fit_for
@@ -36,6 +36,8 @@ from backend.modules.career_jobs.schemas import (
     CareerCompanyList,
     CareerJobPage,
     CareerJobRead,
+    JobMarket,
+    MarketJobPage,
     PlaceCount,
     ScoreBoost,
     WorkModeCount,
@@ -423,4 +425,27 @@ async def list_jobs(
         candidate_years=candidate_years_of(profile),
         scored_percent=percent,
         refreshing=refreshing,
+    )
+
+
+async def job_market(db: AsyncSession) -> JobMarket:
+    collection = await store.current(db)
+    # Reading skills from every description is CPU work; keep it off the event loop.
+    summary, _ = await asyncio.to_thread(market.market_for, collection)
+    return summary
+
+
+async def market_jobs(
+    db: AsyncSession,
+    *,
+    city: str | None,
+    role: str | None,
+    company: str | None,
+    freshers: bool,
+    limit: int,
+) -> MarketJobPage:
+    collection = await store.current(db)
+    _, entries = await asyncio.to_thread(market.market_for, collection)
+    return market.jobs_page(
+        entries, city=city, role=role, company=company, freshers=freshers, limit=limit
     )

@@ -24,7 +24,7 @@ BANNED_PHRASES = (
 )
 _PERCENT = re.compile(r"\b\d{1,3}(?:\.\d+)?\s?%")
 _HASHTAG = re.compile(r"(?<![\w#])#\w+")
-_URL = re.compile(r"https?://\S+|\b\w+\.(?:com|app|io|in)\b", re.IGNORECASE)
+_URL = re.compile(r"https?://\S+|\b\w+\.(?:com|app|io|in|tech)\b", re.IGNORECASE)
 _DISCLOSURE = re.compile(
     r"\b(i built|i made|i'm building|i am building|i've been building|my own tool|"
     r"disclosure|i'm the (?:dev|developer|founder)|i am the (?:dev|developer|founder))\b",

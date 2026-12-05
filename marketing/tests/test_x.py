@@ -55,7 +55,7 @@ async def test_video_post_uploads_in_chunks_then_posts(
 
 def test_x_posts_must_be_short_and_link_free() -> None:
     facts = "Free."
-    script = sample_script().model_copy(update={"x_post": "See rolesetu.vercel.app now"})
+    script = sample_script().model_copy(update={"x_post": "See rolesetu.tech now"})
     assert any("No links" in p for p in rules.check_short(script, facts))
     long = sample_script().model_copy(update={"x_post": "a" * 300})
     assert any("270" in p for p in rules.check_short(long, facts))

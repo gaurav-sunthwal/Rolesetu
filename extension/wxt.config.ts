@@ -29,15 +29,17 @@ export default defineConfig({
         : 'Rolesetu – Job Match Score, Resume Checker & Autofill',
     short_name: 'Rolesetu',
     description:
-      'Job match score for LinkedIn, Naukri & Indeed: check your resume against any job, see skill gaps, autofill applications, track jobs.',
+      'Job match score & resume checker for LinkedIn, Naukri & Indeed: see your skill gaps, autofill applications and track every job.',
     permissions: ['storage', 'scripting'],
     // Every site: a job can be on any company's own pages. This also covers the API.
     host_permissions: ['http://*/*', 'https://*/*'],
+    // Shown as the website link on the store listing.
+    homepage_url: 'https://rolesetu.tech',
     action: { default_title: 'Rolesetu' },
     ...(browser === 'firefox' && {
       browser_specific_settings: {
         gecko: {
-          // Permanent once the add-on is listed.
+          // Permanent once the add-on is listed: keeps the old domain on purpose.
           id: 'extension@rolesetu.vercel.app',
           // The first version that shows the data declaration below at install.
           strict_min_version: '140.0',

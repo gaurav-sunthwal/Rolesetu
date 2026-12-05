@@ -105,6 +105,14 @@ export function shouldAsk(state: ReviewState, now: number): boolean {
   return applications(state) >= rules.minApplications || state.scored >= rules.minScored;
 }
 
+/** Job checks before the popup offers the store link (a quieter ask than the panel's). */
+export const POPUP_CARD_AFTER_SCORED = 5;
+
+/** Whether the popup shows its one-time review card. */
+export function showReviewCard(state: ReviewState, dismissed: boolean): boolean {
+  return !dismissed && state.done === null && state.scored >= POPUP_CARD_AFTER_SCORED;
+}
+
 /** Shown once counts as an ask, even if the user just closes the panel. */
 export function markAsked(state: ReviewState, now: number): ReviewState {
   return { ...state, asks: state.asks + 1, askedAt: now };

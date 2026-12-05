@@ -9,6 +9,7 @@ import {
   markAsked,
   type ReviewState,
   shouldAsk,
+  showReviewCard,
 } from '../lib/review-ask';
 
 const DAY = 86_400_000;
@@ -96,5 +97,21 @@ describe('when to ask for a review', () => {
     expect(shouldAsk(markAnswered(used(5), 'review'), now)).toBe(false);
     expect(shouldAsk(markAnswered(used(5), 'never'), now)).toBe(false);
     expect(markAnswered(used(5), 'later')).toEqual(used(5));
+  });
+});
+
+describe('the popup review card', () => {
+  const scored = (n: number) =>
+    countEvents(FRESH_REVIEW_STATE, Array.from({ length: n }, () => event('job_scored')), START);
+
+  it('shows from the fifth job check, never before', () => {
+    expect(showReviewCard(scored(4), false)).toBe(false);
+    expect(showReviewCard(scored(5), false)).toBe(true);
+  });
+
+  it('stays away once dismissed or after a review', () => {
+    expect(showReviewCard(scored(9), true)).toBe(false);
+    expect(showReviewCard(markAnswered(scored(9), 'review'), false)).toBe(false);
+    expect(showReviewCard(markAnswered(scored(9), 'never'), false)).toBe(false);
   });
 });

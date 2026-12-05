@@ -23,6 +23,9 @@ const REASONS: Record<string, string> = {
   did_not_work: 'Did not work on their sites',
   not_job_hunting: 'Not job hunting now',
   privacy: 'Privacy',
+  too_many_permissions: 'Too many permissions',
+  did_not_understand: 'Did not understand it',
+  just_testing: 'Just testing',
   other: 'Something else',
 };
 

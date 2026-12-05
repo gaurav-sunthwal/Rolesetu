@@ -176,7 +176,7 @@ const CtaScene: React.FC<{ segment: Segment }> = ({ segment }) => {
           opacity: interpolate(frame, [18, 30], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
         }}
       >
-        rolesetu.vercel.app
+        rolesetu.tech
       </div>
     </AbsoluteFill>
   );

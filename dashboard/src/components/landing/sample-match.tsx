@@ -83,8 +83,7 @@ export function SampleMatch() {
           </p>
         </div>
         <p className="text-muted-foreground pb-1 text-right font-mono text-[0.6875rem] leading-4">
-          {earned} of {possible}
-          <br />
+          {earned} of {possible} <br />
           weighted points
         </p>
       </div>

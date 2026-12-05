@@ -61,6 +61,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--brand); outline
 .gain .up { color: var(--good); font-weight: 700; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
+.share { margin: 8px 0 0; overflow-wrap: anywhere; }
+.share button { padding: 0; border: 0; background: none; color: var(--brand); font-weight: 600; text-decoration: underline; }
 .why { margin: 12px 0 0; font-size: 13px; line-height: 1.45; }
 .review { position: relative; margin: 14px 0 0; padding: 12px 14px; border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line));

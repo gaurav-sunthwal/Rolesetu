@@ -7,7 +7,7 @@
 #
 # Needs two repository settings (Settings → Secrets and variables → Actions):
 #   secret   CRON_SECRET  the same value as CRON_SECRET on Render
-#   variable API_URL      optional; defaults to https://rolesetu.vercel.app
+#   variable API_URL      optional; defaults to https://rolesetu.tech
 name: social-tick
 
 # GitHub's schedules are best-effort: runs at busy minutes (on the hour and half
@@ -32,7 +32,7 @@ jobs:
       - name: Wake the API and post what is due
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          API_URL: ${{ vars.API_URL || 'https://rolesetu.vercel.app' }}
+          API_URL: ${{ vars.API_URL || 'https://rolesetu.tech' }}
         run: |
           if [ -z "$CRON_SECRET" ]; then
             echo "CRON_SECRET is not set in this repository; nothing to do."

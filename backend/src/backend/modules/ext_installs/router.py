@@ -38,5 +38,7 @@ async def install_removed(
     sends the person on to a page asking why (one click, optional)."""
     await service.uninstalled(db, install_id, v)
     return RedirectResponse(
-        f"{get_settings().dashboard_url}/goodbye?install={install_id}", status_code=303
+        f"{get_settings().dashboard_url}/goodbye?install={install_id}&src=ext"
+        + (f"&v={v}" if v else ""),
+        status_code=303,
     )

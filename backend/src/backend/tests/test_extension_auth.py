@@ -55,3 +55,15 @@ async def test_a_key_left_unused_for_months_stops_working(make_client: ClientFac
 
     assert await works_after(89)
     assert not await works_after(91)
+
+
+async def test_the_key_reads_only_its_own_invite_code(make_client: ClientFactory) -> None:
+    dashboard, other = make_client(), make_client()
+    token = (await dashboard.post(f"{BASE}/connect")).json()["token"]
+    own_code = (await dashboard.get("/api/v1/referrals/me")).json()["code"]
+    other_code = (await other.get("/api/v1/referrals/me")).json()["code"]
+
+    async with extension_client(token) as extension:
+        read = await extension.get("/api/v1/referrals/me")
+    assert read.status_code == 200
+    assert read.json()["code"] == own_code != other_code

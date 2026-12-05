@@ -81,7 +81,7 @@ X posts ("link in profile"). Adding a card gives a one-time $20 starter credit.
    - App permissions: **Read and write**
    - Type of App: **Web App, Automated App or Bot** (confidential client)
    - Callback URI: `http://127.0.0.1:8766/callback`
-   - Website URL: `https://rolesetu.vercel.app`
+   - Website URL: `https://rolesetu.tech`
 3. **Keys and tokens** → OAuth 2.0 Client ID and Client Secret → `X_CLIENT_ID`, `X_CLIENT_SECRET`.
 4. Billing: add a card and buy or claim credits (pay-per-use).
 5. `uv run marketing connect-x` and approve in the browser.

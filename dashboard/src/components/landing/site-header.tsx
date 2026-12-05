@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { LandingCta, LandingLoginLink } from '@/components/landing/landing-cta';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { Logo } from '@/components/logo';
+import { publishedPosts } from '@/content/blog';
 
 // Addressed from the root, so the same menu works on every public page.
 export const NAV_LINKS = [
@@ -12,7 +13,8 @@ export const NAV_LINKS = [
   { href: '/#features', label: 'Features' },
   { href: '/#pricing', label: 'Pricing' },
   { href: '/faq', label: 'FAQ' },
-] as const;
+  ...(publishedPosts().length ? [{ href: '/blog', label: 'Blog' }] : []),
+];
 
 export function SiteHeader() {
   return (

@@ -71,6 +71,7 @@ export type Request =
   | { type: 'track-events'; events: TrackedEvent[] }
   /** `refresh: false` answers from the saved copy only; `true` fetches when it is due. */
   | { type: 'summary'; timezone: string; refresh: boolean }
+  | { type: 'referral-code' }
   | { type: 'review-ask'; action: 'check' }
   | { type: 'review-ask'; action: 'shown' }
   | { type: 'review-ask'; action: 'answer'; answer: ReviewAnswer };
@@ -99,6 +100,7 @@ export type Responses = {
   'track-events': Result<null>;
   /** null when nothing is saved yet (only with `refresh: false`). */
   summary: Result<{ summary: Summary; savedAt: number; due: boolean } | null>;
+  'referral-code': Result<string>;
   /** Whether to ask for a review now, and how many applications Rolesetu helped with. */
   'review-ask': Result<{ ask: boolean; applications: number }>;
 };

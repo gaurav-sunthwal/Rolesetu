@@ -153,7 +153,7 @@ export default function LandingPage() {
             <Reveal className="max-w-3xl">
               <Eyebrow>What Rolesetu is</Eyebrow>
               <Display className="mt-6">
-                <span className="block">One assistant for</span>
+                <span className="block">One assistant for</span>{' '}
                 <span className="text-primary block">the whole job application.</span>
               </Display>
               <p className="text-muted-foreground mt-6 text-lg text-pretty">
@@ -201,7 +201,7 @@ export default function LandingPage() {
               <Reveal className="lg:order-last">
                 <Eyebrow>Fresh jobs · new</Eyebrow>
                 <Display className="mt-6">
-                  <span className="block">This week&apos;s jobs,</span>
+                  <span className="block">This week&apos;s jobs,</span>{' '}
                   <span className="text-primary block">picked for you.</span>
                 </Display>
                 <p className="text-muted-foreground mt-6 max-w-md text-lg">
@@ -224,6 +224,13 @@ export default function LandingPage() {
                   See how fresh jobs are picked
                   <ArrowRight className="size-4" />
                 </Link>
+                <Link
+                  href="/jobs"
+                  className="text-primary mt-4 inline-flex items-center gap-2 py-3 text-sm font-medium hover:underline sm:ml-6"
+                >
+                  Browse this week&apos;s jobs by city
+                  <ArrowRight className="size-4" />
+                </Link>
               </Reveal>
               <Reveal
                 delay={120}
@@ -239,7 +246,7 @@ export default function LandingPage() {
             <div className="grid items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
               <Reveal>
                 <Display>
-                  <span className="block">A score you can</span>
+                  <span className="block">A score you can</span>{' '}
                   <span className="text-primary block">check line by line.</span>
                 </Display>
                 <p className="text-muted-foreground mt-6 max-w-md text-lg">
@@ -252,6 +259,13 @@ export default function LandingPage() {
                   className="text-primary mt-4 inline-flex items-center gap-2 py-3 text-sm font-medium hover:underline"
                 >
                   See how a job gets scored
+                  <ArrowRight className="size-4" />
+                </Link>
+                <Link
+                  href="/skills"
+                  className="text-primary mt-4 inline-flex items-center gap-2 py-3 text-sm font-medium hover:underline sm:ml-6"
+                >
+                  See the skills in demand by role
                   <ArrowRight className="size-4" />
                 </Link>
               </Reveal>
@@ -282,7 +296,7 @@ export default function LandingPage() {
               <Reveal className="lg:order-last">
                 <Eyebrow>Resume match</Eyebrow>
                 <Display className="mt-6">
-                  <span className="block">Still your resume.</span>
+                  <span className="block">Still your resume.</span>{' '}
                   <span className="text-primary block">Now in the job&apos;s words.</span>
                 </Display>
                 <p className="text-muted-foreground mt-6 max-w-md text-lg">
@@ -325,7 +339,7 @@ export default function LandingPage() {
               <Reveal>
                 <Eyebrow>Resume editor · new</Eyebrow>
                 <Display className="mt-6">
-                  <span className="block">Edit any line.</span>
+                  <span className="block">Edit any line.</span>{' '}
                   <span className="text-primary block">Or just ask.</span>
                 </Display>
                 <p className="text-muted-foreground mt-6 max-w-md text-lg">
@@ -367,7 +381,7 @@ export default function LandingPage() {
             <Reveal className="mx-auto max-w-3xl text-center">
               <Eyebrow>One profile, every step</Eyebrow>
               <Display className="mt-6">
-                <span className="block">From finding a job</span>
+                <span className="block">From finding a job</span>{' '}
                 <span className="text-primary block">to hearing back.</span>
               </Display>
               <p className="text-muted-foreground mx-auto mt-5 max-w-xl text-lg">
@@ -386,7 +400,7 @@ export default function LandingPage() {
           >
             <Steps steps={STEPS}>
               <Display>
-                <span className="block">From resume to reply</span>
+                <span className="block">From resume to reply</span>{' '}
                 <span className="text-primary block">in five steps.</span>
               </Display>
               <p className="text-muted-foreground mt-6 max-w-md text-lg">
@@ -403,7 +417,7 @@ export default function LandingPage() {
             <Reveal className="mx-auto max-w-3xl text-center">
               <Eyebrow>Pricing</Eyebrow>
               <Display className="mt-6">
-                <span className="block">Free to start.</span>
+                <span className="block">Free to start.</span>{' '}
                 <span className="text-primary block">
                   {PRICE.currency}
                   {PRICE.pro} a month when you want more AI.
@@ -430,7 +444,7 @@ export default function LandingPage() {
               <Reveal>
                 <Eyebrow>Bring a friend</Eyebrow>
                 <Display className="mt-6">
-                  <span className="block">Invite a friend,</span>
+                  <span className="block">Invite a friend,</span>{' '}
                   <span className="text-primary block">
                     pay {PRICE.currency}
                     {PRICE.referral}.
@@ -458,7 +472,7 @@ export default function LandingPage() {
           <div className={cn(RAILS, GUTTER, 'py-20 sm:py-28')}>
             <Eyebrow>Your control</Eyebrow>
             <Display className="mt-6">
-              <span className="block">It prepares the work.</span>
+              <span className="block">It prepares the work.</span>{' '}
               <span className="text-muted-foreground block">You decide what gets sent.</span>
             </Display>
 
@@ -493,7 +507,7 @@ export default function LandingPage() {
           <section id="faq" className={cn(GUTTER, 'scroll-mt-16 py-20 sm:py-28')}>
             <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
               <Display>
-                <span className="block">Questions,</span>
+                <span className="block">Questions,</span>{' '}
                 <span className="text-primary block">answered plainly.</span>
               </Display>
               <div>
@@ -511,7 +525,7 @@ export default function LandingPage() {
           <section className={cn(GUTTER, 'border-t border-dashed py-24 sm:py-32')}>
             <Reveal>
               <Display className="sm:text-6xl">
-                <span className="block">Stop guessing which jobs</span>
+                <span className="block">Stop guessing which jobs</span>{' '}
                 <span className="text-primary block">are worth your time.</span>
               </Display>
               <p className="text-muted-foreground mt-6 max-w-md text-lg">

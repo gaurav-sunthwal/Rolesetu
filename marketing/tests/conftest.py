@@ -72,7 +72,7 @@ def sample_script() -> ShortScript:
         instagram_caption="Check your fit before you apply.",
         hashtags=["jobsearch", "resumetips", "fresherjobs"],
         youtube_title="Why your applications get no replies #Shorts",
-        youtube_description="Free Chrome extension: https://rolesetu.vercel.app",
+        youtube_description="Free Chrome extension: https://rolesetu.tech",
         x_post=(
             "50 applications, zero replies? Check your fit before you apply."
             " Free on Chrome, link in profile."
@@ -132,7 +132,7 @@ def default_answers() -> dict[str, list[BaseModel]]:
         "reddit_post": [
             RedditPostDraft(
                 title="I built a free job match score for job seekers",
-                text="I built Rolesetu. Feedback welcome: https://rolesetu.vercel.app",
+                text="I built Rolesetu. Feedback welcome: https://rolesetu.tech",
             )
         ],
         "reddit_reply": [

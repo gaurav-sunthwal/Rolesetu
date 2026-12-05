@@ -1,0 +1,64 @@
+# Collects Fresh jobs from company careers sites once a day.
+#
+# The API used to do this itself, in a loop inside the server. On Render's free plan
+# the API sleeps when nobody uses it, so that loop never got to finish a run (a full
+# run takes 20+ minutes) and collection stopped on 13 Nov 2026. A GitHub Actions job
+# can run for hours, so the collection runs here instead, straight against the database.
+#
+# It is safe alongside the API's loop: both take the same lease in the database, and
+# a run only starts when the last one finished more than 20 hours ago.
+#
+# Needs one repository secret (Settings → Secrets and variables → Actions):
+#   DATABASE_URL  the same value as DATABASE_URL on Render. When the API is switched
+#                 to the backup database, switch this too.
+name: collect-jobs
+
+on:
+  schedule:
+    # 04:47 India time (23:17 UTC), off the busy :00 and :30 minutes, where GitHub
+    # drops scheduled runs. Jobs posted the day before are in by the morning.
+    - cron: "17 23 * * *"
+  # "Run workflow" button in the Actions tab, to collect now.
+  workflow_dispatch: {}
+
+# Never two runs at once; a second one waits instead of starting.
+concurrency:
+  group: collect-jobs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    # The collection stops itself after 115 minutes (the lease is 2 hours).
+    timeout-minutes: 125
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # Keeps SQL out of the log.
+      DEBUG: "false"
+    steps:
+      - name: Check the database secret is set
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Add the DATABASE_URL secret (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --frozen --no-dev
+
+      # Exits non-zero when the run fails, so GitHub emails you about it.
+      - name: Collect jobs
+        run: uv run python -m backend.modules.career_jobs.run_once

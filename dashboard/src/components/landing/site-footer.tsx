@@ -2,16 +2,24 @@ import Link from 'next/link';
 
 import { NAV_LINKS } from '@/components/landing/site-header';
 import { Logo } from '@/components/logo';
-import { FEATURE_PAGES, featurePath } from '@/content/marketing';
+import { publishedPosts } from '@/content/blog';
+import { FEATURE_PAGES, FEATURES_PATH, featurePath } from '@/content/marketing';
 import { SITE } from '@/lib/site';
 
 // Padded so each link is a comfortable target for a thumb.
 const LINK = 'text-foreground/70 hover:text-foreground inline-block py-2 transition-colors';
 
+const EXPLORE = [
+  { href: FEATURES_PATH, label: 'All features' },
+  { href: '/jobs', label: 'Fresh jobs by city' },
+  { href: '/skills', label: 'Skills in demand' },
+  ...(publishedPosts().length ? [{ href: '/blog', label: 'Blog' }] : []),
+];
+
 export function SiteFooter() {
   return (
     <footer className="overflow-hidden border-t">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 pt-12 md:grid-cols-[2fr_1fr_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 pt-12 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <Logo />
           <p className="text-muted-foreground mt-3 max-w-xs text-sm">
@@ -34,6 +42,18 @@ export function SiteFooter() {
                 Add to Chrome
               </a>
             </li>
+          </ul>
+        </nav>
+        <nav aria-label="Explore">
+          <h2 className="text-sm font-medium">Explore</h2>
+          <ul className="mt-2 text-sm">
+            {EXPLORE.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className={LINK}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
         <nav aria-label="Rolesetu">

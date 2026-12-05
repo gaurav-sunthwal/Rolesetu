@@ -20,6 +20,14 @@ export type FeaturePage = {
   intro: string;
   steps: { title: string; body: string }[];
   details: { title: string; body: string }[];
+  /** Who the feature helps, one entry per kind of job seeker. */
+  audience: { title: string; body: string }[];
+  /** A worked example with a realistic job. */
+  example: { title: string; paragraphs: string[] };
+  /** The same task done by hand and with Rolesetu. */
+  comparison: { task: string; byHand: string; withRolesetu: string }[];
+  /** Heading of the page's FAQ section. */
+  faqTitle: string;
   faqs: Faq[];
 };
 
@@ -66,6 +74,54 @@ export const FEATURE_PAGES: FeaturePage[] = [
         body: 'Job checks do not wait on an AI model, so the score is ready almost as soon as you ask for it. The same job is not scored twice unless your profile changes.',
       },
     ],
+    audience: [
+      {
+        title: 'Freshers and students',
+        body: 'With no full-time job yet, your projects, internships and coursework are your evidence. Rolesetu reads them the same way it reads work experience, so a React project counts toward a React requirement, and the experience check says plainly when a job wants three years you do not have yet.',
+      },
+      {
+        title: 'Experienced developers',
+        body: 'After a few years of work the question is less “can I do this job” and more “will my resume show it”. The score points at the role that proves each skill, and at the requirements your resume never mentions even though you may have done the work.',
+      },
+      {
+        title: 'Career switchers',
+        body: 'Moving from testing to development, or from support to data? Partial verdicts show where a close substitute on your profile counts, and missing ones show what to learn or show first.',
+      },
+    ],
+    example: {
+      title: 'A Frontend Engineer job in Bengaluru, scored by hand',
+      paragraphs: [
+        'Say you open a Frontend Engineer opening at a product company in Bengaluru. It asks for 2 to 4 years of experience, with React, TypeScript, Redux, REST APIs and Jest as requirements and Next.js and GraphQL as nice to have.',
+        'Your resume shows two and a half years at a services company building React and TypeScript dashboards, a side project in Next.js, and unit tests written with React Testing Library. React, TypeScript, REST APIs and Next.js are marked strong, each with the line that proves it. Jest is partial, because React Testing Library is a close substitute. Redux and GraphQL are missing.',
+        'The five required skills are worth 2 points each and the two nice-to-haves 1 point each: 12 in all. You earn 2 each for React, TypeScript and REST APIs, 1 for the partial Jest and 1 for Next.js, which is 8 of 12, a score of 67. Your experience is inside the range asked for, so nothing is capped. The result tells you the one requirement worth fixing before you apply: show Redux if you have used it, or learn enough of it to talk about it honestly.',
+      ],
+    },
+    comparison: [
+      {
+        task: 'Reading the job',
+        byHand:
+          'Skim the description and tick off skills in your head, often missing the long list at the end.',
+        withRolesetu: 'Every skill is pulled out and marked strong, partial or missing in seconds.',
+      },
+      {
+        task: 'Finding proof',
+        byHand: 'Scroll your resume to remember where you used each tool.',
+        withRolesetu: 'The line from your resume that proves each skill is quoted beside it.',
+      },
+      {
+        task: 'Checking experience',
+        byHand: 'Easy to talk yourself into a role asking for 5 years when you have 2.',
+        withRolesetu:
+          'Years asked for are compared with years shown, and the score is capped when you are short.',
+      },
+      {
+        task: 'Comparing jobs',
+        byHand: 'A gut feeling that changes from day to day.',
+        withRolesetu:
+          'The same fixed formula for every job, so a 70 means the same on Naukri as on LinkedIn.',
+      },
+    ],
+    faqTitle: 'Questions about the job match score',
     faqs: [
       {
         question: 'How is the job match score calculated?',
@@ -82,18 +138,33 @@ export const FEATURE_PAGES: FeaturePage[] = [
         answer:
           'Yes. Paste the link to the job or the full description in the dashboard. The extension only saves you that step by showing the score on the job page itself.',
       },
+      {
+        question: 'How do I check if my resume matches a Naukri job?',
+        answer:
+          'Open the job on Naukri with the Rolesetu extension installed and your score appears beside the Apply button. Without the extension, copy the Naukri job link, paste it into the Rolesetu dashboard and check it. Either way each skill is marked strong, partial or missing, with the line from your resume that proves it.',
+      },
+      {
+        question: 'What is a good job match score?',
+        answer:
+          'There is no magic cut-off. A score near 100 means your resume shows evidence for nearly every skill the job asks for; a lower one tells you how many skills are not visible. Read the missing list: if the gaps are skills you have but never wrote down, add them to your resume; if they are skills you do not have, the job may be a stretch.',
+      },
+      {
+        question: 'Is the job match checker free?',
+        answer:
+          'Yes. Checking jobs and the match score are free and unlimited, with or without the extension. Pro (₹199 a month) only adds AI credits for features like AI answers and the resume assistant.',
+      },
     ],
   },
   {
     slug: 'resume-keyword-match',
     name: 'Resume keyword match',
     summary: 'Put the job’s wording into your own resume PDF. Fonts and layout stay as they were.',
-    title: 'Tailor your resume to a job description',
+    title: 'Resume keyword match: tailor your resume to a job',
     description:
       'See which job keywords your resume is missing. Tick the ones that are true and Rolesetu edits your own PDF in place, in the same fonts and layout.',
-    heading: 'Tailor your resume to the job, and keep it your resume',
+    heading: 'Match your resume keywords to the job, and keep it your resume',
     intro:
-      'Recruiters and keyword filters look for the job’s own words. Rolesetu compares a job description with your resume, shows what is missing or spelled differently, and adds what you confirm to the PDF you uploaded. Nothing is rebuilt from a template, so the result looks exactly like the resume you made.',
+      'Recruiters and keyword filters look for the job’s own words. Rolesetu’s resume keyword match compares a job description with your resume, shows what is missing or spelled differently, and adds what you confirm to the PDF you uploaded. Nothing is rebuilt from a template, so the result looks exactly like the resume you made.',
     steps: [
       {
         title: 'Check a job',
@@ -126,6 +197,54 @@ export const FEATURE_PAGES: FeaturePage[] = [
         body: 'After each change the file is read back the way a job site’s parser would read it, to confirm every added skill can be found.',
       },
     ],
+    audience: [
+      {
+        title: 'Freshers',
+        body: 'A first resume often lists skills the way a course named them. Keyword match shows where the job uses a different name for something you already know, so the job’s word is on the page when a recruiter searches for it.',
+      },
+      {
+        title: 'Experienced developers',
+        body: 'Years of work do not fit on two pages, so skills you used get left out. Keyword match shows which of the job’s requirements are missing from the page itself, and adds the ones you tick to your Skills section without touching the design you spent time on.',
+      },
+      {
+        title: 'People applying to different kinds of role',
+        body: 'If you send one resume to backend and full stack roles alike, a tailored copy for each job takes a minute: preview it, download it, and your saved resume stays as it was.',
+      },
+    ],
+    example: {
+      title: 'A Backend Developer job in Pune',
+      paragraphs: [
+        'Say a fintech company in Pune is hiring a Backend Developer with 1 to 3 years of experience. The posting asks for Java, Spring Boot, microservices, PostgreSQL, Kafka and Docker.',
+        'Your Skills row says Java, Spring, Postgres and Docker, and your internship mentions an event queue. Keyword match lists Spring Boot and PostgreSQL as written differently on your resume, and microservices and Kafka as missing.',
+        'You built two services that talked over Kafka during your internship, so you tick Kafka and the two respellings. You leave microservices unticked because you would not be comfortable defending it in an interview. The preview shows your Skills row with Spring Boot, PostgreSQL and Kafka in your resume’s own font, and you download a copy for this job.',
+      ],
+    },
+    comparison: [
+      {
+        task: 'Spotting missing keywords',
+        byHand:
+          'Read the posting beside your resume and hope you notice “Postgres” against “PostgreSQL”.',
+        withRolesetu: 'Missing and differently spelled keywords are listed for you.',
+      },
+      {
+        task: 'Editing the file',
+        byHand: 'Open the original in Word or Canva, fix the spacing again and export a new PDF.',
+        withRolesetu: 'Your PDF is edited in place, in its own fonts and layout.',
+      },
+      {
+        task: 'Staying honest',
+        byHand: 'Tempting to paste in every skill from the posting.',
+        withRolesetu:
+          'Only skills you tick are added; titles, employers and dates are never touched.',
+      },
+      {
+        task: 'Checking it still reads well',
+        byHand: 'No way to know how a job site will read the new file.',
+        withRolesetu:
+          'The file is read back the way a parser would, to confirm each added skill can be found.',
+      },
+    ],
+    faqTitle: 'Questions about resume keyword match',
     faqs: [
       {
         question: 'Will tailoring change how my resume looks?',
@@ -147,18 +266,28 @@ export const FEATURE_PAGES: FeaturePage[] = [
         answer:
           'Not unless you choose to keep it. The updated file is handed back to your browser for you to download. “Save as my resume” replaces your stored resume with it.',
       },
+      {
+        question: 'How do I find which keywords my resume is missing for a job?',
+        answer:
+          'Check the job in Rolesetu, by pasting its link into the dashboard or opening it with the extension. The keyword list shows the job’s skills that are not on your resume and the ones written differently, such as “JS” and “JavaScript”. Tick the true ones and they are added to your own PDF.',
+      },
+      {
+        question: 'Does adding keywords help my resume get past an ATS?',
+        answer:
+          'It helps a recruiter or a keyword search find the skills the job names, because the job’s own words are on the page. No tool can promise how a particular employer’s applicant tracking system ranks you, and Rolesetu does not claim to.',
+      },
     ],
   },
   {
     slug: 'resume-editor',
     name: 'Resume editor and AI',
     summary: 'Change any line of your resume, or ask the AI in plain words. Your design stays.',
-    title: 'Edit your resume PDF online, with AI help',
+    title: 'Resume editor: edit your resume PDF online with AI',
     description:
       'Edit any line of your resume PDF and see it redrawn live in its own fonts and layout. Or ask the AI assistant, which never makes things up.',
-    heading: 'Edit any line of your resume, or just ask',
+    heading: 'A resume editor for your own PDF: edit any line, or just ask',
     intro:
-      'Most resume editors make you start again in their template. Rolesetu edits the PDF you already have. Change a bullet, fix a date, add a project or remove an old role, and the page is redrawn in its own fonts as you type. Or tell the assistant what you want in plain words and it makes the edits for you, using only what is in your resume and profile.',
+      'Most resume editors make you start again in their template. Rolesetu’s resume editor edits the PDF you already have. Change a bullet, fix a date, add a project or remove an old role, and the page is redrawn in its own fonts as you type. Or tell the assistant what you want in plain words and it makes the edits for you, using only what is in your resume and profile.',
     steps: [
       {
         title: 'Open the editor',
@@ -191,6 +320,52 @@ export const FEATURE_PAGES: FeaturePage[] = [
         body: 'Every edit, yours or the assistant’s, is a draft you can undo. Your saved resume is replaced only when you press Save and confirm.',
       },
     ],
+    audience: [
+      {
+        title: 'Freshers',
+        body: 'Adding a new project, a hackathon or a certificate usually means fighting a template. Here you click under Projects, press Enter and type, and the new line copies the style of the lines around it.',
+      },
+      {
+        title: 'Experienced developers',
+        body: 'Trimming an old role, rewording bullets for a senior position or adding a recent project takes a few minutes on the file you already have, without rebuilding your resume from scratch.',
+      },
+      {
+        title: 'Anyone short on time or words',
+        body: 'When you know what you want to say but not how, ask the assistant, for example “make my bullets at my last job shorter”, and review each edit before you save it.',
+      },
+    ],
+    example: {
+      title: 'Updating your resume for a Full Stack Developer job in Hyderabad',
+      paragraphs: [
+        'Say you are applying for a Full Stack Developer role in Hyderabad that leans on Node.js and React, and your resume still leads with a college project from three years ago.',
+        'You open the editor and tell the assistant: “Add my expense tracker project under Projects: Node.js, Express and React, deployed on Render.” It adds a project title and two bullets in your resume’s style, using only what you wrote. If its wording includes a user count you never gave, that part is held back and shown to you instead of added.',
+        'Then you remove the old college project yourself, the gap closes, and you check the redrawn page. Save it and job checks and autofill use the new version, or download a copy and leave your saved resume as it was.',
+      ],
+    },
+    comparison: [
+      {
+        task: 'Changing a bullet',
+        byHand: 'Find the original Word or Canva file, edit it, export again and check the layout.',
+        withRolesetu: 'Click the line on your PDF and type; the page redraws as you go.',
+      },
+      {
+        task: 'Adding a project',
+        byHand: 'Copy an old entry, then fix fonts and spacing by hand.',
+        withRolesetu: 'Press Enter or ask; the new line copies the style around it.',
+      },
+      {
+        task: 'Using AI',
+        byHand: 'Paste into a chatbot, copy the answer back and check it did not invent numbers.',
+        withRolesetu:
+          'The assistant edits only the lines you ask about and holds back any claim you never gave.',
+      },
+      {
+        task: 'Undoing a change',
+        byHand: 'Hope you kept the old file.',
+        withRolesetu: 'Every edit is a draft until you press Save.',
+      },
+    ],
+    faqTitle: 'Questions about the resume editor',
     faqs: [
       {
         question: 'Will editing change how my resume looks?',
@@ -212,6 +387,16 @@ export const FEATURE_PAGES: FeaturePage[] = [
         answer:
           'Resumes saved as text PDFs, which is what most resume tools and word processors export. Scanned resumes cannot be edited. On pages laid out in two columns you can change and remove lines, but not add new ones yet.',
       },
+      {
+        question: 'Can I edit a PDF resume online for free?',
+        answer:
+          'Yes. Editing your resume yourself is free and unlimited in Rolesetu. Only the AI assistant uses credits: one per message, with 30 a month on Free and 400 on Pro.',
+      },
+      {
+        question: 'Can I edit a resume I made in Canva or Word?',
+        answer:
+          'Usually, yes. Canva, Word and Google Docs export PDFs with real text, which is what the editor needs. Scanned or image-only PDFs cannot be edited, and Rolesetu tells you when that is the case.',
+      },
     ],
   },
   {
@@ -221,9 +406,9 @@ export const FEATURE_PAGES: FeaturePage[] = [
     title: 'Fresh jobs in India from company career pages',
     description:
       'Jobs in India posted in the last 7 days on careers sites like Google, Microsoft and Atlassian, matched to your experience and scored against your resume.',
-    heading: 'This week’s jobs, straight from company careers sites',
+    heading: 'Fresh jobs in India, straight from company careers sites',
     intro:
-      'Job boards are full of reposts and listings that closed weeks ago. Rolesetu reads companies’ own careers sites every morning and shows the jobs in India posted in the last 7 days: only the ones that fit your experience, each with a match score.',
+      'Job boards are full of reposts and listings that closed weeks ago. Rolesetu reads companies’ own careers sites every morning and shows fresh jobs in India posted in the last 7 days: only the ones that fit your experience, each with a match score.',
     steps: [
       {
         title: 'Read every morning',
@@ -256,6 +441,53 @@ export const FEATURE_PAGES: FeaturePage[] = [
         body: 'Picking and scoring jobs runs without an AI model, so the list is ready the moment you open it.',
       },
     ],
+    audience: [
+      {
+        title: 'Freshers',
+        body: 'Jobs that ask for 0 to 1 years are marked as a fit when that is your level, and roles that want five years are left out, so you are not scrolling past senior listings to find the few you can apply to.',
+      },
+      {
+        title: 'Experienced developers',
+        body: 'With four years behind you, roles asking for three to five are shown and roles needing eight are not. A role a year above your level appears labelled as a stretch, so the decision is yours.',
+      },
+      {
+        title: 'People with a shortlist of companies',
+        body: 'If you only want certain companies, or only Bengaluru and Pune, choose them once and the list stays filtered.',
+      },
+    ],
+    example: {
+      title: 'A Software Engineer job in Pune for someone with two years',
+      paragraphs: [
+        'Say you have two years as a backend developer and you have chosen Pune as your city. Fresh jobs lists the roles posted in the last week on the companies’ own careers sites.',
+        'A Software Engineer opening asking for 1 to 3 years is marked a fit and scored against your resume. A Senior Software Engineer role asking for three years or more is shown as a stretch. A Staff Engineer role asking for ten years is not shown at all.',
+        'Each job shows when it was posted and links to the company’s own page, so you apply where the company’s recruiters will see it, with the extension there to fill the form.',
+      ],
+    },
+    comparison: [
+      {
+        task: 'Finding new roles',
+        byHand:
+          'Visit dozens of careers sites one by one, or trust a board that may still show a closed listing.',
+        withRolesetu: 'Careers sites are read every morning and only the last 7 days are listed.',
+      },
+      {
+        task: 'Filtering by experience',
+        byHand: 'Open each listing to find the years line.',
+        withRolesetu:
+          'Experience is read from each posting; jobs far from your level are left out.',
+      },
+      {
+        task: 'Judging fit',
+        byHand: 'Read every description in full.',
+        withRolesetu: 'Each job comes with your match score.',
+      },
+      {
+        task: 'Avoiding reposts',
+        byHand: 'The same role reposted by agencies on several boards.',
+        withRolesetu: 'One listing per job, from the company that posted it.',
+      },
+    ],
+    faqTitle: 'Questions about fresh jobs',
     faqs: [
       {
         question: 'Where do the fresh jobs come from?',
@@ -272,6 +504,21 @@ export const FEATURE_PAGES: FeaturePage[] = [
         answer:
           'Yes. The list is picked for your experience and scored against your skills, so it needs your profile.',
       },
+      {
+        question: 'Where can I find fresh jobs in India posted this week?',
+        answer:
+          'Rolesetu’s Fresh jobs page lists jobs in India posted in the last 7 days on more than 50 companies’ own careers sites. Sign in and add your resume to see the ones that fit your experience, each with a match score. You can also browse this week’s jobs by city and role on the public jobs pages.',
+      },
+      {
+        question: 'Are there jobs for freshers?',
+        answer:
+          'Yes, when companies post them. Jobs that ask for 0 to 1 years of experience, or say they are for freshers or graduates, are shown to freshers as a fit. How many there are depends on what companies posted that week.',
+      },
+      {
+        question: 'Can I add a company that is not on the list?',
+        answer:
+          'Yes, if its careers site runs on Workday, Greenhouse, Lever, Ashby or SmartRecruiters. Paste the link to its jobs page and it is read straight away. You can add up to 5 companies a day.',
+      },
     ],
   },
   {
@@ -283,7 +530,7 @@ export const FEATURE_PAGES: FeaturePage[] = [
       'The Rolesetu extension fills job application forms with your details, work history and saved answers. It only fills empty fields and never submits.',
     heading: 'Autofill job applications, and stay in control of them',
     intro:
-      'Most application forms ask for the same things your resume already says. The Rolesetu extension recognises an application form, offers to fill it from your profile, and outlines every field it filled so you can check the form before you send it yourself.',
+      'Most application forms ask for the same things your resume already says. Rolesetu autofills job applications for you: the extension recognises an application form, offers to fill it from your profile, and outlines every field it filled so you can check the form before you send it yourself.',
     steps: [
       {
         title: 'Open an application form',
@@ -316,6 +563,51 @@ export const FEATURE_PAGES: FeaturePage[] = [
         body: 'When the next step of an application appears without a page reload, the form is read again and the offer to fill it comes back.',
       },
     ],
+    audience: [
+      {
+        title: 'Freshers applying widely',
+        body: 'When you send twenty applications a week, retyping your college, graduation year and phone number into every form adds up. Autofill does that part, so your time goes on the questions that need you.',
+      },
+      {
+        title: 'Experienced developers',
+        body: 'A long work history means many title, employer and date fields. Autofill types each role from your profile in order and leaves anything you have already typed alone.',
+      },
+      {
+        title: 'People who want to stay in control',
+        body: 'Some tools apply in bulk on your behalf. This one never presses Submit, so every application that goes out is one you have looked at.',
+      },
+    ],
+    example: {
+      title: 'A Data Analyst application in Gurugram, over several steps',
+      paragraphs: [
+        'Say a company in Gurugram is hiring a Data Analyst and its application form runs over several steps.',
+        'On the first step the extension shows a card saying how many fields it can fill. Press Autofill and your name, email, phone, city and LinkedIn link are typed in. When the next step appears without a page reload, the card comes back for your work history and education.',
+        'The form asks for your notice period and expected salary. You saved those answers once on your Profile, so they are filled too. It also asks for your date of birth, which autofill had nothing for; you type it once and it is saved for the next form. You check the outlined fields and press Submit yourself.',
+      ],
+    },
+    comparison: [
+      {
+        task: 'Contact details',
+        byHand: 'Typed into every form.',
+        withRolesetu: 'Filled from your profile.',
+      },
+      {
+        task: 'Work history',
+        byHand: 'Copy each title, employer and date from your resume.',
+        withRolesetu: 'Each role filled in order from your profile.',
+      },
+      {
+        task: 'Repeated questions',
+        byHand: 'Answer notice period and salary again every time.',
+        withRolesetu: 'Saved once, filled every time, editable on your Profile.',
+      },
+      {
+        task: 'Submitting',
+        byHand: 'You press Submit.',
+        withRolesetu: 'You still press Submit. Autofill never does.',
+      },
+    ],
+    faqTitle: 'Questions about autofill',
     faqs: [
       {
         question: 'Does Rolesetu apply to jobs automatically?',
@@ -332,6 +624,20 @@ export const FEATURE_PAGES: FeaturePage[] = [
         answer:
           'The extension is built for Chrome and other Chromium browsers. The dashboard works in any modern browser.',
       },
+      {
+        question: 'Is there a free Chrome extension to autofill job applications?',
+        answer:
+          'Yes. Rolesetu’s autofill is free and unlimited. Install the extension, connect it to your account and it fills application forms from your profile and saved answers.',
+      },
+      {
+        question: 'Will autofill overwrite what I have already typed?',
+        answer: 'No. It only fills empty fields, so anything you typed stays as you wrote it.',
+      },
+      {
+        question: 'Can it answer questions like “Why do you want to work here?”',
+        answer:
+          'With AI answers, yes: an answer written from your profile and checked against it, which you review before you send. Each answer uses one AI credit, with 30 a month on Free and 400 on Pro.',
+      },
     ],
   },
   {
@@ -343,7 +649,7 @@ export const FEATURE_PAGES: FeaturePage[] = [
       'Track every job application in one place. Rolesetu saves a job when you press Apply and updates it when the site confirms or a recruiter replies.',
     heading: 'A job application tracker you do not have to fill in',
     intro:
-      'Spreadsheets go stale because updating them is a chore. Rolesetu keeps the list for you: the extension adds a job when you start applying and marks it as applied when the site says the application went through, with the match score it had at the time.',
+      'Spreadsheets go stale because updating them is a chore. Rolesetu is a job application tracker that keeps the list for you: the extension adds a job when you start applying and marks it as applied when the site says the application went through, with the match score it had at the time.',
     steps: [
       {
         title: 'Press Apply as usual',
@@ -376,6 +682,52 @@ export const FEATURE_PAGES: FeaturePage[] = [
         body: 'Download your profile, saved answers, applications and recent job checks as one file at any time.',
       },
     ],
+    audience: [
+      {
+        title: 'Freshers in placement season',
+        body: 'When you apply to dozens of roles in a month, it is easy to forget where you applied and when. The tracker keeps every one with its date and link.',
+      },
+      {
+        title: 'Experienced developers',
+        body: 'Interviewing with several companies at once means several stages to keep straight. Each application shows its stage and its full history, from saved to offer.',
+      },
+      {
+        title: 'Anyone whose spreadsheet died',
+        body: 'If your last tracker stopped after a week, this one fills itself in from things you already do: pressing Apply and getting replies.',
+      },
+    ],
+    example: {
+      title: 'Following a Frontend Engineer application in Bengaluru',
+      paragraphs: [
+        'Say you open a Frontend Engineer job in Bengaluru, check your match score and press Apply. The job is saved to your tracker at once, with its score and the skills it asked for.',
+        'You finish the form and the site shows its “thank you for applying” message. The extension sees the confirmation and marks the job as applied.',
+        'Ten days later an interview invite arrives. If Gmail is connected, the application moves to Interview and the interview time is listed. If not, you move it yourself in one click. Either way the history records when each change happened and who made it.',
+      ],
+    },
+    comparison: [
+      {
+        task: 'Adding a job',
+        byHand: 'Copy the title, company and link into a sheet.',
+        withRolesetu: 'Saved when you press Apply.',
+      },
+      {
+        task: 'Marking it applied',
+        byHand: 'Remember to update the row.',
+        withRolesetu: 'Marked when the site confirms.',
+      },
+      {
+        task: 'Recording replies',
+        byHand: 'Search your inbox and update by hand.',
+        withRolesetu: 'Read-only Gmail updates the status for you.',
+      },
+      {
+        task: 'Looking back',
+        byHand: 'A column of statuses.',
+        withRolesetu:
+          'Each job keeps its score and skills, so you can see which kinds of job moved forward.',
+      },
+    ],
+    faqTitle: 'Questions about the application tracker',
     faqs: [
       {
         question: 'How does Rolesetu know I applied?',
@@ -387,6 +739,25 @@ export const FEATURE_PAGES: FeaturePage[] = [
         answer:
           'Yes. Add any application by hand in the dashboard, or connect Gmail so that confirmation emails add it for you.',
       },
+      {
+        question: 'What is the best way to track job applications?',
+        answer:
+          'Whatever you will actually keep up to date. A spreadsheet works until you stop filling it in. Rolesetu’s tracker fills itself in from the Apply button, the site’s confirmation and, if you connect Gmail, your job emails, so it stays current without extra work.',
+      },
+      {
+        question: 'Is the job application tracker free?',
+        answer: 'Yes. The tracker, including Gmail updates, is free and unlimited.',
+      },
+      {
+        question: 'Do I need the browser extension to use the tracker?',
+        answer:
+          'No. You can add and update applications in the dashboard. The extension only saves you the typing by adding jobs as you apply.',
+      },
+      {
+        question: 'Can I export my applications?',
+        answer:
+          'Yes. You can download your profile, saved answers, applications and recent job checks as one file at any time.',
+      },
     ],
   },
   {
@@ -396,9 +767,9 @@ export const FEATURE_PAGES: FeaturePage[] = [
     title: 'Job application email tracker for Gmail',
     description:
       'Connect Gmail read-only and Rolesetu finds your job emails, updates each application’s status and lists interviews. Only sender, subject and date are kept.',
-    heading: 'Let your inbox update your job tracker',
+    heading: 'A Gmail job email tracker that updates your applications',
     intro:
-      'Replies to job applications arrive between everything else in your inbox. With read-only Gmail access, Rolesetu picks out the mails about your applications, works out what each one means, and updates the matching application so nothing goes quiet unnoticed.',
+      'Replies to job applications arrive between everything else in your inbox. Rolesetu’s Gmail job email tracker uses read-only access to pick out the mails about your applications, works out what each one means, and updates the matching application so nothing goes quiet unnoticed.',
     steps: [
       {
         title: 'Connect Gmail',
@@ -431,6 +802,51 @@ export const FEATURE_PAGES: FeaturePage[] = [
         body: 'Disconnecting stops the reading and deletes the mail records that were kept. Your applications stay as they are.',
       },
     ],
+    audience: [
+      {
+        title: 'Freshers',
+        body: 'Campus and off-campus applications bring assessment links, test invites and rejections from hiring systems you may never have heard of. Each one is recognised and linked to the right application, so an assessment is not lost among promotions.',
+      },
+      {
+        title: 'Experienced developers',
+        body: 'When recruiters, hiring systems and calendar invites all write to you, the tracker turns them into one status per application and a list of upcoming interviews.',
+      },
+      {
+        title: 'Privacy-minded job seekers',
+        body: 'You do not have to connect Gmail: the tracker works without it. If you do, access is read-only and only the sender, subject and date of job mails are kept.',
+      },
+    ],
+    example: {
+      title: 'An interview invite for a QA Engineer role in Chennai',
+      paragraphs: [
+        'Say you applied for a QA Engineer role in Chennai on the company’s careers site. A week later a mail arrives from its hiring system with a calendar invite for a technical interview.',
+        'Rolesetu recognises it as an interview, links it to your Chennai application and moves that application to Interview. The time is read from the attached invite, and you can add it to Google Calendar.',
+        'Two other applications ended in rejections that month. Rolesetu looks at what those jobs asked for that your profile did not show, and points out that Selenium came up missing in both: something to learn, or to show better if you already know it.',
+      ],
+    },
+    comparison: [
+      {
+        task: 'Spotting job mail',
+        byHand: 'Search your inbox for company names.',
+        withRolesetu: 'Job mails are recognised and sorted for you.',
+      },
+      {
+        task: 'Updating the status',
+        byHand: 'Edit your tracker after every reply.',
+        withRolesetu: 'The matching application moves by itself.',
+      },
+      {
+        task: 'Interview times',
+        byHand: 'Copy the time into your calendar.',
+        withRolesetu: 'Read from the invite; add it to Google Calendar or download it for Outlook.',
+      },
+      {
+        task: 'Learning from rejections',
+        byHand: 'Rejections rarely say why.',
+        withRolesetu: 'Skills missing across your rejected jobs are pointed out.',
+      },
+    ],
+    faqTitle: 'Questions about Gmail job tracking',
     faqs: [
       {
         question: 'Does Rolesetu read all my email?',
@@ -441,6 +857,21 @@ export const FEATURE_PAGES: FeaturePage[] = [
         question: 'Can Rolesetu send email from my account?',
         answer: 'No. The Gmail permission is read-only, and Rolesetu never sends an email for you.',
       },
+      {
+        question: 'How do I track job application emails in Gmail automatically?',
+        answer:
+          'Connect Gmail to Rolesetu with read-only access. It recognises application confirmations, assessments, interview invites, rejections and offers, links each one to the right application and updates its status. You can disconnect at any time.',
+      },
+      {
+        question: 'Is it safe to connect Gmail?',
+        answer:
+          'Access is read-only, granted through Google’s own sign-in screen, and cannot send, delete or change mail. Only the sender, subject, date and kind of each job mail are stored, never the body, the access token is encrypted, and disconnecting deletes those records.',
+      },
+      {
+        question: 'Does it work with Outlook or other email services?',
+        answer:
+          'Not yet. Only Gmail can be connected today. You can still add and update applications by hand in the dashboard.',
+      },
     ],
   },
   {
@@ -448,16 +879,16 @@ export const FEATURE_PAGES: FeaturePage[] = [
     name: 'Browser extension',
     summary:
       'Your match score beside the Apply button on LinkedIn, Naukri, Indeed and career pages.',
-    title: 'Job match score on LinkedIn, Naukri and Indeed',
+    title: 'Job search Chrome extension: match score on Naukri and LinkedIn',
     description:
       'The Rolesetu Chrome extension shows your fit beside the Apply button, then helps you tailor your resume, autofill the form and track the application.',
-    heading: 'See your match score on the job page itself',
+    heading: 'A job search Chrome extension that puts your match score on the job page',
     intro:
-      'You should not have to copy a job description into another tab to know whether to apply. The Rolesetu extension reads the job you are looking at and puts your match score beside the Apply button, on the big job boards and on companies’ own career pages.',
+      'You should not have to copy a job description into another tab to know whether to apply. The Rolesetu job search Chrome extension reads the job you are looking at and puts your match score beside the Apply button, on the big job boards and on companies’ own career pages.',
     steps: [
       {
-        title: 'Connect the extension',
-        body: 'Install it, then press “Connect extension” in your Rolesetu settings. No password is typed into the extension.',
+        title: 'Install and sign in',
+        body: 'Add it to Chrome from the Chrome Web Store. A page opens to upload your resume and sign in, and the extension connects by itself. No password is typed into the extension.',
       },
       {
         title: 'Open any job',
@@ -486,6 +917,51 @@ export const FEATURE_PAGES: FeaturePage[] = [
         body: 'Tailor your resume, autofill the form and track the application without leaving the job page.',
       },
     ],
+    audience: [
+      {
+        title: 'Freshers',
+        body: 'When you open twenty listings a day on Naukri, Internshala or LinkedIn, the score beside the Apply button tells you which ones are worth reading in full, and the side panel shows what to add or learn for the ones that are close.',
+      },
+      {
+        title: 'Experienced developers',
+        body: 'On a company’s careers page you see at a glance whether the role asks for what you have done, and the experience check shows whether it is aimed above or below your level.',
+      },
+      {
+        title: 'Anyone who hates slow pages',
+        body: 'One small script runs on each page to decide whether it is a job. Nothing else loads, and nothing is sent anywhere, until a job is found.',
+      },
+    ],
+    example: {
+      title: 'A Software Engineer listing on Naukri in Noida',
+      paragraphs: [
+        'Say you are on Naukri looking at a Software Engineer role in Noida that asks for 0 to 2 years of experience, Java, Spring Boot, SQL and Git.',
+        'Your score appears beside the Apply button. Clicking it opens a side panel: Java, SQL and Git are strong from your projects, Spring Boot is missing, and your experience fits the range asked for.',
+        'From the same panel you can see the keywords to add to your resume, then press Apply. The job is saved to your tracker, and if the site sends you to an application form, autofill offers to fill it.',
+      ],
+    },
+    comparison: [
+      {
+        task: 'Checking fit',
+        byHand: 'Copy the description into another tool in another tab.',
+        withRolesetu: 'The score is already beside the Apply button.',
+      },
+      {
+        task: 'Tailoring your resume',
+        byHand: 'Edit your resume somewhere else, then come back.',
+        withRolesetu: 'The keywords to add are in the side panel.',
+      },
+      {
+        task: 'Filling the form',
+        byHand: 'Type every field.',
+        withRolesetu: 'Autofill offers to fill it.',
+      },
+      {
+        task: 'Tracking the application',
+        byHand: 'Add the job to a sheet.',
+        withRolesetu: 'Saved when you press Apply.',
+      },
+    ],
+    faqTitle: 'Questions about the browser extension',
     faqs: [
       {
         question: 'Which job sites does the extension work on?',
@@ -496,6 +972,21 @@ export const FEATURE_PAGES: FeaturePage[] = [
         question: 'Why does the extension ask for access to every website?',
         answer:
           'A job can be posted on any company’s own website. The extension sends nothing from a page unless it has found a job there.',
+      },
+      {
+        question: 'Is there a Chrome extension that shows my resume match on Naukri?',
+        answer:
+          'Yes. With the Rolesetu extension installed and connected, open any Naukri job and your match score appears beside the Apply button. Click it to see which skills are strong, partial or missing.',
+      },
+      {
+        question: 'Does the extension work in Edge or Brave?',
+        answer:
+          'It is built for Chrome and other Chromium browsers, such as Edge and Brave, which can install extensions from the Chrome Web Store.',
+      },
+      {
+        question: 'Is the extension free?',
+        answer:
+          'Yes. Installing it, the score badge, the side panel, autofill and application tracking are all free.',
       },
     ],
   },
@@ -574,6 +1065,8 @@ export function featurePage(slug: string): FeaturePage {
   if (!page) throw new Error(`No feature page called "${slug}"`);
   return page;
 }
+
+export const FEATURES_PATH = '/features';
 
 export function featurePath(slug: string): string {
   return `/features/${slug}`;

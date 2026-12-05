@@ -23,7 +23,7 @@ software and tech roles first, people applying to dozens of jobs and hearing not
 
 ## Calls to action (pick one, never more)
 - "Free Chrome extension, link in bio." (Instagram, YouTube)
-- "Try it free: rolesetu.vercel.app" (LinkedIn)
+- "Try it free: rolesetu.tech" (LinkedIn)
 - On Reddit: only when the subreddit allows it, at the end, with "I built this" disclosure.
 
 ## Never

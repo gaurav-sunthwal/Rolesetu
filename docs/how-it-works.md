@@ -10,7 +10,7 @@ Written from the code as of 27 Oct 2026. When something changes, update the tabl
 ```
                       ┌────────────────────────┐
   Job seeker ───────▶ │ Dashboard (Next.js)    │──┐
-  (browser)           │ rolesetu.vercel.app    │  │
+  (browser)           │ rolesetu.tech    │  │
                       └────────────────────────┘  │  Firebase ID token
                       ┌────────────────────────┐  │
   Job seeker ───────▶ │ Extension (WXT, MV3)   │──┤  Extension key (aa_ext_…)

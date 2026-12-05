@@ -222,8 +222,8 @@ async def test_new_reel_goes_through_every_step_to_review(rig: Rig) -> None:
         "post": "pending",
     }
     assert job["angle"] == "Check before applying"
-    assert "https://rolesetu.vercel.app" in job["caption"]
-    assert "https://rolesetu.vercel.app" in job["youtube_description"]
+    assert "https://rolesetu.tech" in job["caption"]
+    assert "https://rolesetu.tech" in job["youtube_description"]
     assert job["youtube_title"].endswith("#shorts")
     assert job["hashtags"] == ["jobsearch", "careertips"]
     assert job["video_url"].startswith(f"/api/studio/video/{job['id']}?")

@@ -4,7 +4,8 @@ import { type EventName, newEvent, type TrackPayload } from '@/lib/analytics';
 import { SETUP_PATH } from '@/lib/config';
 import { Mark } from '@/lib/mark';
 import { type ActivityYear, ask, type Credits, type Summary } from '@/lib/messages';
-import { analyticsOff } from '@/lib/storage';
+import { CHROME_REVIEW_URL, showReviewCard } from '@/lib/review-ask';
+import { analyticsOff, reviewCardDismissed, reviewState } from '@/lib/storage';
 
 import { buildGrid, dayLabel, streakNote } from './grid';
 
@@ -58,6 +59,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState(true);
   const [settings, setSettings] = useState(false);
+  const [reviewCard, setReviewCard] = useState(false);
 
   /**
    * The saved numbers first, at once; then a fetch only when they are due (see
@@ -96,6 +98,23 @@ export function App() {
         }
       });
     });
+  }
+
+  useEffect(() => {
+    // Only the Chrome Web Store link exists so far: Firefox users are not asked.
+    if (import.meta.env.FIREFOX) return;
+    void Promise.all([reviewState.getValue(), reviewCardDismissed.getValue()]).then(
+      ([state, dismissed]) => setReviewCard(showReviewCard(state, dismissed)),
+    );
+  }, []);
+
+  async function answerReviewCard(review: boolean) {
+    setReviewCard(false);
+    await reviewCardDismissed.setValue(true);
+    if (!review) return;
+    await ask({ type: 'review-ask', action: 'answer', answer: 'review' });
+    await browser.tabs.create({ url: CHROME_REVIEW_URL });
+    window.close();
   }
 
   useEffect(() => {
@@ -270,6 +289,26 @@ export function App() {
           </nav>
 
           {credits ? <CreditsBar credits={credits} /> : null}
+
+          {reviewCard ? (
+            <aside className="review-card" aria-label="Leave a review">
+              <span>
+                Finding Rolesetu useful?{' '}
+                <button type="button" className="link" onClick={() => void answerReviewCard(true)}>
+                  Leave a review
+                </button>
+              </span>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Dismiss"
+                title="Dismiss"
+                onClick={() => void answerReviewCard(false)}
+              >
+                ×
+              </button>
+            </aside>
+          ) : null}
         </>
       ) : (
         <SignedOut />

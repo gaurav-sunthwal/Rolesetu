@@ -18,9 +18,18 @@ export function Texture({ className }: { className?: string }) {
   );
 }
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+/** A small label above a heading. Pass `as="h2"` when it is the section's only heading. */
+export function Eyebrow({
+  as: Tag = 'p',
+  children,
+  className,
+}: {
+  as?: 'p' | 'h2';
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <p
+    <Tag
       className={cn(
         'bg-card inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[0.6875rem] leading-4 font-medium tracking-[0.14em] uppercase',
         className,
@@ -28,7 +37,7 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
     >
       <span className="bg-primary size-2 rounded-full" />
       {children}
-    </p>
+    </Tag>
   );
 }
 

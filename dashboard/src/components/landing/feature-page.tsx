@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -7,10 +7,16 @@ import { AddToChrome } from '@/components/landing/add-to-chrome';
 import { FaqList } from '@/components/landing/faq';
 import { JsonLd } from '@/components/landing/json-ld';
 import { LandingCta } from '@/components/landing/landing-cta';
+import { Breadcrumbs } from '@/components/landing/public-page';
 import { SiteFooter } from '@/components/landing/site-footer';
 import { SiteHeader } from '@/components/landing/site-header';
-import { breadcrumbData, faqData, graph } from '@/components/landing/structured-data';
-import { FEATURE_PAGES, featurePage, featurePath } from '@/content/marketing';
+import {
+  applicationData,
+  breadcrumbData,
+  faqData,
+  graph,
+} from '@/components/landing/structured-data';
+import { FEATURE_PAGES, FEATURES_PATH, featurePage, featurePath } from '@/content/marketing';
 import { absoluteUrl, SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
@@ -29,7 +35,7 @@ export function featureMetadata(slug: string): Metadata {
     // A page that sets its own Open Graph fields replaces the site-wide ones, so
     // the shared preview image and site name are named again here.
     openGraph: {
-      type: 'article',
+      type: 'website',
       siteName: SITE.name,
       locale: 'en_US',
       url: path,
@@ -51,6 +57,11 @@ export function FeaturePageView({ slug }: { slug: string }) {
   const page = featurePage(slug);
   const path = featurePath(slug);
   const others = FEATURE_PAGES.filter((item) => item.slug !== slug);
+  const trail = [
+    { name: 'Home', path: '/' },
+    { name: 'Features', path: FEATURES_PATH },
+    { name: page.name, path },
+  ];
 
   return (
     <div className="bg-background text-foreground flex min-h-svh flex-col overflow-x-clip">
@@ -66,10 +77,9 @@ export function FeaturePageView({ slug }: { slug: string }) {
             isPartOf: { '@id': `${SITE.url}/#website` },
             about: { '@id': `${SITE.url}/#application` },
           },
-          breadcrumbData([
-            { name: 'Home', path: '/' },
-            { name: page.name, path },
-          ]),
+          // The app itself, so `about` above resolves on this page and carries the install link.
+          applicationData(FEATURE_PAGES.map((feature) => feature.summary)),
+          breadcrumbData(trail),
           faqData(page.faqs),
         )}
       />
@@ -78,19 +88,7 @@ export function FeaturePageView({ slug }: { slug: string }) {
       <main className="flex-1">
         <div className={RAILS}>
           <section className={cn(GUTTER, 'pt-12 pb-20 sm:pt-16 sm:pb-24')}>
-            <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
-              <ol className="flex flex-wrap items-center gap-1.5">
-                <li>
-                  <Link href="/" className="hover:text-foreground transition-colors">
-                    Home
-                  </Link>
-                </li>
-                <ChevronRight aria-hidden className="size-3.5" />
-                <li aria-current="page" className="text-foreground">
-                  {page.name}
-                </li>
-              </ol>
-            </nav>
+            <Breadcrumbs trail={trail} />
             <Display as="h1" className="mt-8 max-w-3xl sm:text-6xl">
               {page.heading}
             </Display>
@@ -102,14 +100,14 @@ export function FeaturePageView({ slug }: { slug: string }) {
           </section>
 
           <section className={cn(GUTTER, 'border-t border-dashed py-20 sm:py-24')}>
-            <Eyebrow>How it works</Eyebrow>
+            <Eyebrow as="h2">How it works</Eyebrow>
             <ol className="mt-10 grid gap-10 md:grid-cols-3">
               {page.steps.map((step, index) => (
                 <li key={step.title} className="border-t pt-5">
                   <p className="text-muted-foreground/50 font-mono text-3xl tracking-tight">
                     0{index + 1}
                   </p>
-                  <h2 className="mt-4 text-xl font-medium tracking-tight">{step.title}</h2>
+                  <h3 className="mt-4 text-xl font-medium tracking-tight">{step.title}</h3>
                   <p className="text-muted-foreground mt-2">{step.body}</p>
                 </li>
               ))}
@@ -117,7 +115,7 @@ export function FeaturePageView({ slug }: { slug: string }) {
           </section>
 
           <section className={cn(GUTTER, 'border-t border-dashed py-20 sm:py-24')}>
-            <Eyebrow>What you get</Eyebrow>
+            <Eyebrow as="h2">What you get</Eyebrow>
             <dl className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
               {page.details.map((detail) => (
                 <div key={detail.title}>
@@ -129,7 +127,63 @@ export function FeaturePageView({ slug }: { slug: string }) {
           </section>
 
           <section className={cn(GUTTER, 'border-t border-dashed py-20 sm:py-24')}>
-            <Display>Questions about {page.name.toLowerCase()}</Display>
+            <Eyebrow as="h2">Who it&apos;s for</Eyebrow>
+            <ul className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
+              {page.audience.map((group) => (
+                <li key={group.title}>
+                  <h3 className="text-xl font-medium tracking-tight">{group.title}</h3>
+                  <p className="text-muted-foreground mt-2 text-pretty">{group.body}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={cn(GUTTER, 'border-t border-dashed py-20 sm:py-24')}>
+            <Eyebrow as="h2">Example</Eyebrow>
+            <h3 className="mt-8 max-w-3xl text-2xl font-medium tracking-tight text-balance">
+              {page.example.title}
+            </h3>
+            <div className="text-muted-foreground mt-5 max-w-2xl space-y-4 text-pretty">
+              {page.example.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+
+          <section className={cn(GUTTER, 'border-t border-dashed py-20 sm:py-24')}>
+            <Eyebrow as="h2">Compared with doing it by hand</Eyebrow>
+            <div className="mt-10 overflow-x-auto rounded-2xl border">
+              <table className="w-full min-w-[36rem] text-left text-sm">
+                <thead className="bg-muted/50">
+                  <tr>
+                    <th scope="col" className="p-4 font-medium">
+                      Task
+                    </th>
+                    <th scope="col" className="p-4 font-medium">
+                      By hand
+                    </th>
+                    <th scope="col" className="p-4 font-medium">
+                      With Rolesetu
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {page.comparison.map((row) => (
+                    <tr key={row.task} className="border-t align-top">
+                      <th scope="row" className="p-4 font-medium">
+                        {row.task}
+                      </th>
+                      <td className="text-muted-foreground p-4">{row.byHand}</td>
+                      <td className="text-muted-foreground p-4">{row.withRolesetu}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className={cn(GUTTER, 'border-t border-dashed py-20 sm:py-24')}>
+            <Display>{page.faqTitle}</Display>
             <div className="mt-10">
               <FaqList faqs={page.faqs} />
             </div>
@@ -147,7 +201,7 @@ export function FeaturePageView({ slug }: { slug: string }) {
                     <span className="flex items-center justify-between gap-3 font-medium">
                       {other.name}
                       <ArrowRight className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-                    </span>
+                    </span>{' '}
                     <span className="text-muted-foreground mt-2 text-sm">{other.summary}</span>
                   </Link>
                 </li>
@@ -157,7 +211,7 @@ export function FeaturePageView({ slug }: { slug: string }) {
 
           <section className={cn(GUTTER, 'border-t border-dashed py-24 sm:py-28')}>
             <Display>
-              <span className="block">Stop guessing which jobs</span>
+              <span className="block">Stop guessing which jobs</span>{' '}
               <span className="text-primary block">are worth your time.</span>
             </Display>
             <p className="text-muted-foreground mt-6 max-w-md text-lg">

@@ -4,6 +4,7 @@ from backend.modules.activity.router import router as activity_router
 from backend.modules.admin.router import router as admin_router
 from backend.modules.applications.router import router as applications_router
 from backend.modules.billing.router import router as billing_router
+from backend.modules.career_jobs.router import public_router as job_market_router
 from backend.modules.career_jobs.router import router as career_jobs_router
 from backend.modules.credits.router import router as credits_router
 from backend.modules.ext_installs.router import router as ext_installs_router
@@ -35,6 +36,7 @@ api_router.include_router(saved_answers_router)
 api_router.include_router(applications_router)
 api_router.include_router(activity_router)
 api_router.include_router(career_jobs_router)
+api_router.include_router(job_market_router)
 api_router.include_router(matches_router)
 api_router.include_router(shares_router)
 api_router.include_router(billing_router)

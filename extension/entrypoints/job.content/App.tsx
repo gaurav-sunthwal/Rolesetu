@@ -20,7 +20,7 @@ import { detectJob } from '@/lib/job-detect';
 import { projectedScore } from '@/lib/projected-score';
 import { sameJob } from '@/lib/same-job';
 import { whenSettled } from '@/lib/settled';
-import { SETUP_PATH } from '@/lib/config';
+import { SETUP_PATH, shareLink } from '@/lib/config';
 import { accessKey } from '@/lib/storage';
 import { Mark } from '@/lib/mark';
 import {
@@ -1385,6 +1385,7 @@ function Result({
           </div>
         </div>
         {match.summary ? <p className="why">{match.summary}</p> : null}
+        <ShareScore />
         {score > current ? (
           <p className="gain" role="status">
             <b>
@@ -1479,6 +1480,36 @@ function Result({
         </button>
       </footer>
     </>
+  );
+}
+
+/** Copies a link to Rolesetu carrying the user's invite code (none if it cannot be read). */
+function ShareScore() {
+  const [state, setState] = useState<'idle' | 'copied' | { failed: string }>('idle');
+
+  async function share() {
+    const code = await ask({ type: 'referral-code' });
+    const link = shareLink(code.ok ? code.data : null);
+    try {
+      await navigator.clipboard.writeText(link);
+      setState('copied');
+    } catch {
+      // Some pages block the clipboard: show the link so it can be copied by hand.
+      setState({ failed: link });
+    }
+  }
+
+  return (
+    <p className="share small" role="status">
+      <button type="button" onClick={() => void share()}>
+        Share my match score
+      </button>
+      {state === 'copied' ? (
+        <span className="muted"> Link copied</span>
+      ) : typeof state === 'object' ? (
+        <span className="muted"> Copy this link: {state.failed}</span>
+      ) : null}
+    </p>
   );
 }
 

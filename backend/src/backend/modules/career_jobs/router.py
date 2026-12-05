@@ -10,12 +10,18 @@ from backend.modules.career_jobs.schemas import (
     CareerCompanyAdd,
     CareerCompanyList,
     CareerJobPage,
+    JobMarket,
+    MarketJobPage,
 )
 from backend.modules.career_jobs.work_mode import WorkMode
 from backend.modules.users.dependencies import get_db_user
 from backend.modules.users.models import User
 
 router = APIRouter(prefix="/career-jobs", tags=["career-jobs"])
+# Counts of public job listings for the website's jobs and skills pages. No sign-in.
+public_router = APIRouter(prefix="/public/job-market", tags=["career-jobs"])
+
+Slug = Annotated[str | None, Query(pattern=r"^[a-z0-9-]{1,80}$")]
 
 
 @router.get("/companies", response_model=CareerCompanyList)
@@ -56,4 +62,23 @@ async def list_jobs(
         include_stretch=include_stretch,
         cursor=cursor,
         limit=limit,
+    )
+
+
+@public_router.get("", response_model=JobMarket)
+async def read_job_market(db: AsyncSession = Depends(get_db)) -> JobMarket:
+    return await service.job_market(db)
+
+
+@public_router.get("/jobs", response_model=MarketJobPage)
+async def list_market_jobs(
+    city: Slug = None,
+    role: Slug = None,
+    company: Slug = None,
+    freshers: bool = False,
+    limit: Annotated[int, Query(ge=1, le=50)] = 30,
+    db: AsyncSession = Depends(get_db),
+) -> MarketJobPage:
+    return await service.market_jobs(
+        db, city=city, role=role, company=company, freshers=freshers, limit=limit
     )

@@ -1,6 +1,6 @@
 import { fitJob, fitUrl, type JobRequest, messageFor, UNREACHABLE } from '@/lib/api-errors';
 import { type Badge, badgeForMatch, NO_BADGE, NOT_CONNECTED_BADGE } from '@/lib/badge';
-import { API_BASE_URL, DASHBOARD_URL, SETUP_PATH } from '@/lib/config';
+import { API_BASE_URL, DASHBOARD_URL, INSTALL_SETUP_PATH, SETUP_PATH } from '@/lib/config';
 import type {
   ActivityYear,
   ApplicationStats,
@@ -422,6 +422,13 @@ async function handle(request: Request, sender: Browser.runtime.MessageSender): 
       return saved ? { ok: true, data: { summary: saved.summary, savedAt: saved.savedAt, due: true } } : fresh;
     }
 
+    case 'referral-code': {
+      const result = await cached('referral', REFERRAL_FOR_MS, () =>
+        api<{ code: string }>('/referrals/me'),
+      );
+      return result.ok ? { ok: true, data: result.data.code } : result;
+    }
+
     case 'review-ask': {
       if (request.action === 'shown') {
         const state = await updateReview((current) => markAsked(current, Date.now()));
@@ -512,6 +519,9 @@ async function showBadge(badge: Badge, tabId?: number): Promise<void> {
   }
 }
 
+// An invite code never changes, so it is fetched once a week at most.
+const REFERRAL_FOR_MS = 7 * 86_400_000;
+
 type SetupReason = 'install' | 'browser_start' | 'window_opened';
 
 /**
@@ -519,7 +529,11 @@ type SetupReason = 'install' | 'browser_start' | 'window_opened';
  * so the website's setup pages can report how far setting up got.
  */
 async function dashboardUrl(path: string): Promise<string> {
-  const url = `${DASHBOARD_URL}${path}`;
+  // Tagged so the site counts the visit as from the extension; a link with its own tag keeps it.
+  const tagged = path.includes('utm_source=')
+    ? path
+    : `${path}${path.includes('?') ? '&' : '?'}utm_source=extension&utm_medium=extension`;
+  const url = `${DASHBOARD_URL}${tagged}`;
   if ((await accessKey.getValue()) !== null || (await analyticsOff.getValue())) return url;
   return `${url}${url.includes('?') ? '&' : '?'}install=${await ownInstallId()}`;
 }
@@ -549,7 +563,7 @@ async function setUninstallPage(): Promise<void> {
   const off = await analyticsOff.getValue();
   const version = browser.runtime.getManifest().version;
   const url = off
-    ? `${DASHBOARD_URL}/goodbye`
+    ? `${DASHBOARD_URL}/goodbye?v=${version}&src=ext`
     : `${API_BASE_URL}/api/v1/extension/installs/${await ownInstallId()}/uninstalled?v=${version}`;
   await browser.runtime.setUninstallURL(url).catch(() => undefined);
 }
@@ -563,7 +577,9 @@ async function showSetup(why: SetupReason): Promise<void> {
   const [open] = await browser.tabs.query({ url: `${DASHBOARD_URL}/*` });
   record('setup_opened', { props: { why, tab: open?.id === undefined ? 'new' : 'existing' } });
   if (open?.id === undefined) {
-    await browser.tabs.create({ url: await dashboardUrl(SETUP_PATH) });
+    await browser.tabs.create({
+      url: await dashboardUrl(why === 'install' ? INSTALL_SETUP_PATH : SETUP_PATH),
+    });
     return;
   }
   await browser.tabs.update(open.id, { active: true });
@@ -590,6 +606,8 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
     if (reason === 'install') {
       record('extension_installed');
+      // Sent now, from here, so the install counts even if the setup page never loads.
+      void flushAnalytics();
       showSetupIfNotConnected('install');
     }
     if (reason === 'update' && previousVersion !== browser.runtime.getManifest().version) {

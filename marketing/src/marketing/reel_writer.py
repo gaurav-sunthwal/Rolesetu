@@ -30,7 +30,7 @@ SceneKind = Literal[
     "tracker",
 ]
 OPENERS: frozenset[str] = frozenset({"stop", "hook", "blind"})
-SITE = "https://rolesetu.vercel.app"
+SITE = "https://rolesetu.tech"
 
 # What each scene shows. The model reads this list to choose scenes.
 SCENE_GUIDE: dict[SceneKind, str] = {

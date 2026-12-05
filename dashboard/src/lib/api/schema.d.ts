@@ -257,6 +257,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/public/job-market': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Job Market */
+    get: operations['read_job_market_api_v1_public_job_market_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/public/job-market/jobs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Market Jobs */
+    get: operations['list_market_jobs_api_v1_public_job_market_jobs_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/matches': {
     parameters: {
       query?: never;
@@ -526,7 +560,8 @@ export interface paths {
     };
     /**
      * My Referrals
-     * @description Your invite code, and how far each friend who joined has got.
+     * @description Your invite code, and how far each friend who joined has got. The extension
+     *     reads it too, for its "Share my match score" link.
      */
     get: operations['my_referrals_api_v1_referrals_me_get'];
     put?: never;
@@ -4778,6 +4813,32 @@ export interface components {
       /** Notes */
       notes?: string | null;
     };
+    /**
+     * JobMarket
+     * @description This week's public job listings, counted by role, city and company.
+     */
+    JobMarket: {
+      /** Collected At */
+      collected_at: string | null;
+      /** Stale */
+      stale: boolean;
+      /** Days */
+      days: number;
+      /** Total Jobs */
+      total_jobs: number;
+      /** Skills */
+      skills: components['schemas']['SkillCount'][];
+      /** Roles */
+      roles: components['schemas']['MarketRole'][];
+      /** Cities */
+      cities: components['schemas']['MarketCity'][];
+      /** City Roles */
+      city_roles: components['schemas']['MarketCityRole'][];
+      /** Companies */
+      companies: components['schemas']['MarketCompany'][];
+      /** Company Roles */
+      company_roles: components['schemas']['MarketCompanyRole'][];
+    };
     /** JobPreviewCreate */
     JobPreviewCreate: {
       /** Url */
@@ -4965,6 +5026,94 @@ export interface components {
       has_key: boolean;
       /** Updated At */
       updated_at?: string | null;
+    };
+    /** MarketCity */
+    MarketCity: {
+      /** Slug */
+      slug: string;
+      /** Name */
+      name: string;
+      /** Jobs */
+      jobs: number;
+      /** Fresher Jobs */
+      fresher_jobs: number;
+    };
+    /** MarketCityRole */
+    MarketCityRole: {
+      /** City */
+      city: string;
+      /** Role */
+      role: string;
+      /** Jobs */
+      jobs: number;
+      /** Fresher Jobs */
+      fresher_jobs: number;
+    };
+    /** MarketCompany */
+    MarketCompany: {
+      /** Slug */
+      slug: string;
+      /** Name */
+      name: string;
+      /** Jobs */
+      jobs: number;
+    };
+    /** MarketCompanyRole */
+    MarketCompanyRole: {
+      /** Company */
+      company: string;
+      /** Company Name */
+      company_name: string;
+      /** Role */
+      role: string;
+      /** Jobs */
+      jobs: number;
+      /** Skills */
+      skills: components['schemas']['SkillCount'][];
+    };
+    /** MarketJob */
+    MarketJob: {
+      /** Title */
+      title: string;
+      /** Company */
+      company: string;
+      /** Company Slug */
+      company_slug: string;
+      /** Location */
+      location: string;
+      /** Url */
+      url: string;
+      /** Posted On */
+      posted_on: string | null;
+      /**
+       * First Seen
+       * Format: date
+       */
+      first_seen: string;
+      /** Min Years */
+      min_years: number | null;
+      /** Max Years */
+      max_years: number | null;
+    };
+    /** MarketJobPage */
+    MarketJobPage: {
+      /** Total */
+      total: number;
+      /** Items */
+      items: components['schemas']['MarketJob'][];
+    };
+    /** MarketRole */
+    MarketRole: {
+      /** Slug */
+      slug: string;
+      /** Name */
+      name: string;
+      /** Jobs */
+      jobs: number;
+      /** Fresher Jobs */
+      fresher_jobs: number;
+      /** Skills */
+      skills: components['schemas']['SkillCount'][];
     };
     /**
      * MatchCreate
@@ -5947,6 +6096,13 @@ export interface components {
       sources: components['schemas']['TrafficCount'][];
       /** Landings */
       landings: components['schemas']['TrafficCount'][];
+    };
+    /** SkillCount */
+    SkillCount: {
+      /** Name */
+      name: string;
+      /** Jobs */
+      jobs: number;
     };
     /** SkillItem */
     SkillItem: {
@@ -7184,6 +7340,61 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CareerJobPage'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_job_market_api_v1_public_job_market_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['JobMarket'];
+        };
+      };
+    };
+  };
+  list_market_jobs_api_v1_public_job_market_jobs_get: {
+    parameters: {
+      query?: {
+        city?: string | null;
+        role?: string | null;
+        company?: string | null;
+        freshers?: boolean;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MarketJobPage'];
         };
       };
       /** @description Validation Error */

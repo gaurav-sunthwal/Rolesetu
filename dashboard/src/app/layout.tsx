@@ -5,7 +5,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import { Clarity } from '@/components/clarity';
 import { Providers } from '@/components/providers';
 import { VisitCounter } from '@/components/visit-counter';
-import { SITE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site';
 
 import './globals.css';
 
@@ -33,7 +33,6 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   category: 'Careers',
-  keywords: [...SITE.keywords],
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
@@ -57,8 +56,8 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
   },
+  // No site-wide canonical: a page without its own (a 404, the sign-in page) must not claim to be the home page.
   alternates: {
-    canonical: '/',
     types: {
       'text/plain': [{ url: '/llms.txt', title: 'Product summary for AI assistants' }],
     },

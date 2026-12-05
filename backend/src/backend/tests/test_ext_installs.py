@@ -152,7 +152,9 @@ async def test_an_uninstall_is_recorded_once_and_asks_why(
     for _ in range(2):
         response = await anonymous.get(f"{INSTALLS}/{new_install}/uninstalled?v=1.3.0")
         assert response.status_code == 303
-        assert response.headers["location"].endswith(f"/goodbye?install={new_install}")
+        assert response.headers["location"].endswith(
+            f"/goodbye?install={new_install}&src=ext&v=1.3.0"
+        )
     reason = batch(new_install, {"name": "uninstall_reason", "props": {"reason": "no_account"}})
     assert (await anonymous.post(f"{INSTALLS}/events", json=reason)).status_code == 204
 

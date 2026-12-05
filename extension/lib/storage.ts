@@ -20,5 +20,10 @@ export const reviewState = storage.defineItem<ReviewState>('local:reviewAsk', {
   fallback: FRESH_REVIEW_STATE,
 });
 
+/** The popup's review card was closed or used: it is never shown again. */
+export const reviewCardDismissed = storage.defineItem<boolean>('local:reviewCardDismissed', {
+  fallback: false,
+});
+
 /** The popup's last overview, shown at once when it opens (see summary-cache.ts). */
 export const savedSummary = storage.defineItem<SavedSummary | null>('local:summaryCache', { fallback: null });

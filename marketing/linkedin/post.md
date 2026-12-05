@@ -22,7 +22,7 @@ One honest note: it's not an "ATS score". No ATS publishes a score. It shows how
 
 Built by one developer in India. Free plan, no time limit.
 
-Try it free: rolesetu.vercel.app
+Try it free: rolesetu.tech
 
 What's the most annoying part of your job hunt right now? I'm building the next feature from the replies 👇
 

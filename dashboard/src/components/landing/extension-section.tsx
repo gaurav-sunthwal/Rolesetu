@@ -23,7 +23,7 @@ export function ExtensionSection() {
       <Reveal>
         <Eyebrow>Chrome extension · new</Eyebrow>
         <Display className="mt-6">
-          <span className="block">Your score, right</span>
+          <span className="block">Your score, right</span>{' '}
           <span className="text-primary block">on the job page.</span>
         </Display>
         <p className="text-muted-foreground mt-6 max-w-md text-lg">
