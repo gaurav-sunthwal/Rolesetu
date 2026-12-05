@@ -23,3 +23,9 @@ class SiteVisit(IdMixin, Base):
     visitor: Mapped[str] = mapped_column(String(64))
     day: Mapped[date] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Where the day's first visit came from: "search", "ai" or "referral" with the
+    # engine, assistant or site ("google", "chatgpt", "reddit.com"). Both None: direct.
+    channel: Mapped[str | None] = mapped_column(String(20), default=None)
+    source: Mapped[str | None] = mapped_column(String(255), default=None)
+    # The page it landed on, path only (no query string).
+    landing: Mapped[str | None] = mapped_column(String(200), default=None)

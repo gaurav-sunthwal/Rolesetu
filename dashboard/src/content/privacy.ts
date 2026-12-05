@@ -33,7 +33,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
   {
     title: 'Counting visitors',
     paragraphs: [
-      'To know how many people visit each day, your browser tells our server once a day that it opened this website. The server turns your IP address and browser name into a one-way code that only works for that day, and stores just the code and the date: never the address, and no cookie. Because the code changes every day, it cannot be used to follow you from one day to the next. These records are deleted after 90 days.',
+      'To know how many people visit each day, your browser tells our server once a day that it opened this website. The server turns your IP address and browser name into a one-way code that only works for that day, and stores just the code, the date, the page you opened first, and where you came from (a search engine, an AI assistant or another website’s name, never the full address you came from): never your IP address, and no cookie. Because the code changes every day, it cannot be used to follow you from one day to the next. These records are deleted after 90 days.',
       'When you first arrive from a tagged link or another website, your browser remembers the link’s campaign tags and that website’s name (reddit.com, never the full address) for up to 30 days. If you sign up, they are saved with your account, along with your answer if you tell us where you heard about Rolesetu. This tells us which places bring people here. They are deleted with your account.',
     ],
   },

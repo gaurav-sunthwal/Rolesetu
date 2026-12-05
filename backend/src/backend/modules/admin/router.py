@@ -34,6 +34,7 @@ from backend.modules.admin.schemas import (
     ErrorSummary,
     OutreachRead,
     SignupSources,
+    SiteTraffic,
     WaitlistRow,
 )
 from backend.modules.billing import admin as billing_admin
@@ -112,6 +113,17 @@ async def read_signup_sources(
 ) -> SignupSources:
     """Where recent sign-ups came from: their answer, UTM source and referring site."""
     return await service.signup_sources(db, days=days)
+
+
+@router.get("/traffic", response_model=SiteTraffic)
+async def read_site_traffic(
+    # Visits are kept for 90 days.
+    days: Annotated[int, Query(ge=1, le=90)] = 30,
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> SiteTraffic:
+    """Website visitors by where they came from: search engines, AI assistants, other sites."""
+    return await service.site_traffic(db, days=days)
 
 
 @router.get("/users", response_model=Page[AdminUserRow])

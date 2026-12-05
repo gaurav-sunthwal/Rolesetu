@@ -171,6 +171,32 @@ async def signup_sources(db: AsyncSession, *, since: datetime) -> SourceRows:
     return found
 
 
+async def site_traffic(db: AsyncSession, *, since: datetime) -> dict[str, list[Any]]:
+    """Visitors since `since` by channel, by source and by landing page, busiest first."""
+    recent = SiteVisit.created_at > since
+    n = func.count().label("n")
+    channels = select(SiteVisit.channel, n).where(recent).group_by(SiteVisit.channel)
+    sources = (
+        select(SiteVisit.channel, SiteVisit.source, n)
+        .where(recent, SiteVisit.source.is_not(None))
+        .group_by(SiteVisit.channel, SiteVisit.source)
+        .order_by(n.desc())
+        .limit(20)
+    )
+    landings = (
+        select(SiteVisit.landing, n)
+        .where(recent, SiteVisit.channel.in_(("search", "ai")), SiteVisit.landing.is_not(None))
+        .group_by(SiteVisit.landing)
+        .order_by(n.desc())
+        .limit(10)
+    )
+    return {
+        "channels": list((await db.execute(channels.order_by(n.desc()))).tuples()),
+        "sources": list((await db.execute(sources)).tuples()),
+        "landings": list((await db.execute(landings)).tuples()),
+    }
+
+
 def _preview_sites(since: datetime) -> Any:
     """[[host, read, failed, paid], ...] for the 20 busiest sites."""
     sites = (

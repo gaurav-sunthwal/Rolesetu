@@ -49,6 +49,24 @@ class SignupSources(BaseModel):
     referrer: list[SourceCount]
 
 
+class TrafficCount(BaseModel):
+    channel: str | None = Field(default=None, description="search, ai, referral; None: direct.")
+    source: str | None = None
+    landing: str | None = None
+    visitors: int
+
+
+class SiteTraffic(BaseModel):
+    """Where website visitors came from in the last `days`: one per browser per day."""
+
+    days: int
+    visitors: int
+    channels: list[TrafficCount]
+    sources: list[TrafficCount]
+    # Pages that search engines and AI assistants sent people to.
+    landings: list[TrafficCount]
+
+
 class DailyActivity(BaseModel):
     day: date
     signups: int

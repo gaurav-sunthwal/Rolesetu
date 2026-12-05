@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 
 from backend.db.session import get_sessionmaker
 from backend.modules.visits.models import SiteVisit
-from backend.modules.visits.service import visitor_key
+from backend.modules.visits.service import classify, visitor_key
 
 VISITS = "/api/v1/public/visits"
 BROWSER = "Mozilla/5.0 (Macintosh) Safari/605.1.15"
@@ -45,3 +45,33 @@ def test_the_address_cannot_be_read_back() -> None:
     assert "203.0.113.7" not in key and len(key) == 64
     # A different day gives a different id, so nobody is followed across days.
     assert key != visitor_key("2026-12-05", "203.0.113.7", BROWSER)
+
+
+def test_visits_are_sorted_by_where_they_came_from() -> None:
+    assert classify("google.co.in", None) == ("search", "google")
+    assert classify("www.bing.com", None) == ("search", "bing")
+    assert classify(None, "chatgpt.com") == ("ai", "chatgpt")
+    assert classify("gemini.google.com", None) == ("ai", "gemini")
+    assert classify("www.perplexity.ai", None) == ("ai", "perplexity")
+    assert classify("reddit.com", None) == ("referral", "reddit.com")
+    assert classify(None, "linkedin") == ("referral", "linkedin")
+    assert classify(None, None) == (None, None)
+
+
+async def test_a_visit_keeps_where_it_came_from(client: AsyncClient) -> None:
+    address = f"test-{uuid.uuid4()}"
+    headers = {"x-real-ip": address, "user-agent": BROWSER}
+    body = {"utm_source": "chatgpt.com", "landing": "/faq"}
+    assert (await client.post(VISITS, headers=headers, json=body)).status_code == 204
+
+    key = visitor_key(datetime.now(UTC).date().isoformat(), address, BROWSER)
+    async with get_sessionmaker()() as db:
+        visit = (await db.execute(select(SiteVisit).where(SiteVisit.visitor == key))).scalar_one()
+    assert (visit.channel, visit.source, visit.landing) == ("ai", "chatgpt", "/faq")
+
+
+async def test_a_full_address_is_refused(client: AsyncClient) -> None:
+    body = {"referrer": "https://www.google.com/search?q=me"}
+    assert (
+        await client.post(VISITS, headers={"user-agent": BROWSER}, json=body)
+    ).status_code == 422

@@ -1467,6 +1467,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/traffic': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Site Traffic
+     * @description Website visitors by where they came from: search engines, AI assistants, other sites.
+     */
+    get: operations['read_site_traffic_api_v1_admin_traffic_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/users': {
     parameters: {
       query?: never;
@@ -5832,6 +5852,22 @@ export interface components {
       /** Paid */
       paid: number;
     };
+    /**
+     * SiteTraffic
+     * @description Where website visitors came from in the last `days`: one per browser per day.
+     */
+    SiteTraffic: {
+      /** Days */
+      days: number;
+      /** Visitors */
+      visitors: number;
+      /** Channels */
+      channels: components['schemas']['TrafficCount'][];
+      /** Sources */
+      sources: components['schemas']['TrafficCount'][];
+      /** Landings */
+      landings: components['schemas']['TrafficCount'][];
+    };
     /** SkillItem */
     SkillItem: {
       /** Id */
@@ -6214,6 +6250,20 @@ export interface components {
       /** Offers */
       offers: number;
     };
+    /** TrafficCount */
+    TrafficCount: {
+      /**
+       * Channel
+       * @description search, ai, referral; None: direct.
+       */
+      channel?: string | null;
+      /** Source */
+      source?: string | null;
+      /** Landing */
+      landing?: string | null;
+      /** Visitors */
+      visitors: number;
+    };
     /** UnusualActivity */
     UnusualActivity: {
       /** Flag At Writes Per Minute */
@@ -6324,6 +6374,18 @@ export interface components {
       url: string;
       /** Size Bytes */
       size_bytes: number;
+    };
+    /**
+     * VisitIn
+     * @description Where the visit came from. Hosts and a path only: never a full address.
+     */
+    VisitIn: {
+      /** Referrer */
+      referrer?: string | null;
+      /** Utm Source */
+      utm_source?: string | null;
+      /** Landing */
+      landing?: string | null;
     };
     /** WaitlistJoin */
     WaitlistJoin: {
@@ -8692,7 +8754,11 @@ export interface operations {
       path?: never;
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['VisitIn'] | null;
+      };
+    };
     responses: {
       /** @description Successful Response */
       204: {
@@ -8700,6 +8766,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
       };
     };
   };
@@ -8855,6 +8930,37 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['SignupSources'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_site_traffic_api_v1_admin_traffic_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SiteTraffic'];
         };
       };
       /** @description Validation Error */

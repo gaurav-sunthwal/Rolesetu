@@ -44,7 +44,9 @@ from backend.modules.admin.schemas import (
     OutreachRead,
     SignupSources,
     SiteReads,
+    SiteTraffic,
     SourceCount,
+    TrafficCount,
     WaitlistRow,
 )
 from backend.modules.ai_calls import repository as ai_calls_repository
@@ -638,3 +640,15 @@ async def signup_sources(db: AsyncSession, *, days: int) -> SignupSources:
         key: [SourceCount(label=label, users=n) for label, n in rows] for key, rows in found.items()
     }
     return SignupSources(days=days, signups=sum(c.users for c in groups["heard_about"]), **groups)
+
+
+async def site_traffic(db: AsyncSession, *, days: int) -> SiteTraffic:
+    found = await repository.site_traffic(db, since=datetime.now(UTC) - timedelta(days=days))
+    channels = [TrafficCount(channel=c, visitors=v) for c, v in found["channels"]]
+    return SiteTraffic(
+        days=days,
+        visitors=sum(c.visitors for c in channels),
+        channels=channels,
+        sources=[TrafficCount(channel=c, source=s, visitors=v) for c, s, v in found["sources"]],
+        landings=[TrafficCount(landing=page, visitors=v) for page, v in found["landings"]],
+    )

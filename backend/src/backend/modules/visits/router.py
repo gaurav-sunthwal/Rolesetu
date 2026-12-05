@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Body, Depends, Request, Response
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.core.client_ip import client_ip
@@ -8,14 +9,32 @@ from backend.modules.visits import service
 router = APIRouter(prefix="/public", tags=["public"])
 
 
+class VisitIn(BaseModel):
+    """Where the visit came from. Hosts and a path only: never a full address."""
+
+    referrer: str | None = Field(
+        default=None, max_length=255, pattern=r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+$"
+    )
+    utm_source: str | None = Field(default=None, max_length=100, pattern=r"^[\w.\-+ ]+$")
+    landing: str | None = Field(default=None, max_length=200, pattern=r"^/[\w\-./]*$")
+
+
 @router.post("/visits", status_code=204)
 async def record_visit(
     request: Request,
+    # Optional: pages cached from before this field existed send no body.
+    payload: VisitIn | None = Body(default=None),
     ip: str = Depends(client_ip),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
     """No sign-in: the website says it was opened today. Counted once per visitor per day."""
+    visit = payload or VisitIn()
     await service.record_visit(
-        db, client_ip=ip, user_agent=request.headers.get("user-agent", "")[:400]
+        db,
+        client_ip=ip,
+        user_agent=request.headers.get("user-agent", "")[:400],
+        referrer=visit.referrer,
+        utm_source=visit.utm_source,
+        landing=visit.landing,
     )
     return Response(status_code=204)
