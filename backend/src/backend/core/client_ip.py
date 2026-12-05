@@ -15,6 +15,14 @@ PROXY_HEADER = "x-rolesetu-proxy"
 UNPROXIED = "unproxied"
 
 
+def came_through_proxy(request: Request) -> bool:
+    """True when the request carries the proxy's secret (always, without PROXY_SECRET set)."""
+    secret = get_settings().proxy_secret
+    # Compared as bytes: compare_digest raises on non-ASCII text, which a caller could send.
+    sent = request.headers.get(PROXY_HEADER, "").encode()
+    return not secret or hmac.compare_digest(sent, secret.encode())
+
+
 def client_ip(request: Request) -> str:
     """The visitor's address, used only to rate limit them.
 
@@ -22,10 +30,7 @@ def client_ip(request: Request) -> str:
     header, so it is believed only when the request also carries the proxy's
     secret. Without PROXY_SECRET set (local development), it is believed as sent.
     """
-    secret = get_settings().proxy_secret
-    # Compared as bytes: compare_digest raises on non-ASCII text, which a caller could send.
-    sent = request.headers.get(PROXY_HEADER, "").encode()
-    if secret and not hmac.compare_digest(sent, secret.encode()):
+    if not came_through_proxy(request):
         return UNPROXIED
     real = request.headers.get("x-real-ip")
     if real:

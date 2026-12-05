@@ -1,16 +1,58 @@
-import { type NextRequest, NextResponse } from 'next/server';
+import { type NextFetchEvent, type NextRequest, NextResponse } from 'next/server';
 
 // Shared with the API (PROXY_SECRET there too). It is how the API knows a request
 // came through this site, so the visitor's address Vercel adds can be believed for
 // rate limits; anyone calling the API host directly cannot fake it.
 const secret = process.env.PROXY_SECRET;
+const backend = process.env.BACKEND_ORIGIN?.replace(/\/$/, '');
 
-/** Adds the secret to every /api request before the rewrite in next.config passes it on. */
-export function proxy(request: NextRequest) {
+// A cheap first look so ordinary visitors never cost a request. The API decides
+// which crawler it really is and ignores anything it does not know.
+const MAYBE_CRAWLER = /bot|crawl|spider|-user\/|anthropic-ai|cohere-ai|meta-external/i;
+
+/**
+ * Crawlers run no JavaScript, so the visitor count never sees them. When one
+ * fetches a public page (llms.txt above all), this tells the API after the
+ * response has gone out; the page is never held up. This runs before Vercel's
+ * cache, so cached pages are counted too.
+ */
+function reportCrawler(request: NextRequest, event: NextFetchEvent) {
+  const agent = request.headers.get('user-agent') ?? '';
+  if (!backend || !secret || !MAYBE_CRAWLER.test(agent)) return;
+  event.waitUntil(
+    fetch(`${backend}/api/v1/public/crawler-hits`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-rolesetu-proxy': secret },
+      body: JSON.stringify({ user_agent: agent.slice(0, 400), path: request.nextUrl.pathname }),
+      // shortcut: a hit that arrives while the API is waking from sleep is lost; queue them if that matters.
+      signal: AbortSignal.timeout(3000),
+    }).catch(() => undefined),
+  );
+}
+
+export function proxy(request: NextRequest, event: NextFetchEvent) {
+  if (!request.nextUrl.pathname.startsWith('/api/')) {
+    reportCrawler(request, event);
+    return NextResponse.next();
+  }
+  // Adds the secret to every /api request before the rewrite in next.config passes it on.
   if (!secret) return NextResponse.next();
   const headers = new Headers(request.headers);
   headers.set('x-rolesetu-proxy', secret);
   return NextResponse.next({ request: { headers } });
 }
 
-export const config = { matcher: '/api/:path*' };
+export const config = {
+  matcher: [
+    '/api/:path*',
+    // The public pages AI assistants and search engines read.
+    '/',
+    '/llms.txt',
+    '/llms-full.txt',
+    '/faq',
+    '/features/:path*',
+    '/privacy',
+    '/robots.txt',
+    '/sitemap.xml',
+  ],
+};

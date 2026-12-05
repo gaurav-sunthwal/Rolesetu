@@ -34,6 +34,8 @@ from backend.modules.admin.schemas import (
     AdminUserRow,
     AiCallRead,
     AiCallSummary,
+    CrawlerCount,
+    CrawlerTraffic,
     DailyActivity,
     DayCount,
     EmailDefaults,
@@ -53,6 +55,7 @@ from backend.modules.ai_calls import repository as ai_calls_repository
 from backend.modules.errors import repository as errors_repository
 from backend.modules.profiles import service as profiles_service
 from backend.modules.users import deletion
+from backend.modules.visits.service import CRAWLER_KIND
 
 logger = logging.getLogger(__name__)
 
@@ -651,4 +654,24 @@ async def site_traffic(db: AsyncSession, *, days: int) -> SiteTraffic:
         channels=channels,
         sources=[TrafficCount(channel=c, source=s, visitors=v) for c, s, v in found["sources"]],
         landings=[TrafficCount(landing=page, visitors=v) for page, v in found["landings"]],
+    )
+
+
+LLMS_PATHS = ("/llms.txt", "/llms-full.txt")
+
+
+async def crawler_traffic(db: AsyncSession, *, days: int) -> CrawlerTraffic:
+    since = (datetime.now(UTC) - timedelta(days=days - 1)).date()
+    found = await repository.crawler_traffic(db, since=since)
+    bots = [
+        CrawlerCount(bot=bot, kind=CRAWLER_KIND.get(bot), hits=n, last_day=last)
+        for bot, n, last in found["bots"]
+    ]
+    paths = [CrawlerCount(path=path, hits=n) for path, n in found["paths"]]
+    return CrawlerTraffic(
+        days=days,
+        hits=sum(b.hits for b in bots),
+        llms_txt_hits=sum(p.hits for p in paths if p.path in LLMS_PATHS),
+        bots=bots,
+        paths=paths,
     )

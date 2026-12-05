@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { Card, ErrorNote, Skeleton } from '@/components/ui';
-import { api, errorMessage } from '@/lib/api';
+import { api, errorMessage, LIVE_REFRESH_MS } from '@/lib/api';
 import type { SignupSources as Sources } from '@/lib/types';
 
 const DAYS = 30;
@@ -54,6 +54,7 @@ export function SignupSources() {
   const sources = useQuery({
     queryKey: ['admin', 'signup-sources', DAYS],
     queryFn: () => api<Sources>('/admin/signup-sources', { params: { days: String(DAYS) } }),
+    refetchInterval: LIVE_REFRESH_MS,
   });
   const data = sources.data;
   return (

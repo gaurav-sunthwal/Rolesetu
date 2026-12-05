@@ -21,6 +21,37 @@ _BOT = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|monitor",
 # The admin panel shows the last day; a few months is plenty to look back on.
 KEEP_FOR = timedelta(days=90)
 
+# Known crawlers by a word in their user agent, checked in order (the more specific
+# names first): (slug, "ai" or "search"). Google-Extended and Applebot-Extended are
+# robots.txt tokens, not user agents: those fetches arrive as Googlebot and Applebot.
+CRAWLERS: list[tuple[str, str, str]] = [
+    ("oai-searchbot", "oai_searchbot", "ai"),
+    ("chatgpt-user", "chatgpt_user", "ai"),
+    ("gptbot", "gptbot", "ai"),
+    ("claude-searchbot", "claude_searchbot", "ai"),
+    ("claude-user", "claude_user", "ai"),
+    ("claudebot", "claudebot", "ai"),
+    ("claude-web", "claudebot", "ai"),
+    ("anthropic-ai", "claudebot", "ai"),
+    ("perplexity-user", "perplexity_user", "ai"),
+    ("perplexitybot", "perplexitybot", "ai"),
+    ("mistralai-user", "mistral", "ai"),
+    ("duckassistbot", "duckassistbot", "ai"),
+    ("meta-externalagent", "meta_ai", "ai"),
+    ("meta-externalfetcher", "meta_ai", "ai"),
+    ("bytespider", "bytespider", "ai"),
+    ("ccbot", "ccbot", "ai"),
+    ("cohere-ai", "cohere", "ai"),
+    ("youbot", "youbot", "ai"),
+    ("amazonbot", "amazonbot", "ai"),
+    ("applebot", "applebot", "search"),
+    ("googlebot", "googlebot", "search"),
+    ("bingbot", "bingbot", "search"),
+    ("duckduckbot", "duckduckbot", "search"),
+    ("yandexbot", "yandexbot", "search"),
+]
+CRAWLER_KIND = {slug: kind for _, slug, kind in CRAWLERS}
+
 # Checked in order: gemini.google.com is an assistant, google.* a search engine.
 _AI = {
     "chatgpt.com": "chatgpt",
@@ -92,4 +123,24 @@ async def record_visit(
     )
     if random.random() < PRUNE_CHANCE:
         await repository.prune(db, now - KEEP_FOR)
+    return True
+
+
+def crawler_of(user_agent: str) -> str | None:
+    """The known crawler a user agent belongs to, or None for anything else."""
+    agent = user_agent.lower()
+    return next((slug for word, slug, _ in CRAWLERS if word in agent), None)
+
+
+async def record_crawler_hit(
+    db: AsyncSession, *, user_agent: str, path: str, now: datetime | None = None
+) -> bool:
+    """Counts a page fetch by a known crawler. False when the agent is not one."""
+    bot = crawler_of(user_agent)
+    if bot is None:
+        return False
+    now = now or datetime.now(UTC)
+    await repository.add_crawler_hit(db, day=now.date(), bot=bot, path=path)
+    if random.random() < PRUNE_CHANCE:
+        await repository.prune_crawler_hits(db, (now - KEEP_FOR).date())
     return True

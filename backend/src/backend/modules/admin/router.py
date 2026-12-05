@@ -25,6 +25,7 @@ from backend.modules.admin.schemas import (
     AiCallRead,
     AiCallSummary,
     BulkQueued,
+    CrawlerTraffic,
     DailyActivity,
     DomainCatalogAdminRead,
     EmailCompose,
@@ -124,6 +125,16 @@ async def read_site_traffic(
 ) -> SiteTraffic:
     """Website visitors by where they came from: search engines, AI assistants, other sites."""
     return await service.site_traffic(db, days=days)
+
+
+@router.get("/crawlers", response_model=CrawlerTraffic)
+async def read_crawler_traffic(
+    days: Annotated[int, Query(ge=1, le=90)] = 30,
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> CrawlerTraffic:
+    """How often AI and search crawlers fetched llms.txt and the other public pages."""
+    return await service.crawler_traffic(db, days=days)
 
 
 @router.get("/users", response_model=Page[AdminUserRow])

@@ -2,7 +2,8 @@ from fastapi import APIRouter, Body, Depends, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.core.client_ip import client_ip
+from backend.core.client_ip import came_through_proxy, client_ip
+from backend.core.exceptions import ForbiddenError
 from backend.db.session import get_db
 from backend.modules.visits import service
 
@@ -37,4 +38,21 @@ async def record_visit(
         utm_source=visit.utm_source,
         landing=visit.landing,
     )
+    return Response(status_code=204)
+
+
+class CrawlerHitIn(BaseModel):
+    user_agent: str = Field(max_length=400)
+    path: str = Field(max_length=200, pattern=r"^/[\w\-./]*$")
+
+
+@router.post("/crawler-hits", status_code=204)
+async def record_crawler_hit(
+    payload: CrawlerHitIn, request: Request, db: AsyncSession = Depends(get_db)
+) -> Response:
+    """Sent by the site's own proxy when a known crawler fetches a public page.
+    Only accepted with the proxy's secret, so nobody else can inflate the counts."""
+    if not came_through_proxy(request):
+        raise ForbiddenError("Only the site's proxy reports crawler hits.")
+    await service.record_crawler_hit(db, user_agent=payload.user_agent, path=payload.path)
     return Response(status_code=204)

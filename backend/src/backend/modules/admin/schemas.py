@@ -67,6 +67,24 @@ class SiteTraffic(BaseModel):
     landings: list[TrafficCount]
 
 
+class CrawlerCount(BaseModel):
+    bot: str | None = None
+    kind: str | None = Field(default=None, description="ai or search")
+    path: str | None = None
+    hits: int
+    last_day: date | None = None
+
+
+class CrawlerTraffic(BaseModel):
+    """Fetches of public pages by known AI and search crawlers in the last `days`."""
+
+    days: int
+    hits: int
+    llms_txt_hits: int
+    bots: list[CrawlerCount]
+    paths: list[CrawlerCount]
+
+
 class DailyActivity(BaseModel):
     day: date
     signups: int

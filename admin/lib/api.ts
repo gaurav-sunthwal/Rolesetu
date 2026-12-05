@@ -11,6 +11,9 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
 
 export type ApiTarget = { url: string; local: boolean };
 
+/** How often live panels refetch: fresh numbers without a reload. */
+export const LIVE_REFRESH_MS = 60_000;
+
 let target: Promise<ApiTarget> | null = null;
 
 async function pickTarget(): Promise<ApiTarget> {

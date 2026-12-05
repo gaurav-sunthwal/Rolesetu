@@ -8,8 +8,9 @@ import { ActivityChart } from '@/components/ActivityChart';
 import { Icon } from '@/components/NavLinks';
 import { SignupSources } from '@/components/SignupSources';
 import { SiteTraffic } from '@/components/SiteTraffic';
+import { AiCrawlers } from '@/components/AiCrawlers';
 import { Card, ErrorNote, Skeleton } from '@/components/ui';
-import { api, errorMessage } from '@/lib/api';
+import { api, errorMessage, LIVE_REFRESH_MS } from '@/lib/api';
 import { SOCIAL_ENABLED } from '@/lib/features';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { PLATFORM_NAMES, useSocialDashboard } from '@/lib/social';
@@ -27,8 +28,7 @@ const clock = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-dig
 const REELS_HREF = SOCIAL_ENABLED ? '/social' : '/marketing';
 const REELS_SHOWN = 8;
 const CHART_DAYS = 14;
-// The page is for a glance: keep the numbers fresh without a reload.
-const REFRESH_MS = 60_000;
+const REFRESH_MS = LIVE_REFRESH_MS;
 
 type QueryState = { isPending: boolean; isError: boolean; error: unknown };
 
@@ -166,6 +166,7 @@ function Activity() {
   const daily = useQuery({
     queryKey: ['admin', 'daily', start, end],
     queryFn: () => api<DailyActivity[]>('/admin/daily', { params: { start, end } }),
+    refetchInterval: REFRESH_MS,
   });
   return (
     <Card className="p-5">
@@ -299,6 +300,7 @@ function Dashboard() {
 
       <Activity />
       <SiteTraffic />
+      <AiCrawlers />
       <SignupSources />
     </div>
   );

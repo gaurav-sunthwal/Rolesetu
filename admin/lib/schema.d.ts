@@ -1349,6 +1349,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/public/crawler-hits': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Crawler Hit
+     * @description Sent by the site's own proxy when a known crawler fetches a public page.
+     *     Only accepted with the proxy's secret, so nobody else can inflate the counts.
+     */
+    post: operations['record_crawler_hit_api_v1_public_crawler_hits_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/me': {
     parameters: {
       query?: never;
@@ -1479,6 +1500,26 @@ export interface paths {
      * @description Website visitors by where they came from: search engines, AI assistants, other sites.
      */
     get: operations['read_site_traffic_api_v1_admin_traffic_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/crawlers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Crawler Traffic
+     * @description How often AI and search crawlers fetched llms.txt and the other public pages.
+     */
+    get: operations['read_crawler_traffic_api_v1_admin_crawlers_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -3485,6 +3526,45 @@ export interface components {
     ConnectUrl: {
       /** Url */
       url: string;
+    };
+    /** CrawlerCount */
+    CrawlerCount: {
+      /** Bot */
+      bot?: string | null;
+      /**
+       * Kind
+       * @description ai or search
+       */
+      kind?: string | null;
+      /** Path */
+      path?: string | null;
+      /** Hits */
+      hits: number;
+      /** Last Day */
+      last_day?: string | null;
+    };
+    /** CrawlerHitIn */
+    CrawlerHitIn: {
+      /** User Agent */
+      user_agent: string;
+      /** Path */
+      path: string;
+    };
+    /**
+     * CrawlerTraffic
+     * @description Fetches of public pages by known AI and search crawlers in the last `days`.
+     */
+    CrawlerTraffic: {
+      /** Days */
+      days: number;
+      /** Hits */
+      hits: number;
+      /** Llms Txt Hits */
+      llms_txt_hits: number;
+      /** Bots */
+      bots: components['schemas']['CrawlerCount'][];
+      /** Paths */
+      paths: components['schemas']['CrawlerCount'][];
     };
     /** CreditsRead */
     CreditsRead: {
@@ -8778,6 +8858,37 @@ export interface operations {
       };
     };
   };
+  record_crawler_hit_api_v1_public_crawler_hits_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CrawlerHitIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   read_admin_api_v1_admin_me_get: {
     parameters: {
       query?: never;
@@ -8961,6 +9072,37 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['SiteTraffic'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_crawler_traffic_api_v1_admin_crawlers_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CrawlerTraffic'];
         };
       };
       /** @description Validation Error */

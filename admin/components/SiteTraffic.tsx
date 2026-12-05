@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { Card, ErrorNote, Skeleton } from '@/components/ui';
-import { api, errorMessage } from '@/lib/api';
+import { api, errorMessage, LIVE_REFRESH_MS } from '@/lib/api';
 import type { SiteTraffic as Traffic } from '@/lib/types';
 
 const DAYS = 30;
@@ -77,6 +77,7 @@ export function SiteTraffic() {
   const traffic = useQuery({
     queryKey: ['admin', 'traffic', DAYS],
     queryFn: () => api<Traffic>('/admin/traffic', { params: { days: String(DAYS) } }),
+    refetchInterval: LIVE_REFRESH_MS,
   });
   const data = traffic.data;
   const count = (key: string | null) =>

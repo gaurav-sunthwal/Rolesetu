@@ -26,7 +26,7 @@ from backend.modules.previews.models import JobPreview
 from backend.modules.profiles.models import Profile
 from backend.modules.resumes.models import ResumeFile
 from backend.modules.users.models import User
-from backend.modules.visits.models import SiteVisit
+from backend.modules.visits.models import CrawlerHit, SiteVisit
 from backend.modules.waitlist.models import WaitlistEntry
 
 Cursor = tuple[datetime, uuid.UUID] | None
@@ -194,6 +194,25 @@ async def site_traffic(db: AsyncSession, *, since: datetime) -> dict[str, list[A
         "channels": list((await db.execute(channels.order_by(n.desc()))).tuples()),
         "sources": list((await db.execute(sources)).tuples()),
         "landings": list((await db.execute(landings)).tuples()),
+    }
+
+
+async def crawler_traffic(db: AsyncSession, *, since: date) -> dict[str, list[Any]]:
+    """Crawler fetches since `since`: per bot (with its latest day) and per page."""
+    recent = CrawlerHit.day >= since
+    hits = func.sum(CrawlerHit.hits).label("hits")
+    bots = (
+        select(CrawlerHit.bot, hits, func.max(CrawlerHit.day))
+        .where(recent)
+        .group_by(CrawlerHit.bot)
+        .order_by(hits.desc())
+    )
+    paths = (
+        select(CrawlerHit.path, hits).where(recent).group_by(CrawlerHit.path).order_by(hits.desc())
+    )
+    return {
+        "bots": list((await db.execute(bots)).tuples()),
+        "paths": list((await db.execute(paths.limit(15))).tuples()),
     }
 
 

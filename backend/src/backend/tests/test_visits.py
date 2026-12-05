@@ -3,12 +3,14 @@
 import uuid
 from datetime import UTC, datetime
 
+import pytest
 from httpx import AsyncClient
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
+from backend.core.config import get_settings
 from backend.db.session import get_sessionmaker
-from backend.modules.visits.models import SiteVisit
-from backend.modules.visits.service import classify, visitor_key
+from backend.modules.visits.models import CrawlerHit, SiteVisit
+from backend.modules.visits.service import classify, crawler_of, visitor_key
 
 VISITS = "/api/v1/public/visits"
 BROWSER = "Mozilla/5.0 (Macintosh) Safari/605.1.15"
@@ -75,3 +77,43 @@ async def test_a_full_address_is_refused(client: AsyncClient) -> None:
     assert (
         await client.post(VISITS, headers={"user-agent": BROWSER}, json=body)
     ).status_code == 422
+
+
+CRAWLER_HITS = "/api/v1/public/crawler-hits"
+GPTBOT = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot"
+
+
+def test_crawlers_are_named_from_their_user_agent() -> None:
+    assert crawler_of(GPTBOT) == "gptbot"
+    assert (
+        crawler_of("Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)")
+        == "claudebot"
+    )
+    assert crawler_of("Mozilla/5.0 ... ChatGPT-User/1.0; +https://openai.com/bot") == "chatgpt_user"
+    assert crawler_of("Mozilla/5.0 (compatible; Googlebot/2.1)") == "googlebot"
+    assert crawler_of(BROWSER) is None
+
+
+async def test_crawler_hits_are_counted_per_day_bot_and_page(client: AsyncClient) -> None:
+    path = f"/llms.txt-test-{uuid.uuid4().hex[:8]}"
+    for _ in range(2):
+        body = {"user_agent": GPTBOT, "path": path}
+        assert (await client.post(CRAWLER_HITS, json=body)).status_code == 204
+    body = {"user_agent": BROWSER, "path": path}
+    assert (await client.post(CRAWLER_HITS, json=body)).status_code == 204
+
+    async with get_sessionmaker()() as db:
+        rows = (await db.execute(select(CrawlerHit).where(CrawlerHit.path == path))).scalars().all()
+        assert [(row.bot, row.hits) for row in rows] == [("gptbot", 2)]
+        await db.execute(delete(CrawlerHit).where(CrawlerHit.path == path))
+        await db.commit()
+
+
+async def test_only_the_proxy_can_report_crawler_hits(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "proxy_secret", "s3cret")
+    body = {"user_agent": GPTBOT, "path": "/llms.txt"}
+    assert (await client.post(CRAWLER_HITS, json=body)).status_code == 403
+    sent = await client.post(CRAWLER_HITS, json=body, headers={"x-rolesetu-proxy": "wrong"})
+    assert sent.status_code == 403
