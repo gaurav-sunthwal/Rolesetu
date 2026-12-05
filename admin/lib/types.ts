@@ -5,6 +5,7 @@ type Schemas = components['schemas'];
 export type Admin = Schemas['AdminRead'];
 export type AccountDeleted = Schemas['AccountDeleted'];
 export type Stats = Schemas['AdminStats'];
+export type SignupSources = Schemas['SignupSources'];
 export type DailyActivity = Schemas['DailyActivity'];
 export type UserRow = Schemas['AdminUserRow'];
 export type UserPage = Schemas['Page_AdminUserRow_'];

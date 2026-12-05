@@ -27,6 +27,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/users/me/signup-source': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Signup Source
+     * @description Where a new account came from: UTM tags, the referring site, and the answer
+     *     to "Where did you hear about us?". Ignored for accounts older than two weeks.
+     */
+    post: operations['record_signup_source_api_v1_users_me_signup_source_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/llm-keys/me': {
     parameters: {
       query?: never;
@@ -1308,6 +1329,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/public/visits': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Visit
+     * @description No sign-in: the website says it was opened today. Counted once per visitor per day.
+     */
+    post: operations['record_visit_api_v1_public_visits_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/me': {
     parameters: {
       query?: never;
@@ -1398,6 +1439,26 @@ export interface paths {
     };
     /** Read Stats */
     get: operations['read_stats_api_v1_admin_stats_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/signup-sources': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Signup Sources
+     * @description Where recent sign-ups came from: their answer, UTM source and referring site.
+     */
+    get: operations['read_signup_sources_api_v1_admin_signup_sources_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -2362,6 +2423,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/social/posts/{post_id}/upload-now': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload Now
+     * @description Sends this post now, skipping the three-hour wait, to every account it is not
+     *     up on yet (or only those on `platform`). Never while another post is being sent.
+     */
+    post: operations['upload_now_api_v1_admin_social_posts__post_id__upload_now_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/social/posts/{post_id}/unschedule': {
     parameters: {
       query?: never;
@@ -2390,6 +2472,23 @@ export interface paths {
     put?: never;
     /** Retry Post */
     post: operations['retry_post_api_v1_admin_social_posts__post_id__retry_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/health': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Health */
+    get: operations['health_api_v1_health_get'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2675,6 +2774,18 @@ export interface components {
       extension_active_week: number;
       /** Waitlist */
       waitlist: number;
+      /** Active Users Today */
+      active_users_today: number;
+      /** Job Checks Today */
+      job_checks_today: number;
+      /** Applications Today */
+      applications_today: number;
+      /** Visitors Today */
+      visitors_today: number;
+      /** Extension People Today */
+      extension_people_today: number;
+      /** Extension Browsers Unsigned Today */
+      extension_browsers_unsigned_today: number;
       /** Previews Today */
       previews_today: number;
       /** Errors Today */
@@ -5660,6 +5771,54 @@ export interface components {
       created_at: string;
     };
     /**
+     * SignupSource
+     * @description What the site saw when the person first arrived, and/or their answer to
+     *     "Where did you hear about us?". Every field is optional; each is kept once.
+     */
+    SignupSource: {
+      /** Utm Source */
+      utm_source?: string | null;
+      /** Utm Medium */
+      utm_medium?: string | null;
+      /** Utm Campaign */
+      utm_campaign?: string | null;
+      /** Referrer */
+      referrer?: string | null;
+      /** Heard About */
+      heard_about?:
+        | (
+            | 'reddit'
+            | 'linkedin'
+            | 'product_hunt'
+            | 'google'
+            | 'youtube'
+            | 'instagram'
+            | 'chrome_web_store'
+            | 'friend'
+            | 'other'
+            | 'skipped'
+          )
+        | null;
+      /** Heard About Detail */
+      heard_about_detail?: string | null;
+    };
+    /**
+     * SignupSources
+     * @description How the people who signed up in the last `days` found Rolesetu.
+     */
+    SignupSources: {
+      /** Days */
+      days: number;
+      /** Signups */
+      signups: number;
+      /** Heard About */
+      heard_about: components['schemas']['SourceCount'][];
+      /** Utm Source */
+      utm_source: components['schemas']['SourceCount'][];
+      /** Referrer */
+      referrer: components['schemas']['SourceCount'][];
+    };
+    /**
      * SiteReads
      * @description Job links visitors pasted on the landing page in the last day, by site.
      */
@@ -5915,6 +6074,16 @@ export interface components {
       /** Metrics At */
       metrics_at: string | null;
     };
+    /** SourceCount */
+    SourceCount: {
+      /**
+       * Label
+       * @description None: not known (no tag, no referrer, no answer).
+       */
+      label: string | null;
+      /** Users */
+      users: number;
+    };
     /** Streaks */
     Streaks: {
       /**
@@ -6097,6 +6266,13 @@ export interface components {
       email: string;
       /** Name */
       name: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Heard About */
+      heard_about: string | null;
     };
     /** ValidationError */
     ValidationError: {
@@ -6297,6 +6473,37 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  record_signup_source_api_v1_users_me_signup_source_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SignupSource'];
+      };
+    };
     responses: {
       /** @description Successful Response */
       204: {
@@ -8478,6 +8685,24 @@ export interface operations {
       };
     };
   };
+  record_visit_api_v1_public_visits_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   read_admin_api_v1_admin_me_get: {
     parameters: {
       query?: never;
@@ -8608,6 +8833,37 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AdminStats'];
+        };
+      };
+    };
+  };
+  read_signup_sources_api_v1_admin_signup_sources_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignupSources'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };
@@ -10244,6 +10500,39 @@ export interface operations {
       };
     };
   };
+  upload_now_api_v1_admin_social_posts__post_id__upload_now_post: {
+    parameters: {
+      query?: {
+        platform?: ('linkedin' | 'facebook' | 'instagram' | 'youtube') | null;
+      };
+      header?: never;
+      path: {
+        post_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SocialPostRead'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   unschedule_post_api_v1_admin_social_posts__post_id__unschedule_post: {
     parameters: {
       query?: never;
@@ -10302,6 +10591,28 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  health_api_v1_health_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            [key: string]: string;
+          };
         };
       };
     };

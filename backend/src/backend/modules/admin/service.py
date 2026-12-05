@@ -42,7 +42,9 @@ from backend.modules.admin.schemas import (
     ErrorGroup,
     ErrorSummary,
     OutreachRead,
+    SignupSources,
     SiteReads,
+    SourceCount,
     WaitlistRow,
 )
 from backend.modules.ai_calls import repository as ai_calls_repository
@@ -628,3 +630,11 @@ async def send_extension_nudges(admin_email: str, subject: str, message: str) ->
             # Committed one by one, so a crash part way keeps the record of who was written to.
             await db.commit()
             await asyncio.sleep(SECONDS_BETWEEN_SENDS)
+
+
+async def signup_sources(db: AsyncSession, *, days: int) -> SignupSources:
+    found = await repository.signup_sources(db, since=datetime.now(UTC) - timedelta(days=days))
+    groups = {
+        key: [SourceCount(label=label, users=n) for label, n in rows] for key, rows in found.items()
+    }
+    return SignupSources(days=days, signups=sum(c.users for c in groups["heard_about"]), **groups)

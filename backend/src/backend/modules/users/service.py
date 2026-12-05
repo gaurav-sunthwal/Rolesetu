@@ -1,6 +1,6 @@
 import logging
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -10,6 +10,7 @@ from backend.core.config import get_settings
 from backend.core.email import send_email
 from backend.modules.users import emails
 from backend.modules.users.models import User
+from backend.modules.users.schemas import SignupSource
 
 logger = logging.getLogger(__name__)
 
@@ -67,3 +68,28 @@ async def send_signup_alert(*, user_id: uuid.UUID, email: str, total_users: int)
             )
         except Exception:
             logger.exception("New sign-up alert was not sent")
+
+
+# Only a new account takes a source: a later visit says nothing about how they found us.
+SOURCE_WINDOW = timedelta(days=14)
+
+
+def record_signup_source(user: User, source: SignupSource, now: datetime | None = None) -> None:
+    """Keeps where a new account came from. The first link-or-referrer seen wins, and
+    the answer to "Where did you hear about us?" is kept once; later calls change nothing."""
+    if (now or datetime.now(UTC)) - user.created_at > SOURCE_WINDOW:
+        return
+    tracked = (
+        user.signup_utm_source,
+        user.signup_utm_medium,
+        user.signup_utm_campaign,
+        user.signup_referrer,
+    )
+    if not any(tracked):
+        user.signup_utm_source = source.utm_source and source.utm_source.strip().lower()
+        user.signup_utm_medium = source.utm_medium and source.utm_medium.strip().lower()
+        user.signup_utm_campaign = source.utm_campaign and source.utm_campaign.strip().lower()
+        user.signup_referrer = source.referrer
+    if user.heard_about is None and source.heard_about is not None:
+        user.heard_about = source.heard_about
+        user.heard_about_detail = (source.heard_about_detail or "").strip() or None

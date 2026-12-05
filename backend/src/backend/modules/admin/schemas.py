@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from backend.modules.profiles.schemas import ProfileRead
 
@@ -32,6 +32,21 @@ class DayCount(BaseModel):
     day: date
     signups: int
     job_checks: int
+
+
+class SourceCount(BaseModel):
+    label: str | None = Field(description="None: not known (no tag, no referrer, no answer).")
+    users: int
+
+
+class SignupSources(BaseModel):
+    """How the people who signed up in the last `days` found Rolesetu."""
+
+    days: int
+    signups: int
+    heard_about: list[SourceCount]
+    utm_source: list[SourceCount]
+    referrer: list[SourceCount]
 
 
 class DailyActivity(BaseModel):

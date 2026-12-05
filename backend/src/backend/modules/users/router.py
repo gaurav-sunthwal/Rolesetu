@@ -6,9 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.core.exceptions import ValidationFailedError
 from backend.core.security import CurrentUser, require_dashboard_session
 from backend.db.session import get_db
-from backend.modules.users import deletion
+from backend.modules.users import deletion, service
 from backend.modules.users.dependencies import resolve_user
-from backend.modules.users.schemas import UserRead
+from backend.modules.users.schemas import SignupSource, UserRead
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -21,6 +21,19 @@ async def read_current_user(
 ) -> UserRead:
     user = await resolve_user(db, current_user, background_tasks)
     return UserRead.model_validate(user)
+
+
+@router.post("/me/signup-source", status_code=204)
+async def record_signup_source(
+    payload: SignupSource,
+    background_tasks: BackgroundTasks,
+    current_user: CurrentUser = Depends(require_dashboard_session),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    """Where a new account came from: UTM tags, the referring site, and the answer
+    to "Where did you hear about us?". Ignored for accounts older than two weeks."""
+    user = await resolve_user(db, current_user, background_tasks)
+    service.record_signup_source(user, payload)
 
 
 @router.delete("/me", status_code=204)

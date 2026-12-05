@@ -33,6 +33,7 @@ from backend.modules.admin.schemas import (
     ErrorEventRead,
     ErrorSummary,
     OutreachRead,
+    SignupSources,
     WaitlistRow,
 )
 from backend.modules.billing import admin as billing_admin
@@ -101,6 +102,16 @@ async def read_stats(
     _: Admin = Depends(get_admin), db: AsyncSession = Depends(get_db)
 ) -> AdminStats:
     return await service.stats(db)
+
+
+@router.get("/signup-sources", response_model=SignupSources)
+async def read_signup_sources(
+    days: Annotated[int, Query(ge=1, le=365)] = 30,
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> SignupSources:
+    """Where recent sign-ups came from: their answer, UTM source and referring site."""
+    return await service.signup_sources(db, days=days)
 
 
 @router.get("/users", response_model=Page[AdminUserRow])

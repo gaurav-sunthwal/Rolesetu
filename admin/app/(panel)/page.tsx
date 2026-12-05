@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 
 import { ActivityChart } from '@/components/ActivityChart';
 import { Icon } from '@/components/NavLinks';
+import { SignupSources } from '@/components/SignupSources';
 import { Card, ErrorNote, Skeleton } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { SOCIAL_ENABLED } from '@/lib/features';
@@ -296,6 +297,7 @@ function Dashboard() {
       </section>
 
       <Activity />
+      <SignupSources />
     </div>
   );
 }

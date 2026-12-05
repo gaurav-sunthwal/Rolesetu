@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Text
+from sqlalchemy import DateTime, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.db.base import Base, IdMixin, TimestampMixin
@@ -17,3 +17,12 @@ class User(IdMixin, TimestampMixin, Base):
     # use the API until an admin lifts it; nothing is deleted.
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     suspended_reason: Mapped[str | None] = mapped_column(Text, default=None)
+    # Where the person came from, captured once just after they sign up: the
+    # first UTM-tagged link or other site that brought them, and their own answer.
+    signup_utm_source: Mapped[str | None] = mapped_column(String(100), default=None)
+    signup_utm_medium: Mapped[str | None] = mapped_column(String(100), default=None)
+    signup_utm_campaign: Mapped[str | None] = mapped_column(String(100), default=None)
+    # Host only (reddit.com), never the full address of the page.
+    signup_referrer: Mapped[str | None] = mapped_column(String(255), default=None)
+    heard_about: Mapped[str | None] = mapped_column(String(40), default=None)
+    heard_about_detail: Mapped[str | None] = mapped_column(String(120), default=None)

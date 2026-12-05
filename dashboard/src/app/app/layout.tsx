@@ -5,6 +5,7 @@ import { AuthGuard } from '@/components/layout/auth-guard';
 import { Topbar } from '@/components/layout/topbar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { ReferralClaimer } from '@/features/billing/referrals';
+import { HeardAboutCard, SourceRecorder } from '@/features/signup-source/components';
 import { WelcomeGate } from '@/features/welcome/components/welcome-gate';
 import { SITE_NAME } from '@/lib/site';
 
@@ -18,6 +19,7 @@ export default function DashboardLayout({ children }: LayoutProps<'/app'>) {
   return (
     <AuthGuard>
       <ReferralClaimer />
+      <SourceRecorder />
       <WelcomeGate>
         <SidebarProvider>
           <AppSidebar />
@@ -28,6 +30,7 @@ export default function DashboardLayout({ children }: LayoutProps<'/app'>) {
               {children}
             </main>
           </SidebarInset>
+          <HeardAboutCard />
         </SidebarProvider>
       </WelcomeGate>
     </AuthGuard>

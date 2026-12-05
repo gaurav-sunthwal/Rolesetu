@@ -152,6 +152,25 @@ async def daily(
     }
 
 
+SourceRows = dict[str, list[tuple[str | None, int]]]
+
+
+async def signup_sources(db: AsyncSession, *, since: datetime) -> SourceRows:
+    """Sign-ups since `since`, counted by each source column, busiest first."""
+    found: SourceRows = {}
+    for key, column in (
+        ("heard_about", User.heard_about),
+        ("utm_source", User.signup_utm_source),
+        ("referrer", User.signup_referrer),
+    ):
+        n = func.count().label("n")
+        rows = await db.execute(
+            select(column, n).where(User.created_at > since).group_by(column).order_by(n.desc())
+        )
+        found[key] = [(label, count) for label, count in rows.tuples()]
+    return found
+
+
 def _preview_sites(since: datetime) -> Any:
     """[[host, read, failed, paid], ...] for the 20 busiest sites."""
     sites = (
