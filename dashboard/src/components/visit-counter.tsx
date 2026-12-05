@@ -17,15 +17,16 @@ const STORED = 'rolesetu.visited';
 export function VisitCounter() {
   useEffect(() => {
     if (!API || navigator.webdriver) return;
+    const { location } = window;
+    const source = sourceFromPage(location.search, document.referrer, location.hostname);
     const today = new Date().toISOString().slice(0, 10);
     try {
-      if (window.localStorage.getItem(STORED) === today) return;
+      // A tagged or referred visit is still sent: the API lets it fill in a direct one.
+      if (window.localStorage.getItem(STORED) === today && !source) return;
       window.localStorage.setItem(STORED, today);
     } catch {
       // Storage blocked: count this visit anyway; the API drops repeats within the day.
     }
-    const { location } = window;
-    const source = sourceFromPage(location.search, document.referrer, location.hostname);
     const path = location.pathname.slice(0, 200);
     void fetch(`${API}/api/v1/public/visits`, {
       method: 'POST',

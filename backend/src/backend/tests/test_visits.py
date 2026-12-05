@@ -72,6 +72,22 @@ async def test_a_visit_keeps_where_it_came_from(client: AsyncClient) -> None:
     assert (visit.channel, visit.source, visit.landing) == ("ai", "chatgpt", "/faq")
 
 
+async def test_a_tagged_visit_fills_in_a_direct_one_from_the_same_day(
+    client: AsyncClient,
+) -> None:
+    address = f"test-{uuid.uuid4()}"
+    headers = {"x-real-ip": address, "user-agent": BROWSER}
+    await client.post(VISITS, headers=headers, json={"landing": "/"})
+    await client.post(VISITS, headers=headers, json={"utm_source": "x", "landing": "/jobs"})
+    # A later tag does not replace the first one.
+    await client.post(VISITS, headers=headers, json={"utm_source": "reddit"})
+
+    key = visitor_key(datetime.now(UTC).date().isoformat(), address, BROWSER)
+    async with get_sessionmaker()() as db:
+        visits = (await db.execute(select(SiteVisit).where(SiteVisit.visitor == key))).all()
+    assert [(v.channel, v.source, v.landing) for (v,) in visits] == [("referral", "x", "/jobs")]
+
+
 async def test_a_full_address_is_refused(client: AsyncClient) -> None:
     body = {"referrer": "https://www.google.com/search?q=me"}
     assert (
