@@ -10,9 +10,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
 
-Channel = Literal["instagram", "youtube", "x", "linkedin", "reddit_reply", "reddit_post"]
+Channel = Literal[
+    "instagram", "facebook", "youtube", "x", "linkedin", "reddit_reply", "reddit_post"
+]
 CHANNELS: tuple[Channel, ...] = (
     "instagram",
+    "facebook",
     "youtube",
     "x",
     "linkedin",
@@ -39,6 +42,7 @@ class Settings(BaseSettings):
         "linkedin": "09:30",
         "youtube": "18:00",
         "instagram": "19:00",
+        "facebook": "19:15",
         "x": "20:00",
         "reddit_post": "20:30",
     }
@@ -124,10 +128,10 @@ class Settings(BaseSettings):
 
     def channel_ready(self, channel: Channel) -> bool:
         """True when the keys a channel needs to publish are all set."""
-        if channel == "instagram":
+        if channel in ("instagram", "facebook"):
             return bool(
                 self.meta_page_token
-                and self.instagram_user_id
+                and (channel == "facebook" or self.instagram_user_id)
                 and self.r2_account_id
                 and self.r2_access_key_id
                 and self.r2_secret_access_key

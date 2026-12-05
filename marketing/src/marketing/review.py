@@ -23,6 +23,7 @@ Decision = Literal["approve", "reject", "redo"]
 _CODES: dict[str, Decision] = {"a": "approve", "r": "reject", "g": "redo"}
 _LABELS = {
     "instagram": "Instagram Reel",
+    "facebook": "Facebook video",
     "youtube": "YouTube Short",
     "x": "X post",
     "linkedin": "LinkedIn post",
@@ -43,7 +44,7 @@ def describe(draft: Draft, settings: Settings) -> str:
     head = f"{label} · {draft.id}\nGoes out: {when}\nPillar: {draft.pillar or '-'}"
     if not settings.channel_ready(draft.channel):
         head += "\n⚠️ Not connected: approving will not post it. Copy it and post by hand."
-    if draft.channel in ("instagram", "youtube", "x"):
+    if draft.channel in ("instagram", "facebook", "youtube", "x"):
         video = VideoPayload.model_validate(draft.payload)
         if draft.channel == "youtube":
             body = f"Title: {video.title}\n\n{video.description}"
@@ -65,7 +66,7 @@ def describe(draft: Draft, settings: Settings) -> str:
 
 
 def media_of(draft: Draft) -> tuple[Literal["video", "photo"], Path] | None:
-    if draft.channel in ("instagram", "youtube", "x"):
+    if draft.channel in ("instagram", "facebook", "youtube", "x"):
         return "video", Path(VideoPayload.model_validate(draft.payload).video_path)
     if draft.channel == "linkedin":
         image = LinkedInPayload.model_validate(draft.payload).image_path

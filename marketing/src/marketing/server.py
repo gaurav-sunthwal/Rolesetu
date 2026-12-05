@@ -128,7 +128,7 @@ def create_server(
     @app.get("/api/studio/status")
     async def status(_: AdminDep) -> dict[str, Any]:
         ready = available_channels(settings, store)
-        channels: list[VideoChannel] = ["instagram", "youtube", "x"]
+        channels: list[VideoChannel] = ["instagram", "facebook", "youtube", "x"]
         return {
             "ai_ready": bool(settings.llm_keys),
             "studio_ready": (settings.studio_dir / "node_modules" / ".bin" / "remotion").exists(),

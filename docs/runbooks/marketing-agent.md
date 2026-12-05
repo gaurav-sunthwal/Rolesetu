@@ -43,7 +43,7 @@ You need an Instagram **professional** account (business or creator) linked to a
    people who have a role on the app, which includes you. No App Review is needed for
    your own account.
 2. In the Graph API Explorer, pick the app, add permissions `pages_show_list`,
-   `pages_read_engagement`, `instagram_basic`, `instagram_content_publish`,
+   `pages_read_engagement`, `pages_manage_posts` (for Facebook), `instagram_basic`, `instagram_content_publish`,
    `instagram_manage_insights`, and generate a user token.
 3. Exchange it for a long-lived user token (Access Token Debugger → "Extend").
 4. `GET /me/accounts` with that token. The Page's `access_token` does not expire:
@@ -51,6 +51,9 @@ You need an Instagram **professional** account (business or creator) linked to a
 5. `GET /<page-id>?fields=instagram_business_account`: put the id in `INSTAGRAM_USER_ID`.
 6. Instagram fetches the video from a link, so fill the `R2_*` settings (the backend's
    bucket is fine; files live under `marketing/reels/` and are deleted after posting).
+
+The same token posts each reel to the Facebook Page too (channel `facebook`, same
+caption). A token made before `pages_manage_posts` was added must be made again.
 
 Limit: 50 API posts per 24 hours, far above what the agent does.
 

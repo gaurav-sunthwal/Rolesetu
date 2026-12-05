@@ -18,7 +18,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from marketing.brand import Brand, load_brand
-from marketing.channels import instagram, x, youtube
+from marketing.channels import facebook, instagram, x, youtube
 from marketing.channels.types import Published
 from marketing.config import Settings
 from marketing.llm import LLM, LLMUnavailableError
@@ -70,6 +70,10 @@ async def _publish(
         return await instagram.publish_reel(
             settings, draft_id=f"reel-{job.id}-{job.attempt}", video=video, caption=job.caption
         )
+    if channel == "facebook":
+        return await facebook.publish_video(
+            settings, draft_id=f"reel-{job.id}-{job.attempt}", video=video, caption=job.caption
+        )
     if channel == "youtube":
         return await youtube.publish_short(
             settings,
@@ -99,6 +103,8 @@ def available_channels(settings: Settings, store: Store) -> list[VideoChannel]:
     ready: list[VideoChannel] = []
     if settings.channel_ready("instagram"):
         ready.append("instagram")
+    if settings.channel_ready("facebook"):
+        ready.append("facebook")
     if settings.channel_ready("youtube") and store.get_value(youtube.REFRESH_TOKEN_KEY):
         ready.append("youtube")
     if settings.channel_ready("x") and store.get_value(x.REFRESH_TOKEN_KEY):

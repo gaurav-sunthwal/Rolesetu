@@ -58,6 +58,7 @@ def needs_today(settings: Settings, store: Store, day: date) -> dict[Channel, in
     """How many more drafts each channel needs today."""
     quotas: dict[Channel, int] = {
         "instagram": 1,
+        "facebook": 1,
         "youtube": 1,
         "x": 1,
         "linkedin": 1,

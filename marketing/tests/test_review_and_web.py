@@ -109,7 +109,7 @@ def test_web_page_and_overview_load(settings: Settings, store: Store) -> None:
 def test_needs_today_counts_quotas_and_attempts(settings: Settings, store: Store) -> None:
     day = date(2026, 11, 17)  # a Tuesday: no weekly Reddit post
     needs = needs_today(settings, store, day)
-    assert needs == {"instagram": 1, "youtube": 1, "x": 1, "linkedin": 1}
+    assert needs == {"instagram": 1, "facebook": 1, "youtube": 1, "x": 1, "linkedin": 1}
     for _ in range(settings.max_attempts_per_channel):
         store.add_draft(
             day=day, channel="linkedin", payload={}, status="dropped", scheduled_for=None

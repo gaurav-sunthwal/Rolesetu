@@ -128,11 +128,11 @@ function Review({ job }: { job: ReelJob }) {
 
   return (
     <div className="space-y-3">
-      {job.channels.includes('instagram') && (
+      {(job.channels.includes('instagram') || job.channels.includes('facebook')) && (
         <div className="space-y-1">
-          <p className={label}>Instagram caption</p>
+          <p className={label}>Instagram / Facebook caption</p>
           <textarea
-            aria-label="Instagram caption"
+            aria-label="Instagram and Facebook caption"
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
             readOnly={!editable}

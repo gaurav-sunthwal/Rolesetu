@@ -5,7 +5,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from marketing.channels import instagram, linkedin, x, youtube
+from marketing.channels import facebook, instagram, linkedin, x, youtube
 from marketing.channels.http import (
     NotConnectedError,
     OutcomeUnknownError,
@@ -40,6 +40,11 @@ async def _publish_one(settings: Settings, store: Store, draft: Draft) -> Publis
         clip = Path(tweet.video_path) if tweet.video_path else None
         return await x.publish(
             settings, store, text=tweet.caption, video=clip if clip and clip.exists() else None
+        )
+    if draft.channel == "facebook":
+        reel = VideoPayload.model_validate(draft.payload)
+        return await facebook.publish_video(
+            settings, draft_id=draft.id, video=Path(reel.video_path), caption=reel.caption
         )
     if draft.channel in ("instagram", "youtube"):
         video = VideoPayload.model_validate(draft.payload)
@@ -201,6 +206,8 @@ async def _stats(settings: Settings, store: Store, draft: Draft) -> Stats | None
     assert draft.external_id
     if draft.channel == "instagram":
         return await instagram.stats(settings, draft.external_id)
+    if draft.channel == "facebook":
+        return await facebook.stats(settings, draft.external_id)
     if draft.channel == "youtube":
         return await youtube.stats(
             settings,

@@ -16,10 +16,15 @@ export const MARKETING_URL =
     ? 'http://127.0.0.1:8770'
     : '');
 
-export const CHANNEL_NAMES = { instagram: 'Instagram', youtube: 'YouTube', x: 'X' } as const;
+export const CHANNEL_NAMES = {
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  youtube: 'YouTube',
+  x: 'X',
+} as const;
 export type ReelChannel = keyof typeof CHANNEL_NAMES;
 
-const channelSchema = z.enum(['instagram', 'youtube', 'x']);
+const channelSchema = z.enum(['instagram', 'facebook', 'youtube', 'x']);
 const stepSchema = z.object({
   key: z.string(),
   label: z.string(),

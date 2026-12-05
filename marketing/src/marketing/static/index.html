@@ -137,7 +137,7 @@
 
 <script>
 const STEPS = ['start', 'approvals', 'publish', 'gather', 'plan', 'write', 'check', 'revise', 'produce', 'queue', 'metrics', 'done'];
-const LABEL = { instagram: 'Instagram Reel', youtube: 'YouTube Short', x: 'X post', linkedin: 'LinkedIn', reddit_reply: 'Reddit reply', reddit_post: 'Reddit post' };
+const LABEL = { instagram: 'Instagram Reel', facebook: 'Facebook video', youtube: 'YouTube Short', x: 'X post', linkedin: 'LinkedIn', reddit_reply: 'Reddit reply', reddit_post: 'Reddit post' };
 const STATUS = {
   pending_review: ['Waiting for you', 'warn'], approved: ['Approved', ''], publishing: ['Publishing', ''],
   posted: ['Posted', 'ok'], failed: ['Failed', 'bad'], rejected: ['Rejected', 'idle'], redo: ['Rewriting', ''], dropped: ['Dropped by fact-check', 'bad'],
@@ -216,7 +216,7 @@ $('#runs').addEventListener('click', (ev) => {
 function textOf(d) {
   const p = d.payload;
   if (d.channel === 'youtube') return `Title: ${p.title}\n\n${p.description}`;
-  if (d.channel === 'instagram' || d.channel === 'x') return p.caption;
+  if (['instagram', 'facebook', 'x'].includes(d.channel)) return p.caption;
   if (d.channel === 'reddit_reply') return p.text;
   if (d.channel === 'reddit_post') return `Title: ${p.title}\n\n${p.text}`;
   return p.text;

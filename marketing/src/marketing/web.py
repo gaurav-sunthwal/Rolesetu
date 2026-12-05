@@ -34,6 +34,7 @@ _LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 # Fields a person may edit before approving, per channel.
 _EDITABLE: dict[str, tuple[type[BaseModel], tuple[str, ...]]] = {
     "instagram": (VideoPayload, ("caption",)),
+    "facebook": (VideoPayload, ("caption",)),
     "youtube": (VideoPayload, ("title", "description")),
     "x": (VideoPayload, ("caption",)),
     "linkedin": (LinkedInPayload, ("text",)),

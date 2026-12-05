@@ -22,7 +22,7 @@ JobStatus = Literal[
     "cancelled",
 ]
 JobMode = Literal["new", "repost"]
-VideoChannel = Literal["instagram", "youtube", "x"]
+VideoChannel = Literal["instagram", "facebook", "youtube", "x"]
 StepState = Literal["pending", "active", "done", "failed", "skipped"]
 
 # Statuses where the person can still change the job's course.

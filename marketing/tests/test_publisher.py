@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from marketing import publisher
-from marketing.channels import instagram, storage
+from marketing.channels import facebook, instagram, storage
 from marketing.config import Settings
 from marketing.review import Telegram
 from marketing.store import Store
@@ -69,6 +69,41 @@ async def test_instagram_reel_is_published_in_three_steps(
     assert result.url == "https://instagram.com/reel/x"
     assert deleted == ["marketing/reels/d1.mp4"]
     assert seen[-2].endswith("/media_publish")
+
+
+async def test_facebook_video_goes_to_the_page_the_user_token_manages(
+    settings: Settings, mock_http: Install, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The user token Instagram uses; of its Pages, only the one linked to Instagram is posted to.
+    settings.meta_page_token, settings.instagram_user_id = "user-token", "ig1"
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"mp4")
+
+    async def upload(_: Settings, __: Path, key: str) -> str:
+        return f"https://r2.example/{key}?signed"
+
+    monkeypatch.setattr(storage, "upload_for_link", upload)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/me/accounts"):
+            assert request.headers["authorization"] == "Bearer user-token"
+            pages = [
+                {"id": "p0", "access_token": "other", "instagram_business_account": {"id": "ig0"}},
+                {
+                    "id": "p1",
+                    "access_token": "page-token",
+                    "instagram_business_account": {"id": "ig1"},
+                },
+            ]
+            return httpx.Response(200, json={"data": pages})
+        assert request.headers["authorization"] == "Bearer page-token"
+        assert request.url.path.endswith("/p1/videos")
+        assert b"r2.example" in request.content
+        return httpx.Response(200, json={"id": "v1"})
+
+    mock_http(handler)
+    result = await facebook.publish_video(settings, draft_id="d1", video=video, caption="hi")
+    assert (result.external_id, result.url) == ("v1", "https://www.facebook.com/v1")
 
 
 async def test_linkedin_post_goes_live(

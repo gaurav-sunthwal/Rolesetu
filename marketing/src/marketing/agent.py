@@ -122,7 +122,7 @@ def _recent_text(drafts: list[Draft]) -> str:
 
 def _performance_text(store: Store) -> str:
     by_channel: dict[str, list[str]] = {}
-    for channel in ("instagram", "youtube", "reddit_reply", "reddit_post"):
+    for channel in ("instagram", "facebook", "youtube", "reddit_reply", "reddit_post"):
         rows = sorted(
             (p for p in store.performance(30) if p.draft.channel == channel),
             key=lambda p: p.engagement,
@@ -217,7 +217,7 @@ def build_graph(deps: Deps) -> Any:
     async def plan(state: AgentState) -> AgentState:
         needs = state["needs"]
         kinds: list[Kind] = []
-        if needs.get("instagram") or needs.get("youtube") or needs.get("x"):
+        if any(needs.get(c) for c in ("instagram", "facebook", "youtube", "x")):
             kinds.append("video")
         if needs.get("linkedin"):
             kinds.append("linkedin")
@@ -547,17 +547,19 @@ def _payloads(item: Work, needs: dict[Channel, int]) -> list[tuple[Channel, dict
         tags = [t.lstrip("#") for t in content.hashtags]
         video_path = str(item.media) if item.media else ""
         out: list[tuple[Channel, dict[str, Any]]] = []
-        if needs.get("instagram"):
-            caption = content.instagram_caption.strip()
-            caption += "\n\n" + " ".join(f"#{t}" for t in tags)
-            out.append(
-                (
-                    "instagram",
-                    VideoPayload(
-                        video_path=video_path, caption=caption, tags=tags, script=spoken
-                    ).model_dump(),
+        caption = content.instagram_caption.strip()
+        caption += "\n\n" + " ".join(f"#{t}" for t in tags)
+        # Facebook gets the Instagram reel and caption as they are.
+        for reel_channel in ("instagram", "facebook"):
+            if needs.get(reel_channel):
+                out.append(
+                    (
+                        reel_channel,
+                        VideoPayload(
+                            video_path=video_path, caption=caption, tags=tags, script=spoken
+                        ).model_dump(),
+                    )
                 )
-            )
         if needs.get("x"):
             out.append(
                 (

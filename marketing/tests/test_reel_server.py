@@ -190,6 +190,7 @@ def test_status_lists_connected_channels(rig: Rig) -> None:
     body = rig.client.get("/api/studio/status", headers=ADMIN).json()
     assert body["channels"] == [
         {"name": "instagram", "ready": True},
+        {"name": "facebook", "ready": True},
         {"name": "youtube", "ready": True},
         {"name": "x", "ready": False},
     ]
