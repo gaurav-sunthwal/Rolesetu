@@ -732,6 +732,45 @@ async def test_upload_now_to_one_platform(
     assert platforms == ["youtube", "linkedin"]
 
 
+async def test_upload_now_adds_a_platform_the_post_was_not_queued_for(
+    admin: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with get_sessionmaker()() as db:  # Pages left by other tests
+        await db.execute(
+            text("UPDATE social_accounts SET status = 'expired' WHERE platform = 'facebook'")
+        )
+        await db.commit()
+    linkedin_id = await add_account(admin, "linkedin")
+    ours = await scheduled_posts(admin, linkedin_id, ["made before Facebook"])
+    url = f"{API}/admin/social/posts/{ours[0]}/upload-now"
+    assert (await admin.post(url, params={"platform": "facebook"})).status_code == 422
+
+    platforms: list[str] = []
+
+    async def fake_send(account: SocialAccount, post: SocialPost) -> Published:
+        platforms.append(account.platform)
+        return Published(url=f"https://{account.platform}.example.com/1", external_id="x")
+
+    monkeypatch.setattr(publisher, "send_to_platform", fake_send)
+    page = await add_account(admin, "facebook")
+    other_page = await add_account(admin, "facebook")
+    # Two Pages from one login: it never guesses which.
+    assert (await admin.post(url, params={"platform": "facebook"})).status_code == 422
+    async with get_sessionmaker()() as db:
+        await db.execute(
+            text("UPDATE social_accounts SET status = 'expired' WHERE id = :id"),
+            {"id": other_page},
+        )
+        await db.commit()
+
+    response = await admin.post(url, params={"platform": "facebook"})
+    assert response.status_code == 202
+    assert platforms == ["facebook"]
+    targets = {t["account_id"] for t in response.json()["targets"]}
+    assert str(page) in targets
+    assert (await admin.post(url, params={"platform": "facebook"})).status_code == 409
+
+
 async def test_a_reel_up_on_one_platform_counts_while_it_waits_for_another(
     admin: AsyncClient, sent: list[str]
 ) -> None:

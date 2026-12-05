@@ -13,6 +13,7 @@ import {
   useReorderQueue,
   useSchedulePost,
   useSocialDashboard,
+  useSocialOverview,
   useSocialPosts,
 } from '@/lib/social';
 import type { SocialPlatform, SocialPost, SocialTarget } from '@/lib/types';
@@ -152,12 +153,20 @@ function TargetNumbers({ target }: { target: SocialTarget }) {
 function UploadNow({ post, dark = false }: { post: SocialPost; dark?: boolean }) {
   const [confirming, setConfirming] = useState<SocialPlatform | 'all' | null>(null);
   const upload = useUploadNow();
+  const connected = useSocialOverview().data?.accounts ?? [];
   const missing = [
     ...new Set(
       post.targets.filter((target) => target.status !== 'posted').map((target) => target.platform),
     ),
   ];
-  if (post.status === 'publishing' || missing.length === 0) return null;
+  // Facebook, connected after these posts were queued: the API adds it on upload.
+  // Only with exactly one Page, as the API refuses to guess between several.
+  const facebookPages = connected.filter((a) => a.platform === 'facebook' && a.status === 'active');
+  const addable: SocialPlatform[] =
+    facebookPages.length === 1 && !post.targets.some((t) => t.platform === 'facebook')
+      ? ['facebook']
+      : [];
+  if (post.status === 'publishing' || missing.length + addable.length === 0) return null;
 
   const go = dark
     ? 'rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black hover:bg-zinc-200 disabled:opacity-60'
@@ -169,7 +178,11 @@ function UploadNow({ post, dark = false }: { post: SocialPost; dark?: boolean })
     choice === 'all'
       ? missing.map((platform) => PLATFORM_NAMES[platform]).join(' and ')
       : PLATFORM_NAMES[choice];
-  const choices: (SocialPlatform | 'all')[] = missing.length > 1 ? [...missing, 'all'] : missing;
+  const choices: (SocialPlatform | 'all')[] = [
+    ...missing,
+    ...addable,
+    ...(missing.length > 1 ? (['all'] as const) : []),
+  ];
 
   return (
     <div className="space-y-2">

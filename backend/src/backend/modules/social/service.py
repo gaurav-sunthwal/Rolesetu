@@ -22,7 +22,12 @@ from backend.core.exceptions import ConflictError, NotFoundError, ValidationFail
 from backend.core.pagination import Page, decode_cursor, encode_cursor
 from backend.modules.admin.dependencies import Admin
 from backend.modules.social import images, repository, videos
-from backend.modules.social.models import SocialAccount, SocialMetricSnapshot, SocialPost
+from backend.modules.social.models import (
+    SocialAccount,
+    SocialMetricSnapshot,
+    SocialPost,
+    SocialPostTarget,
+)
 from backend.modules.social.platforms import linkedin, meta, youtube
 from backend.modules.social.schemas import (
     NextPost,
@@ -401,6 +406,32 @@ async def retry(db: AsyncSession, *, admin: Admin, post_id: uuid.UUID) -> Social
     return await _read(db, post)
 
 
+async def _add_targets(
+    db: AsyncSession, post: SocialPost, platform: Platform
+) -> list[SocialPostTarget]:
+    """Adds the connected `platform` account to a post queued without it, such as
+    Facebook for reels made before its Page was connected."""
+    accounts = [
+        account
+        for account in await repository.list_accounts(db)
+        if account.platform == platform and account.status == "active"
+    ]
+    name = PLATFORM_NAMES[platform]
+    if not accounts:
+        raise ValidationFailedError(f"Connect {name} on the Social page first.")
+    # One login can bring in several Pages; never guess which one a reel belongs on.
+    if len(accounts) > 1:
+        raise ValidationFailedError(
+            f"More than one {name} account is connected. On the Social page, disconnect"
+            " the ones you do not post reels to, then try again."
+        )
+    _check_post(post, {platform})
+    target = SocialPostTarget(id=uuid.uuid4(), post_id=post.id, account_id=accounts[0].id)
+    db.add(target)
+    await db.flush()
+    return [target]
+
+
 async def prepare_upload_now(
     db: AsyncSession, *, admin: Admin, post_id: uuid.UUID, platform: Platform | None = None
 ) -> SocialPostRead:
@@ -415,6 +446,8 @@ async def prepare_upload_now(
         for target, account in (await repository.targets_of(db, [post.id])).get(post.id, [])
         if platform is None or account.platform == platform
     ]
+    if platform is not None and not chosen:
+        chosen = await _add_targets(db, post, platform)
     for target in chosen:
         if target.status == "failed":
             target.status, target.error, target.attempts = "pending", None, 0
