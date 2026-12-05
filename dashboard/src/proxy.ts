@@ -35,6 +35,11 @@ export function proxy(request: NextRequest, event: NextFetchEvent) {
     reportCrawler(request, event);
     return NextResponse.next();
   }
+  // Only this proxy reports crawler hits, straight to the backend. From outside it
+  // would pick up the secret below and let anyone add hits.
+  if (request.nextUrl.pathname.startsWith('/api/v1/public/crawler-hits')) {
+    return new NextResponse(null, { status: 404 });
+  }
   // Adds the secret to every /api request before the rewrite in next.config passes it on.
   if (!secret) return NextResponse.next();
   const headers = new Headers(request.headers);
