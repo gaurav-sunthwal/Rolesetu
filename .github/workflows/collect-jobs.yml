@@ -43,6 +43,8 @@ jobs:
       # The app needs postgresql+asyncpg://...?ssl=require; the backup secret is in
       # libpq's form (postgresql://...?sslmode=require&channel_binding=require).
       - name: Read the database address
+        # Runs before checkout, so not in backend/ (it does not exist yet).
+        working-directory: ${{ github.workspace }}
         env:
           SECRET_URL: ${{ secrets.DATABASE_URL || secrets.MAIN_DATABASE_URL }}
         run: |
