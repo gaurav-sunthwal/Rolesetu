@@ -59,6 +59,10 @@ uv run alembic upgrade head
 # Types
 pnpm gen:api-types           # regenerate TS types from FastAPI OpenAPI
 
+# Fresh jobs (from backend/). Runs daily in .github/workflows/collect-jobs.yml;
+# locally it writes to whatever DATABASE_URL points at.
+uv run python -m backend.modules.career_jobs.run_once   # collect now, if due
+
 # Marketing agent (from marketing/; setup: docs/runbooks/marketing-agent.md)
 uv run marketing web                 # live dashboard on 127.0.0.1:8765
 uv run marketing tick --plan-now     # write today's drafts now
