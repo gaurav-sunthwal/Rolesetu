@@ -21,8 +21,11 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
-const VERIFICATION =
-  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? 'mU8jUmLzmymD4wfK_JT-YtBE7gzpCjByFyLVYHOVfYQ';
+// Env token keeps the older Search Console property verified; the fixed one is for rolesetu.tech.
+const VERIFICATION = [
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+  'mU8jUmLzmymD4wfK_JT-YtBE7gzpCjByFyLVYHOVfYQ',
+].filter((token): token is string => Boolean(token));
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -60,8 +63,8 @@ export const metadata: Metadata = {
       'text/plain': [{ url: '/llms.txt', title: 'Product summary for AI assistants' }],
     },
   },
-  // Proves ownership to Google Search Console, once a code has been issued.
-  verification: VERIFICATION ? { google: VERIFICATION } : undefined,
+  // Proves ownership to Google Search Console.
+  verification: { google: VERIFICATION },
 };
 
 export const viewport: Viewport = {
