@@ -21,7 +21,8 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
-const VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+const VERIFICATION =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? 'mU8jUmLzmymD4wfK_JT-YtBE7gzpCjByFyLVYHOVfYQ';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
