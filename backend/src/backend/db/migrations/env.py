@@ -19,6 +19,7 @@ from backend.modules.billing import models as billing_models  # noqa: F401
 from backend.modules.career_jobs import models as career_jobs_models  # noqa: F401
 from backend.modules.credits import models as credits_models  # noqa: F401
 from backend.modules.domain_catalogs import models as domain_catalogs_models  # noqa: F401
+from backend.modules.email_sender import models as email_sender_models  # noqa: F401
 from backend.modules.errors import models as errors_models  # noqa: F401
 from backend.modules.ext_events import models as ext_events_models  # noqa: F401
 from backend.modules.ext_installs import models as ext_installs_models  # noqa: F401

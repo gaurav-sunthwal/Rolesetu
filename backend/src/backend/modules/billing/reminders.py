@@ -169,7 +169,7 @@ async def _due(
 
 async def send_due(now: datetime | None = None) -> int:
     """Sends the reminders that are due. Returns how many were sent."""
-    if not email_is_configured():
+    if not await email_is_configured():
         return 0
     now = now or datetime.now(UTC)
     settings = get_settings()

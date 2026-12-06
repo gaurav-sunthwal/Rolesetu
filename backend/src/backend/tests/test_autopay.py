@@ -8,6 +8,7 @@ import json
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest
 from httpx import AsyncClient, Response
@@ -293,7 +294,7 @@ async def test_someone_who_left_the_payment_window_gets_one_reminder(
         sent.append(kwargs["to"])
 
     monkeypatch.setattr(reminders, "send_email", fake_send)
-    monkeypatch.setattr(reminders, "email_is_configured", lambda: True)
+    monkeypatch.setattr(reminders, "email_is_configured", AsyncMock(return_value=True))
     later = datetime.now(UTC) + timedelta(hours=2)
     await reminders.send_due(later)
     left_email = f"{left.headers['x-test-uid']}@example.com"

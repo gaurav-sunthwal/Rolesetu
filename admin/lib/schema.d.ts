@@ -2595,6 +2595,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/email-sender': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Sender */
+    get: operations['read_sender_api_v1_admin_email_sender_get'];
+    put?: never;
+    post?: never;
+    /** Disconnect */
+    delete: operations['disconnect_api_v1_admin_email_sender_delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/email-sender/connect-url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Connect Url */
+    get: operations['read_connect_url_api_v1_admin_email_sender_connect_url_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/email-sender/connect': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Connect */
+    post: operations['connect_api_v1_admin_email_sender_connect_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/email-sender/test': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Send Test */
+    post: operations['send_test_api_v1_admin_email_sender_test_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/health': {
     parameters: {
       query?: never;
@@ -6009,6 +6078,29 @@ export interface components {
       /** Reason */
       reason: string;
     };
+    /** SenderConnect */
+    SenderConnect: {
+      /** Code */
+      code: string;
+      /** State */
+      state: string;
+    };
+    /** SenderStatus */
+    SenderStatus: {
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: 'admin' | 'server' | 'none';
+      /** Address */
+      address: string | null;
+      /** Connected By */
+      connected_by?: string | null;
+      /** Connected At */
+      connected_at?: string | null;
+      /** Last Error */
+      last_error?: string | null;
+    };
     /** ShareCreate */
     ShareCreate: {
       /**
@@ -6482,6 +6574,11 @@ export interface components {
       before: string[];
       /** After */
       after: string[];
+    };
+    /** TestSent */
+    TestSent: {
+      /** To */
+      to: string;
     };
     /** TitleCheck */
     TitleCheck: {
@@ -11243,6 +11340,119 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_sender_api_v1_admin_email_sender_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SenderStatus'];
+        };
+      };
+    };
+  };
+  disconnect_api_v1_admin_email_sender_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SenderStatus'];
+        };
+      };
+    };
+  };
+  read_connect_url_api_v1_admin_email_sender_connect_url_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConnectUrl'];
+        };
+      };
+    };
+  };
+  connect_api_v1_admin_email_sender_connect_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SenderConnect'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SenderStatus'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  send_test_api_v1_admin_email_sender_test_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TestSent'];
         };
       };
     };

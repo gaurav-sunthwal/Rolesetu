@@ -33,7 +33,7 @@ MAX_PER_ROUND = 25
 
 async def send_due(now: datetime | None = None) -> int:
     """Sends the emails that are due. Returns how many were sent."""
-    if not email_is_configured():
+    if not await email_is_configured():
         return 0
     now = now or datetime.now(UTC)
     delay = timedelta(hours=get_settings().feedback_email_delay_hours)

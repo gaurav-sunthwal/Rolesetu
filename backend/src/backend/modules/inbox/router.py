@@ -11,6 +11,7 @@ from backend.core.config import get_settings
 from backend.core.exceptions import UnavailableError, ValidationFailedError
 from backend.core.pagination import Page
 from backend.db.session import get_db
+from backend.modules.email_sender import service as email_sender
 from backend.modules.inbox import gmail, service
 from backend.modules.inbox.schemas import (
     ConnectUrl,
@@ -51,6 +52,13 @@ async def gmail_callback(
     signed-in session finishes the job (see `connect_gmail`). That is what stops
     a consent link started by someone else from connecting to their account.
     """
+    if state and email_sender.is_sender_state(state):
+        # An admin connecting the account Rolesetu sends email from: finished
+        # by the admin page's signed-in session (see modules/email_sender).
+        admin_back = f"{get_settings().admin_url.rstrip('/')}/email?"
+        if error or not code:
+            return RedirectResponse(f"{admin_back}{urlencode({'gmail': 'denied'})}")
+        return RedirectResponse(f"{admin_back}{urlencode({'code': code, 'state': state})}")
     back = f"{get_settings().dashboard_url}/app/settings?"
     if error or not code or not state:
         return RedirectResponse(f"{back}{urlencode({'gmail': 'denied'})}")

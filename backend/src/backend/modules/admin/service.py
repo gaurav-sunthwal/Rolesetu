@@ -494,11 +494,10 @@ QUIET_FOR = timedelta(days=14)
 ONE_EMAIL_PER = timedelta(hours=24)
 
 
-def _require_email_set_up() -> None:
-    if not email_is_configured():
+async def _require_email_set_up() -> None:
+    if not await email_is_configured():
         raise ValidationFailedError(
-            "Email is not set up on the server. Add GMAIL_SENDER_REFRESH_TOKEN to send "
-            "from the panel."
+            "Email is not set up. Connect a Gmail account in admin → Email to send from the panel."
         )
 
 
@@ -510,7 +509,7 @@ async def email_defaults(db: AsyncSession) -> EmailDefaults:
         placeholder=emails.PLACEHOLDER,
         recipients=recipients,
         max_per_send=MAX_PER_SEND,
-        configured=email_is_configured(),
+        configured=await email_is_configured(),
     )
 
 
@@ -588,7 +587,7 @@ async def email_user(
     message: str,
     kind: str = emails.NUDGE,
 ) -> OutreachRead:
-    _require_email_set_up()
+    await _require_email_set_up()
     user = await repository.get_user(db, user_id)
     if user is None:
         raise NotFoundError("User not found")
@@ -615,7 +614,7 @@ async def start_extension_nudges(db: AsyncSession, *, subject: str, message: str
     """How many people the send will reach. The sending itself runs after the
     response (see send_extension_nudges), since it takes a while.
     """
-    _require_email_set_up()
+    await _require_email_set_up()
     count = await repository.count_nudge_recipients(db, datetime.now(UTC) - QUIET_FOR)
     return min(count, MAX_PER_SEND)
 

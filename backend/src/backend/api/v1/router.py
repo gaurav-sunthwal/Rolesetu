@@ -7,6 +7,7 @@ from backend.modules.billing.router import router as billing_router
 from backend.modules.career_jobs.router import public_router as job_market_router
 from backend.modules.career_jobs.router import router as career_jobs_router
 from backend.modules.credits.router import router as credits_router
+from backend.modules.email_sender.router import router as email_sender_router
 from backend.modules.ext_installs.router import router as ext_installs_router
 from backend.modules.extension.router import router as extension_router
 from backend.modules.inbox.router import router as inbox_router
@@ -54,3 +55,4 @@ api_router.include_router(waitlist_router)
 api_router.include_router(visits_router)
 api_router.include_router(admin_router)
 api_router.include_router(social_router)
+api_router.include_router(email_sender_router)

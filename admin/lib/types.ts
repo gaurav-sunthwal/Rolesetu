@@ -91,3 +91,5 @@ export type LeaderFeature = Schemas['Feature'];
 export type PaymentFunnel = Schemas['PaymentFunnel'];
 export type FunnelEvent = Schemas['FunnelEventRead'];
 export type DroppedUser = Schemas['DroppedUser'];
+export type SenderStatus = Schemas['SenderStatus'];
+export type TestSent = Schemas['TestSent'];

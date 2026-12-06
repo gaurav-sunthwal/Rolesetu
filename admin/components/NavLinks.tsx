@@ -110,6 +110,7 @@ const GROUPS: NavGroup[] = [
     links: [
       { href: '/ai-calls', label: 'AI calls', icon: 'sparkles' },
       { href: '/errors', label: 'Errors', icon: 'alert' },
+      { href: '/email', label: 'Email', icon: 'mail' },
       { href: '/skill-catalogs', label: 'Skill catalogs', icon: 'book' },
     ],
   },
