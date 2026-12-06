@@ -21,7 +21,7 @@ Written from the code as of 27 Oct 2026. When something changes, update the tabl
                       └────────────────────────┘  │
                                                   ▼
                       ┌───────────────────────────────────────────────┐
-                      │ API (FastAPI, Python) on Railway  /api/v1/... │
+                      │ API (FastAPI, Python) on Render   /api/v1/... │
                       │  routes → services → repositories             │
                       │  + timers inside the API (see section 8)      │
                       └───────────────────────────────────────────────┘
@@ -34,7 +34,7 @@ Written from the code as of 27 Oct 2026. When something changes, update the tabl
 
 | Piece | Code | Hosted on | What it does |
 |---|---|---|---|
-| API | `backend/` | Railway | The only thing that touches the database. Everything below calls it. |
+| API | `backend/` | Render | The only thing that touches the database. Everything below calls it. |
 | Dashboard | `dashboard/` | Vercel | Landing pages and the signed-in app at `/app/...`. |
 | Extension | `extension/` | Chrome Web Store, Firefox | Score badge and autofill on job sites, tracks applications. |
 | Admin panel | `admin/` | Vercel | Users, errors, waitlist, outreach email, social posts. |
@@ -42,7 +42,7 @@ Written from the code as of 27 Oct 2026. When something changes, update the tabl
 | Files | Cloudflare R2 | Cloudflare | Resume PDFs, private, served through short-lived signed links. |
 | Sign-in | Firebase Auth (Google) | Firebase | The dashboard and admin panel get an ID token; the API checks it. |
 
-Deploys are manual: `railway up` (API) and `vercel deploy --prod` (dashboard, admin). Pushing to git deploys nothing.
+Deploys are automatic: a green CI run on `main` fast-forwards `render-deploy` (Render rebuilds the API), then runs `vercel deploy --prod` for the dashboard and admin (`.github/workflows/deploy.yml`).
 
 ---
 

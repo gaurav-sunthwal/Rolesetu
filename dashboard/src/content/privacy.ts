@@ -83,7 +83,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
     paragraphs: ['Rolesetu runs on services from other companies, which process data for us:'],
     items: [
       'Google Firebase, for sign-in.',
-      'Railway, which hosts the API, and a managed PostgreSQL database, which holds your account data.',
+      'Render, which hosts the API, and a managed PostgreSQL database, which holds your account data.',
       'Cloudflare R2, which stores resume files privately. They are served only through short-lived links.',
       'Vercel, which hosts this website and counts page visits for us (Vercel Analytics). It uses no cookies and does not identify you.',
       'Google Gemini, when a job check is read by an AI model, or when you ask the extension to write or improve an answer. The job description, the question and the parts of your profile needed are sent for that purpose.',

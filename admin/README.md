@@ -18,7 +18,7 @@ The API must list your Google account in `ADMIN_EMAILS` and allow this address i
 
 Live at https://rolesetu-admin.vercel.app (Vercel project `rolesetu-admin`). Deploy with
 `vercel deploy --prod --yes` from this folder. The `NEXT_PUBLIC_*` values are set in the Vercel
-project. The address must also be listed in the API's `CORS_ORIGINS` (Railway) and in Firebase
+project. The address must also be listed in the API's `CORS_ORIGINS` (Render) and in Firebase
 Authentication's authorized domains, or Google sign-in fails.
 
 ## How it works

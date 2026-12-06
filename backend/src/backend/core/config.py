@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     # Firebase Auth — service account JSON path, used to verify ID tokens
     firebase_service_account_path: str | None = None
     # The same key file's contents, for hosts where an env var is easier than a
-    # file (Railway). Used to delete a person's sign-in when their account is deleted.
+    # file (Render). Used to delete a person's sign-in when their account is deleted.
     firebase_service_account_json: str | None = None
     # Verifying ID tokens only needs the project id (Google's public keys do the rest).
     firebase_project_id: str | None = None

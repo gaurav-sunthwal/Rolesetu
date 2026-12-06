@@ -96,7 +96,7 @@ def main() -> None:
     token = response.json().get("refresh_token")
     if not token:
         sys.exit("Google sent no refresh token. Run the command again.")
-    print("Set this on Railway (and in .env.local to send from here):\n")
+    print("Set this on Render (and in .env.local to send from here):\n")
     print(f"GMAIL_SENDER_REFRESH_TOKEN={token}\n")
 
 
