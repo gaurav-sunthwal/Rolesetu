@@ -59,12 +59,14 @@ const nextConfig: NextConfig = {
   // The move from rolesetu.vercel.app to rolesetu.tech. Off until REDIRECT_OLD_DOMAIN=true
   // is set in Vercel (then redeploy): turn it on only after sign-in and payments work on
   // the new domain. /api is left alone so released extensions, Gmail's callback and
-  // Razorpay's webhook keep reaching the API on the old address.
+  // Razorpay's webhook keep reaching the API on the old address. /login and /app stay
+  // too: extension 1.5.1 and older only connect on pages of the old address (it opens
+  // /login?next=/app/settings there). Remove them once 1.5.2+ has replaced 1.5.1.
   async redirects() {
     if (process.env.REDIRECT_OLD_DOMAIN !== 'true') return [];
     return [
       {
-        source: '/:path((?!api(?:/|$)).*)',
+        source: '/:path((?!(?:api|app|login)(?:/|$)).*)',
         has: [{ type: 'host', value: 'rolesetu.vercel.app' }],
         destination: 'https://rolesetu.tech/:path',
         permanent: true,
