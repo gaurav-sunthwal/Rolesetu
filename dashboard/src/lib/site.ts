@@ -27,8 +27,10 @@ export const SITE = {
   updated: '2026-12-05',
 } as const;
 
+// The home page keeps its trailing slash so the sitemap, breadcrumbs and the
+// page's canonical link all name it exactly the same way.
 export function absoluteUrl(path: string): string {
-  return `${SITE.url}${path === '/' ? '' : path}`;
+  return `${SITE.url}${path}`;
 }
 
 // The same values under flat names, for files that import them one at a time.
