@@ -11,27 +11,31 @@ The result is kept per collection version, like the scored lists in
 newer collection is never missed.
 """
 
+import hashlib
 import re
 import threading
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from backend.modules.career_jobs.collect import catalog_companies
 from backend.modules.career_jobs.places import CITIES
 from backend.modules.career_jobs.schemas import (
+    EmploymentType,
     JobMarket,
     MarketCity,
     MarketCityRole,
     MarketCompany,
     MarketCompanyRole,
     MarketJob,
+    MarketJobDetail,
     MarketJobPage,
     MarketRole,
     SkillCount,
 )
-from backend.modules.career_jobs.store import Collection, StoredJob
+from backend.modules.career_jobs.store import KEEP_DAYS, Collection, StoredJob
+from backend.modules.career_jobs.work_mode import work_mode_of
 from backend.modules.matches.local.catalog import find_skills, in_dictionary
 from backend.modules.matches.local.catalog_data import CATALOG
 
@@ -153,9 +157,34 @@ def skills_in(description: str) -> frozenset[str]:
     )
 
 
+def job_key(job_id: str) -> str:
+    """A short, stable id for a job's public page; the stored id can hold any characters."""
+    return hashlib.sha256(job_id.encode()).hexdigest()[:12]
+
+
+# Only what the title itself says. A description's "full-time" is often boilerplate
+# about the team, so anything unclear is left out rather than guessed.
+_EMPLOYMENT: tuple[tuple[EmploymentType, re.Pattern[str]], ...] = (
+    ("INTERN", re.compile(r"\bintern(?:ship)?\b|\btrainee\b", re.I)),
+    ("CONTRACTOR", re.compile(r"\bcontract(?:or|ual)?\b|\bfreelance\b", re.I)),
+    ("PART_TIME", re.compile(r"\bpart[\s-]?time\b", re.I)),
+    ("FULL_TIME", re.compile(r"\bfull[\s-]?time\b|\bpermanent\b", re.I)),
+)
+
+
+def employment_type_of(title: str) -> EmploymentType | None:
+    return next((kind for kind, pattern in _EMPLOYMENT if pattern.search(title)), None)
+
+
+def valid_through(job: StoredJob) -> date:
+    """The day the job leaves our pages: collection drops it KEEP_DAYS after it was posted."""
+    return (job.posted_on or job.first_seen) + timedelta(days=KEEP_DAYS)
+
+
 @dataclass(frozen=True)
 class Entry:
     job: StoredJob
+    key: str
     company_slug: str
     company: str
     role: Role | None
@@ -169,6 +198,7 @@ def entries_of(collection: Collection) -> list[Entry]:
     return [
         Entry(
             job=job,
+            key=job_key(job.id),
             company_slug=job.company_slug,
             company=names[job.company_slug],
             role=role_of(job.title),
@@ -275,20 +305,44 @@ def jobs_page(
     chosen.sort(key=lambda entry: entry.job.posted_on or entry.job.first_seen, reverse=True)
     return MarketJobPage(
         total=len(chosen),
-        items=[
-            MarketJob(
-                title=entry.job.title,
-                company=entry.company,
-                company_slug=entry.company_slug,
-                location=entry.job.location,
-                url=entry.job.url,
-                posted_on=entry.job.posted_on,
-                first_seen=entry.job.first_seen,
-                min_years=entry.job.min_years,
-                max_years=entry.job.max_years,
-            )
-            for entry in chosen[:limit]
-        ],
+        items=[_listed(entry) for entry in chosen[:limit]],
+    )
+
+
+def _listed(entry: Entry) -> MarketJob:
+    return MarketJob(
+        key=entry.key,
+        slug=slug_of(f"{entry.job.title} {entry.company}")[:80].strip("-"),
+        title=entry.job.title,
+        company=entry.company,
+        company_slug=entry.company_slug,
+        location=entry.job.location,
+        url=entry.job.url,
+        posted_on=entry.job.posted_on,
+        first_seen=entry.job.first_seen,
+        min_years=entry.job.min_years,
+        max_years=entry.job.max_years,
+    )
+
+
+def job_detail(entries: list[Entry], key: str, today: date) -> MarketJobDetail | None:
+    """One job for its own public page, or None when it is no longer collected
+    or is past the day collection drops it (the drop runs once a day)."""
+    entry = next((entry for entry in entries if entry.key == key), None)
+    if entry is None or valid_through(entry.job) < today:
+        return None
+    job = entry.job
+    return MarketJobDetail(
+        **_listed(entry).model_dump(),
+        description=job.description,
+        places=job.places,
+        city_slugs=list(entry.city_slugs),
+        role_slug=entry.role.slug if entry.role else None,
+        role_name=entry.role.name if entry.role else None,
+        fresher=entry.fresher,
+        work_mode=work_mode_of(title=job.title, location=job.location, description=job.description),
+        employment_type=employment_type_of(job.title),
+        valid_through=valid_through(job),
     )
 
 

@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -148,6 +149,9 @@ class JobMarket(BaseModel):
 
 
 class MarketJob(BaseModel):
+    # Names the job's own page on the website, with `slug` for a readable link.
+    key: str
+    slug: str
     title: str
     company: str
     company_slug: str
@@ -157,6 +161,28 @@ class MarketJob(BaseModel):
     first_seen: date
     min_years: float | None
     max_years: float | None
+
+
+# schema.org's employmentType values that a job title can tell us.
+EmploymentType = Literal["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"]
+
+
+class MarketJobDetail(MarketJob):
+    """One collected job, for its own public page."""
+
+    description: str
+    # City names, as the city filter shows them; "Remote" may be one.
+    places: list[str]
+    city_slugs: list[str]
+    # None when the title is outside the roles the website counts.
+    role_slug: str | None
+    role_name: str | None
+    fresher: bool
+    work_mode: WorkMode
+    # None when the title does not say; never guessed.
+    employment_type: EmploymentType | None
+    # The last day the job stays listed on the website.
+    valid_through: date
 
 
 class MarketJobPage(BaseModel):

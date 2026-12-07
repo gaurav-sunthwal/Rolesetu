@@ -291,6 +291,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/public/job-market/jobs/{key}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Market Job
+     * @description 404 once the job is no longer collected, so its page drops out of search.
+     */
+    get: operations['read_market_job_api_v1_public_job_market_jobs__key__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/matches': {
     parameters: {
       query?: never;
@@ -2589,6 +2609,75 @@ export interface paths {
     put?: never;
     /** Retry Post */
     post: operations['retry_post_api_v1_admin_social_posts__post_id__retry_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/email-sender': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Sender */
+    get: operations['read_sender_api_v1_admin_email_sender_get'];
+    put?: never;
+    post?: never;
+    /** Disconnect */
+    delete: operations['disconnect_api_v1_admin_email_sender_delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/email-sender/connect-url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Connect Url */
+    get: operations['read_connect_url_api_v1_admin_email_sender_connect_url_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/email-sender/connect': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Connect */
+    post: operations['connect_api_v1_admin_email_sender_connect_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/email-sender/test': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Send Test */
+    post: operations['send_test_api_v1_admin_email_sender_test_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -5094,6 +5183,10 @@ export interface components {
     };
     /** MarketJob */
     MarketJob: {
+      /** Key */
+      key: string;
+      /** Slug */
+      slug: string;
       /** Title */
       title: string;
       /** Company */
@@ -5115,6 +5208,61 @@ export interface components {
       min_years: number | null;
       /** Max Years */
       max_years: number | null;
+    };
+    /**
+     * MarketJobDetail
+     * @description One collected job, for its own public page.
+     */
+    MarketJobDetail: {
+      /** Key */
+      key: string;
+      /** Slug */
+      slug: string;
+      /** Title */
+      title: string;
+      /** Company */
+      company: string;
+      /** Company Slug */
+      company_slug: string;
+      /** Location */
+      location: string;
+      /** Url */
+      url: string;
+      /** Posted On */
+      posted_on: string | null;
+      /**
+       * First Seen
+       * Format: date
+       */
+      first_seen: string;
+      /** Min Years */
+      min_years: number | null;
+      /** Max Years */
+      max_years: number | null;
+      /** Description */
+      description: string;
+      /** Places */
+      places: string[];
+      /** City Slugs */
+      city_slugs: string[];
+      /** Role Slug */
+      role_slug: string | null;
+      /** Role Name */
+      role_name: string | null;
+      /** Fresher */
+      fresher: boolean;
+      /**
+       * Work Mode
+       * @enum {string}
+       */
+      work_mode: 'remote' | 'hybrid' | 'onsite' | 'not_stated';
+      /** Employment Type */
+      employment_type: ('FULL_TIME' | 'PART_TIME' | 'CONTRACTOR' | 'INTERN') | null;
+      /**
+       * Valid Through
+       * Format: date
+       */
+      valid_through: string;
     };
     /** MarketJobPage */
     MarketJobPage: {
@@ -6009,6 +6157,29 @@ export interface components {
       /** Reason */
       reason: string;
     };
+    /** SenderConnect */
+    SenderConnect: {
+      /** Code */
+      code: string;
+      /** State */
+      state: string;
+    };
+    /** SenderStatus */
+    SenderStatus: {
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: 'admin' | 'server' | 'none';
+      /** Address */
+      address: string | null;
+      /** Connected By */
+      connected_by?: string | null;
+      /** Connected At */
+      connected_at?: string | null;
+      /** Last Error */
+      last_error?: string | null;
+    };
     /** ShareCreate */
     ShareCreate: {
       /**
@@ -6482,6 +6653,11 @@ export interface components {
       before: string[];
       /** After */
       after: string[];
+    };
+    /** TestSent */
+    TestSent: {
+      /** To */
+      to: string;
     };
     /** TitleCheck */
     TitleCheck: {
@@ -7556,6 +7732,37 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['MarketJobPage'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_market_job_api_v1_public_job_market_jobs__key__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MarketJobDetail'];
         };
       };
       /** @description Validation Error */
@@ -11243,6 +11450,119 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_sender_api_v1_admin_email_sender_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SenderStatus'];
+        };
+      };
+    };
+  };
+  disconnect_api_v1_admin_email_sender_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SenderStatus'];
+        };
+      };
+    };
+  };
+  read_connect_url_api_v1_admin_email_sender_connect_url_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConnectUrl'];
+        };
+      };
+    };
+  };
+  connect_api_v1_admin_email_sender_connect_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SenderConnect'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SenderStatus'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  send_test_api_v1_admin_email_sender_test_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TestSent'];
         };
       };
     };

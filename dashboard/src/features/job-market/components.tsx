@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -6,7 +6,7 @@ import { Display } from '@/components/brand/primitives';
 import { LandingCta } from '@/components/landing/landing-cta';
 import { GUTTER } from '@/components/landing/public-page';
 import { featurePath } from '@/content/marketing';
-import { formatDay, period } from '@/features/job-market/data';
+import { formatDay, jobPath, period } from '@/features/job-market/data';
 import type { JobMarket, MarketJob } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
 
@@ -65,7 +65,7 @@ export function SkillTable({ skills, total }: { skills: SkillCount[]; total: num
   );
 }
 
-function experience(job: MarketJob): string | null {
+export function experience(job: Pick<MarketJob, 'min_years' | 'max_years'>): string | null {
   if (job.min_years === null) return null;
   if (job.max_years !== null && job.max_years !== job.min_years) {
     return `${job.min_years}–${job.max_years} years`;
@@ -73,18 +73,16 @@ function experience(job: MarketJob): string | null {
   return job.min_years === 0 ? 'Freshers' : `${job.min_years}+ years`;
 }
 
-/** Jobs that open on the company's own careers site. */
+/** Jobs, each opening its own page on this site. */
 export function JobList({ jobs }: { jobs: MarketJob[] }) {
   return (
     <ul className="divide-y rounded-2xl border">
       {jobs.map((job) => {
         const years = experience(job);
         return (
-          <li key={job.url}>
-            <a
-              href={job.url}
-              target="_blank"
-              rel="noopener nofollow"
+          <li key={job.key}>
+            <Link
+              href={jobPath(job)}
               className="hover:bg-muted/40 focus-visible:ring-ring/60 flex items-start justify-between gap-4 p-4 outline-none focus-visible:ring-2"
             >
               <span className="min-w-0">
@@ -94,9 +92,8 @@ export function JobList({ jobs }: { jobs: MarketJob[] }) {
                   {years ? ` · ${years}` : ''} · Posted {formatDay(job.posted_on ?? job.first_seen)}
                 </span>
               </span>
-              <ExternalLink aria-hidden className="text-muted-foreground mt-1 size-4 shrink-0" />
-              <span className="sr-only">(opens the company’s careers site)</span>
-            </a>
+              <ArrowRight aria-hidden className="text-muted-foreground mt-1 size-4 shrink-0" />
+            </Link>
           </li>
         );
       })}

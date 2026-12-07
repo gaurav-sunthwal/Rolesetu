@@ -117,3 +117,44 @@ def test_a_collection_older_than_two_days_is_stale() -> None:
     assert not market.is_stale(now - timedelta(hours=30), now)
     assert market.is_stale(now - timedelta(days=3), now)
     assert market.is_stale(None, now)
+
+
+def test_a_job_has_its_own_page_until_it_is_no_longer_collected() -> None:
+    jobs = [
+        _job(1, "Frontend Engineer Intern", description="React", min_years=0),
+        _job(2, "Backend Engineer", posted=date(2026, 12, 3)),
+    ]
+    entries = market.entries_of(Collection(version=1, jobs=jobs))
+    listed = market.jobs_page(entries, city=None, role=None, company=None, freshers=False, limit=5)
+    intern = next(job for job in listed.items if job.title.endswith("Intern"))
+    assert intern.slug == "frontend-engineer-intern-google"
+
+    detail = market.job_detail(entries, intern.key, date(2026, 12, 8))
+    assert detail is not None
+    assert detail.description == "React"
+    assert detail.role_slug == "frontend-engineer"
+    assert detail.city_slugs == ["pune"]
+    assert detail.fresher
+    assert detail.employment_type == "INTERN"
+    # Dropped from collection KEEP_DAYS after it was first seen (no posted date).
+    assert detail.valid_through == date(2026, 12, 8)
+
+    # The key is stable from one collection to the next, and unknown keys find nothing.
+    assert market.job_key("google:1") == intern.key
+    assert market.job_detail(entries, "0" * 12, date(2026, 12, 8)) is None
+    # Past that day it is gone, even before the daily clean-up deletes it.
+    assert market.job_detail(entries, intern.key, date(2026, 12, 9)) is None
+
+
+@pytest.mark.parametrize(
+    ("title", "kind"),
+    [
+        ("SDE Intern", "INTERN"),
+        ("Data Analyst (Contract)", "CONTRACTOR"),
+        ("Part-time Tutor", "PART_TIME"),
+        ("Software Engineer", None),
+        ("Internal Tools Engineer", None),
+    ],
+)
+def test_employment_type_comes_only_from_the_title(title: str, kind: str | None) -> None:
+    assert market.employment_type_of(title) == kind

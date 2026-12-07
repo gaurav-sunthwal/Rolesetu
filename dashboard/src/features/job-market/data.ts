@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { SITE } from '@/lib/site';
 
-import type { JobMarket, MarketJobPage } from '@/lib/api/types';
+import type { JobMarket, MarketJobDetail, MarketJobPage } from '@/lib/api/types';
 
 const API = z.url().parse(process.env.NEXT_PUBLIC_API_BASE_URL).replace(/\/$/, '');
 
@@ -63,22 +63,36 @@ const marketSchema = z.object({
   ),
 }) satisfies z.ZodType<JobMarket>;
 
+const jobSchema = z.object({
+  key: z.string(),
+  slug: z.string(),
+  title: z.string(),
+  company: z.string(),
+  company_slug: z.string(),
+  location: z.string(),
+  url: z.url(),
+  posted_on: z.string().nullable(),
+  first_seen: z.string(),
+  min_years: z.number().nullable(),
+  max_years: z.number().nullable(),
+});
+
 const jobsSchema = z.object({
   total: z.number().int(),
-  items: z.array(
-    z.object({
-      title: z.string(),
-      company: z.string(),
-      company_slug: z.string(),
-      location: z.string(),
-      url: z.url(),
-      posted_on: z.string().nullable(),
-      first_seen: z.string(),
-      min_years: z.number().nullable(),
-      max_years: z.number().nullable(),
-    }),
-  ),
+  items: z.array(jobSchema),
 }) satisfies z.ZodType<MarketJobPage>;
+
+const jobDetailSchema = jobSchema.extend({
+  description: z.string(),
+  places: z.array(z.string()),
+  city_slugs: z.array(z.string()),
+  role_slug: z.string().nullable(),
+  role_name: z.string().nullable(),
+  fresher: z.boolean(),
+  work_mode: z.enum(['remote', 'hybrid', 'onsite', 'not_stated']),
+  employment_type: z.enum(['FULL_TIME', 'PART_TIME', 'CONTRACTOR', 'INTERN']).nullable(),
+  valid_through: z.string(),
+}) satisfies z.ZodType<MarketJobDetail>;
 
 // A failure is cached briefly, never thrown: an error inside a cached function
 // fails the whole build, even when the caller catches it.
@@ -125,6 +139,37 @@ export async function getMarketJobs(filter: {
   return fetchJobs(query.toString());
 }
 
+const MISSING = 'missing';
+
+/** One job, `MISSING` once it is no longer collected, or null when the API failed. */
+async function fetchJob(key: string): Promise<MarketJobDetail | typeof MISSING | null> {
+  'use cache';
+  let found: MarketJobDetail | typeof MISSING | null = null;
+  try {
+    const response = await fetch(`${API}/api/v1/public/job-market/jobs/${key}`, {
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (response.status === 404 || response.status === 422) found = MISSING;
+    else if (response.ok) found = jobDetailSchema.safeParse(await response.json()).data ?? null;
+  } catch {
+    found = null;
+  }
+  // Shorter than the lists: a job that closed should leave its page within the hour.
+  cacheLife(found ? { stale: 300, revalidate: 3600, expire: 24 * 60 * 60 } : FAILED);
+  return found;
+}
+
+export type JobLookup =
+  { state: 'found'; job: MarketJobDetail } | { state: 'missing' } | { state: 'unavailable' };
+
+/** A brief outage is never taken for "removed": only the API's 404 makes the page 404. */
+export async function getMarketJob(key: string): Promise<JobLookup> {
+  if (!/^[0-9a-f]{12}$/.test(key)) return { state: 'missing' };
+  const found = await fetchJob(key);
+  if (found === MISSING) return { state: 'missing' };
+  return found ? { state: 'found', job: found } : { state: 'unavailable' };
+}
+
 export type MarketRole = JobMarket['roles'][number];
 export type MarketCity = JobMarket['cities'][number];
 
@@ -134,6 +179,7 @@ export const FRESHERS = 'freshers';
 export const skillsPath = (role: string) => `/skills/${role}`;
 export const cityPath = (city: string) => `/jobs/${city}`;
 export const cityRolePath = (city: string, role: string) => `/jobs/${city}/${role}`;
+export const jobPath = (job: { key: string; slug: string }) => `/jobs/view/${job.key}-${job.slug}`;
 export const companySkillsPath = (company: string, role: string) =>
   `/companies/${company}/${role}-skills`;
 

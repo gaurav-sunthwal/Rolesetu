@@ -152,7 +152,7 @@ async function CityRoleJobs({ citySlug, roleSlug }: { citySlug: string; roleSlug
           {role
             ? `${page.jobs} ${role.name} jobs in ${city.name} were posted ${period(market)} on companies’ own careers sites.`
             : `${page.jobs} jobs in ${city.name} posted ${period(market)} ask for no more than a year of experience, or say they are for freshers.`}{' '}
-          Each one opens on the company’s site, where you apply.
+          Open one to read it, then apply on the company’s own site.
           {role && 'fresherJobs' in page && page.fresherJobs
             ? ` ${page.fresherJobs} of them ${isAre(page.fresherJobs)} open to freshers.`
             : ''}

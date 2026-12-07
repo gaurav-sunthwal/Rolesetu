@@ -51,3 +51,4 @@ export type ScoreBoost = Schemas['ScoreBoost'];
 export type JobMarket = Schemas['JobMarket'];
 export type MarketJobPage = Schemas['MarketJobPage'];
 export type MarketJob = Schemas['MarketJob'];
+export type MarketJobDetail = Schemas['MarketJobDetail'];

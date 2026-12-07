@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.session import get_db
@@ -11,6 +11,7 @@ from backend.modules.career_jobs.schemas import (
     CareerCompanyList,
     CareerJobPage,
     JobMarket,
+    MarketJobDetail,
     MarketJobPage,
 )
 from backend.modules.career_jobs.work_mode import WorkMode
@@ -82,3 +83,15 @@ async def list_market_jobs(
     return await service.market_jobs(
         db, city=city, role=role, company=company, freshers=freshers, limit=limit
     )
+
+
+@public_router.get("/jobs/{key}", response_model=MarketJobDetail)
+async def read_market_job(
+    key: Annotated[str, Path(pattern=r"^[0-9a-f]{12}$")],
+    db: AsyncSession = Depends(get_db),
+) -> MarketJobDetail:
+    """404 once the job is no longer collected, so its page drops out of search."""
+    job = await service.market_job(db, key)
+    if job is None:
+        raise HTTPException(status_code=404, detail="This job is no longer listed.")
+    return job

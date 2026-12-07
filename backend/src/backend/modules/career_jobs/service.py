@@ -37,6 +37,7 @@ from backend.modules.career_jobs.schemas import (
     CareerJobPage,
     CareerJobRead,
     JobMarket,
+    MarketJobDetail,
     MarketJobPage,
     PlaceCount,
     ScoreBoost,
@@ -449,3 +450,9 @@ async def market_jobs(
     return market.jobs_page(
         entries, city=city, role=role, company=company, freshers=freshers, limit=limit
     )
+
+
+async def market_job(db: AsyncSession, key: str) -> MarketJobDetail | None:
+    collection = await store.current(db)
+    _, entries = await asyncio.to_thread(market.market_for, collection)
+    return market.job_detail(entries, key, date.today())
