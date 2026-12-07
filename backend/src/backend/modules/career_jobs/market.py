@@ -12,6 +12,7 @@ newer collection is never missed.
 """
 
 import re
+import threading
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -293,6 +294,8 @@ def jobs_page(
 
 # The last built market, for one collection version.
 _built: tuple[int, JobMarket, list[Entry]] | None = None
+# Pages load in parallel threads; one builds the summary while the rest wait for it.
+_building = threading.Lock()
 
 
 def is_stale(collected_at: datetime | None, now: datetime) -> bool:
@@ -301,9 +304,10 @@ def is_stale(collected_at: datetime | None, now: datetime) -> bool:
 
 def market_for(collection: Collection) -> tuple[JobMarket, list[Entry]]:
     global _built
-    if _built is None or _built[0] != collection.version:
-        entries = entries_of(collection)
-        _built = (collection.version, summarise(collection, entries), entries)
+    with _building:
+        if _built is None or _built[0] != collection.version:
+            entries = entries_of(collection)
+            _built = (collection.version, summarise(collection, entries), entries)
     # Staleness depends on today, so it is worked out on every call, not cached.
     stale = is_stale(collection.collected_at, datetime.now(UTC))
     return _built[1].model_copy(update={"stale": stale}), _built[2]

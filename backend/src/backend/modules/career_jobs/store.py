@@ -7,6 +7,8 @@ keep the whole collection in memory between changes: it only has to ask the
 database whether the version moved.
 """
 
+import asyncio
+import time
 import uuid
 from collections.abc import Iterable
 from datetime import date, datetime, timedelta
@@ -64,6 +66,14 @@ class Collection(BaseModel):
 # This server's copy of the collection. Only a hint: it is checked against the
 # database's version before use, so another server's changes are never missed.
 _held: Collection | None = None
+# The version is asked for at most this often, so a burst of page loads (a crawler
+# reading every market page) costs one query, not one each. Writes on this server
+# reset it, so its own changes show at once; another server's show within this long.
+_RECHECK_SECONDS = 60.0
+_checked_at = 0.0
+# One reload at a time: requests arriving while it runs wait for it, instead of
+# each reading every job and holding a connection meanwhile.
+_reload = asyncio.Lock()
 
 
 def _company(row: CareerCompany) -> StoredCompany:
@@ -140,7 +150,18 @@ async def jobs_of(db: AsyncSession, slugs: Iterable[str]) -> list[StoredJob]:
 
 async def current(db: AsyncSession) -> Collection:
     """The whole collection. Read from the database only when it has changed."""
-    global _held
+    global _held, _checked_at
+    if _held is not None and time.monotonic() - _checked_at < _RECHECK_SECONDS:
+        return _held
+    async with _reload:
+        if _held is not None and time.monotonic() - _checked_at < _RECHECK_SECONDS:
+            return _held  # another request reloaded it while this one waited
+        _held = await _read(db)
+        _checked_at = time.monotonic()
+        return _held
+
+
+async def _read(db: AsyncSession) -> Collection:
     collector = await db.scalar(select(CareerCollector).where(CareerCollector.id == _COLLECTOR_ID))
     now_version = collector.version if collector else 0
     if _held is not None and _held.version == now_version:
@@ -152,16 +173,17 @@ async def current(db: AsyncSession) -> Collection:
         select(func.max(CareerCompany.updated_at)).where(CareerCompany.error.is_(None))
     )
     finished = collector.last_finished_at if collector else None
-    _held = Collection(
+    return Collection(
         version=now_version,
         collected_at=max((t for t in (finished, last_read) if t is not None), default=None),
         companies=await companies(db),
         jobs=jobs,
     )
-    return _held
 
 
 async def _bump(db: AsyncSession) -> None:
+    global _checked_at
+    _checked_at = 0.0
     await db.execute(
         update(CareerCollector)
         .where(CareerCollector.id == _COLLECTOR_ID)

@@ -17,11 +17,14 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/rolesetu"
     # Connections one API process keeps open, plus how many more it may open in a burst.
     # Kept small so several processes fit under Neon's connection limit.
-    db_pool_size: int = 5
-    db_max_overflow: int = 5
+    db_pool_size: int = 10
+    db_max_overflow: int = 10
     # A request waiting this long for a free connection fails with an error
     # instead of hanging while the database is overloaded.
     db_pool_timeout_seconds: float = 10.0
+    # Logs every SQL statement with its values. Off unless asked for: it slows
+    # every request and writes user data into the logs.
+    db_echo: bool = False
 
     # Firebase Auth — service account JSON path, used to verify ID tokens
     firebase_service_account_path: str | None = None

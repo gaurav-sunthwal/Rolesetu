@@ -1,9 +1,11 @@
 """Saving collected jobs to the database, the collector's lease, and the
 limits on what a user can ask the server to read."""
 
+import asyncio
 import uuid
 from collections.abc import AsyncGenerator
 from datetime import date, timedelta
+from unittest.mock import AsyncMock
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -211,3 +213,22 @@ async def test_a_job_listed_twice_in_one_read_is_saved_once(slug: str) -> None:
         await db.commit()
     async with get_sessionmaker()() as db:
         assert sorted(j.id for j in await store.jobs_of(db, [slug])) == [f"{slug}:1", f"{slug}:2"]
+
+
+async def test_a_burst_of_requests_reads_the_collection_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    reads = 0
+
+    async def read(_: object) -> store.Collection:
+        nonlocal reads
+        reads += 1
+        await asyncio.sleep(0.01)  # long enough for the others to arrive meanwhile
+        return store.Collection(version=reads)
+
+    monkeypatch.setattr(store, "_read", read)
+    monkeypatch.setattr(store, "_held", None)
+    collections = await asyncio.gather(*(store.current(None) for _ in range(20)))  # type: ignore[arg-type]
+    assert reads == 1 and all(c is collections[0] for c in collections)
+    await store._bump(AsyncMock())  # a write on this server is seen at once
+    assert (await store.current(None)).version == 2  # type: ignore[arg-type]

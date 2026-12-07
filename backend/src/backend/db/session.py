@@ -41,7 +41,7 @@ def get_engine() -> AsyncEngine:
         max_overflow=settings.db_max_overflow,
         pool_timeout=settings.db_pool_timeout_seconds,
         connect_args=connect_args(settings.database_url),
-        echo=settings.debug,
+        echo=settings.db_echo,
     )
 
 
