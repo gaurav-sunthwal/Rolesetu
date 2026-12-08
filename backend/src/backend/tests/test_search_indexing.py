@@ -1,5 +1,6 @@
 """Telling Google about job pages: what to send, and how its answers are handled. No database."""
 
+import json
 from datetime import date
 
 import httpx
@@ -8,7 +9,7 @@ from tenacity import wait_none
 
 from backend.modules.career_jobs import market
 from backend.modules.career_jobs.store import Collection, StoredJob
-from backend.modules.search_indexing import google_api
+from backend.modules.search_indexing import google_api, indexnow
 from backend.modules.search_indexing.service import (
     DELETED,
     UPDATED,
@@ -104,6 +105,7 @@ async def _publish(*responses: httpx.Response) -> tuple[str | None, int]:
 @pytest.fixture(autouse=True)
 def _no_waiting_between_retries(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(google_api.publish.retry, "wait", wait_none())  # type: ignore[attr-defined]
+    monkeypatch.setattr(indexnow.submit.retry, "wait", wait_none())  # type: ignore[attr-defined]
 
 
 async def test_an_accepted_notice_returns_nothing() -> None:
@@ -126,3 +128,32 @@ async def test_quota_and_permission_errors_stop_the_run() -> None:
         await _publish(httpx.Response(429))
     with pytest.raises(google_api.NotAllowed):
         await _publish(httpx.Response(403, text="Permission denied"))
+
+
+async def _submit(*responses: httpx.Response) -> list[dict[str, object]]:
+    calls = iter(responses)
+    sent: list[dict[str, object]] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content))
+        return next(calls)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
+        await indexnow.submit(client, "k3y", SITE, [f"{SITE}/jobs/view/a", f"{SITE}/jobs/view/b"])
+    return sent
+
+
+async def test_indexnow_sends_the_urls_with_the_sites_host_and_key_file() -> None:
+    [body] = await _submit(httpx.Response(202))
+    assert body == {
+        "host": "rolesetu.tech",
+        "key": "k3y",
+        "keyLocation": f"{SITE}/k3y.txt",
+        "urlList": [f"{SITE}/jobs/view/a", f"{SITE}/jobs/view/b"],
+    }
+
+
+async def test_indexnow_tries_again_when_busy_and_stops_when_refused() -> None:
+    assert len(await _submit(httpx.Response(429), httpx.Response(200))) == 2
+    with pytest.raises(indexnow.Refused):
+        await _submit(httpx.Response(403, text="key not valid"))

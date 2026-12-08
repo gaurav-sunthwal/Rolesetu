@@ -1,4 +1,5 @@
-"""Keeps Google up to date with the job pages, after each job collection.
+"""Keeps Google and IndexNow (Bing and others) up to date with the job pages, after each job
+collection.
 
 New and changed job pages are sent as URL_UPDATED (newest first), pages that
 left the site as URL_DELETED, within Google's daily quota. What was sent is kept
@@ -22,7 +23,8 @@ from backend.db.session import get_sessionmaker
 from backend.modules.career_jobs import market, store
 from backend.modules.career_jobs.market import Entry
 from backend.modules.search_indexing import google_api as google
-from backend.modules.search_indexing.models import IndexingSubmission
+from backend.modules.search_indexing import indexnow
+from backend.modules.search_indexing.models import IndexingSubmission, IndexNowSubmission
 
 logger = logging.getLogger(__name__)
 
@@ -126,22 +128,75 @@ async def _record(db: AsyncSession, notice: Notice, refused: str | None) -> None
     )
 
 
+async def _current_pages(site_url: str) -> list[Page] | None:
+    """The job pages that belong in search now; None while the jobs are stale."""
+    sessions = get_sessionmaker()
+    async with sessions() as db:
+        collection = await store.current(db)
+    # Old jobs may have closed: neither re-sending them nor deleting every page would be right.
+    if market.is_stale(collection.collected_at, datetime.now(UTC)):
+        return None
+    _, entries = await asyncio.to_thread(market.market_for, collection)
+    return pages_of(market.indexable_jobs(entries, date.today()), site_url)
+
+
+async def notify_indexnow() -> None:
+    """Sends every page that changed since the last run, in one call. Empty INDEXNOW_KEY: off."""
+    settings = get_settings()
+    if not settings.indexnow_key:
+        return
+    pages = await _current_pages(settings.site_url)
+    if pages is None:
+        logger.warning("indexnow skipped: the jobs are stale")
+        return
+    sessions = get_sessionmaker()
+    async with sessions() as db:
+        rows = await db.scalars(select(IndexNowSubmission))
+        known = {row.url: Known(row.action, row.content_hash) for row in rows}
+    notices, left = plan(pages, known, indexnow.MAX_URLS)
+    if not notices:
+        return
+    async with httpx.AsyncClient() as client:
+        try:
+            await indexnow.submit(
+                client, settings.indexnow_key, settings.site_url, [n.url for n in notices]
+            )
+        except indexnow.Refused as error:
+            logger.error("indexnow refused the call (is /<key>.txt served?): %s", error)
+            return
+    now = datetime.now(UTC)
+    async with sessions() as db:
+        for notice in notices:
+            statement = pg_insert(IndexNowSubmission).values(
+                url=notice.url, action=notice.action, content_hash=notice.content_hash, sent_at=now
+            )
+            await db.execute(
+                statement.on_conflict_do_update(
+                    index_elements=[IndexNowSubmission.url],
+                    set_={
+                        "action": statement.excluded.action,
+                        "content_hash": statement.excluded.content_hash,
+                        "sent_at": statement.excluded.sent_at,
+                    },
+                )
+            )
+        await db.commit()
+    logger.info("indexnow sent=%d left_for_later=%d", len(notices), left)
+
+
 async def notify_google() -> None:
     """Sends what changed since the last run. Does nothing while GOOGLE_INDEXING_KEY is unset."""
     settings = get_settings()
     if not settings.google_indexing_key:
         logger.info("google indexing off: GOOGLE_INDEXING_KEY is not set")
         return
-    sessions = get_sessionmaker()
-    async with sessions() as db:
-        collection = await store.current(db)
-        known, used = await _known(db)
-    # Old jobs may have closed: neither re-sending them nor deleting every page would be right.
-    if market.is_stale(collection.collected_at, datetime.now(UTC)):
+    pages = await _current_pages(settings.site_url)
+    if pages is None:
         logger.warning("google indexing skipped: the jobs are stale")
         return
-    _, entries = await asyncio.to_thread(market.market_for, collection)
-    pages = pages_of(market.indexable_jobs(entries, date.today()), settings.site_url)
+    sessions = get_sessionmaker()
+    async with sessions() as db:
+        known, used = await _known(db)
     notices, left = plan(pages, known, settings.indexing_daily_limit - used)
     if not notices:
         logger.info("google indexing: nothing to send (left for later=%d)", left)

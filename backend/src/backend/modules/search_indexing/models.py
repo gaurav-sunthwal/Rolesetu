@@ -22,3 +22,16 @@ class IndexingSubmission(Base):
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     # Google's reason when it refused this URL; None when accepted.
     error: Mapped[str | None] = mapped_column(String(200), default=None)
+
+
+class IndexNowSubmission(Base):
+    """The last notice IndexNow accepted for one page. Its own table: Google's daily
+    quota holds Google back, and Bing should not wait for it."""
+
+    __tablename__ = "indexnow_submissions"
+
+    url: Mapped[str] = mapped_column(String(500), primary_key=True)
+    # "URL_UPDATED" or "URL_DELETED", as for Google.
+    action: Mapped[str] = mapped_column(String(20))
+    content_hash: Mapped[str | None] = mapped_column(String(64), default=None)
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -13,7 +13,7 @@ from datetime import timedelta
 from backend.db.session import get_sessionmaker
 from backend.modules.career_jobs import store, trends
 from backend.modules.career_jobs.collect import collect, current_audience, everyone_to_read
-from backend.modules.search_indexing.service import notify_google
+from backend.modules.search_indexing.service import notify_google, notify_indexnow
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +66,10 @@ async def run_if_due() -> bool:
         await notify_google()
     except Exception:  # Google being down must not fail a good collection.
         logger.exception("google indexing failed")
+    try:
+        await notify_indexnow()
+    except Exception:  # Same: the pages wait for the next run.
+        logger.exception("indexnow failed")
     return True
 
 
