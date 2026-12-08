@@ -679,9 +679,9 @@ async def traffic_report(
     daily = {
         since + timedelta(days=i): TrafficDay(day=since + timedelta(days=i)) for i in range(days)
     }
-    for day, channel, n in found["daily"]:
-        if day in daily:
-            setattr(daily[day], CHANNEL_FIELD.get(channel, "referral"), n)
+    for on, channel, n in found["daily"]:
+        if on in daily:
+            setattr(daily[on], CHANNEL_FIELD.get(channel, "referral"), n)
 
     # Sign-ups go through the same sorting as visits, so "x" or "chatgpt.com" on an
     # account lines up with the visits it came from.
@@ -734,7 +734,7 @@ async def traffic_report(
         day=day,
         visitors=visitors,
         previous_visitors=sum(previous.values()),
-        today=sum(n for day, _, n in found["daily"] if day == today),
+        today=sum(n for on, _, n in found["daily"] if on == today),
         signups=sum(row.signups for row in sources),
         daily=list(daily.values()),
         sources=sources,
