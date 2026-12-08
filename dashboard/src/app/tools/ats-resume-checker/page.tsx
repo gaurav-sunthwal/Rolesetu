@@ -10,9 +10,9 @@ import { AnnotatedResume } from '@/features/ats-check/components/annotated-resum
 import { AtsForm } from '@/features/ats-check/components/ats-checker';
 import { absoluteUrl, SITE } from '@/lib/site';
 
-const TITLE = 'Free ATS resume checker: get your resume score in seconds';
+const TITLE = 'Free ATS score checker: check your resume’s ATS score in seconds';
 const DESCRIPTION =
-  'Upload your resume for a free ATS score out of 100: 14 checks an applicant tracking system and a recruiter care about, the exact lines to fix, and the skills it will find. No sign-in, nothing stored.';
+  'Check your resume’s ATS score free: a score out of 100 from 14 checks, the exact lines to fix and the skills an ATS will find. A free ATS resume checker, no sign-in, nothing stored.';
 
 // What the checker looks at, with the points each group is worth (backend ats_check.service).
 const CHECKS = [
@@ -33,6 +33,12 @@ const CHECKS = [
     'Email, phone and LinkedIn as plain text, standard section headings, and dates on every role.',
   ],
   ['Skills', 10, 'Skills an ATS can find, named inside your bullets, not only in a skills list.'],
+] as const;
+
+const SCORE_BANDS = [
+  ['80–100', 'Ready to send', 'Reads cleanly and most bullets show measured results.'],
+  ['60–79', 'A few fixes away', 'It will be read, but weak or unmeasured lines hold it back.'],
+  ['0–59', 'Needs work', 'Fix the failed checks before you apply anywhere.'],
 ] as const;
 
 const FRIENDLY = [
@@ -64,7 +70,7 @@ const FRIENDLY = [
 
 const FAQS: Faq[] = [
   {
-    question: 'What is an ATS resume checker?',
+    question: 'What is an ATS resume checker or ATS score checker?',
     answer:
       'An applicant tracking system (ATS) is the software companies use to collect, read and search applications. This checker reads your resume the way an ATS does and scores how well it will be parsed and found, with the exact lines to fix.',
   },
@@ -122,7 +128,7 @@ export default function Page() {
     <PublicPage
       trail={[
         { name: 'Home', path: '/' },
-        { name: 'ATS resume checker', path: ATS_CHECKER_PATH },
+        { name: 'ATS score checker', path: ATS_CHECKER_PATH },
       ]}
       data={[
         {
@@ -142,11 +148,11 @@ export default function Page() {
     >
       <section className={`${GUTTER} pt-8 pb-16`}>
         <Display as="h1" className="max-w-3xl sm:text-6xl">
-          Free ATS resume checker
+          Free ATS score checker for your resume
         </Display>
         <p className="text-muted-foreground mt-6 max-w-2xl text-lg text-pretty">
-          See your resume the way an applicant tracking system does. Get a free resume score out of
-          100, every check it passed, and the exact lines to fix to make it ATS friendly.
+          Check your resume’s ATS score the way an applicant tracking system reads it: a score out
+          of 100, every check it passed, and the exact lines to fix to make it ATS friendly.
         </p>
         <div className="mt-12 grid items-center gap-16 lg:grid-cols-2 lg:gap-12">
           <AtsForm />
@@ -154,6 +160,42 @@ export default function Page() {
             <AnnotatedResume notesRight />
           </div>
         </div>
+      </section>
+
+      <section
+        className={`${GUTTER} border-t border-dashed py-16`}
+        aria-labelledby="ats-score-title"
+      >
+        <h2 id="ats-score-title" className="text-2xl font-medium tracking-tight">
+          What is an ATS score?
+        </h2>
+        <div className="text-muted-foreground mt-3 max-w-2xl space-y-4 text-pretty">
+          <p>
+            An ATS score estimates how well an applicant tracking system will read your resume, and
+            how strong it looks to the recruiter who searches it. Workday, Greenhouse, Lever and
+            other systems don’t publish one number; checkers like this one score the things those
+            systems and recruiters depend on: clean sections, contact details, dates, skills by
+            name, and bullets that show results.
+          </p>
+          <p>
+            This ATS score checker works from your resume alone, so you can use it before you have a
+            job in mind. Every point is tied to a check, and every lost point names the line that
+            cost it.
+          </p>
+        </div>
+        <dl className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
+          {SCORE_BANDS.map(([range, label, meaning]) => (
+            <div key={range} className="rounded-2xl border p-5">
+              <dt className="flex items-baseline justify-between gap-3">
+                <span className="font-medium">{label}</span>
+                <span className="text-muted-foreground font-mono text-sm tabular-nums">
+                  {range}
+                </span>
+              </dt>
+              <dd className="text-muted-foreground mt-2 text-sm text-pretty">{meaning}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section

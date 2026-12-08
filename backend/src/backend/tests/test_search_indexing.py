@@ -18,6 +18,7 @@ from backend.modules.search_indexing.service import (
     Page,
     pages_of,
     plan,
+    site_pages,
 )
 
 SITE = "https://rolesetu.tech"
@@ -157,3 +158,13 @@ async def test_indexnow_tries_again_when_busy_and_stops_when_refused() -> None:
     assert len(await _submit(httpx.Response(429), httpx.Response(200))) == 2
     with pytest.raises(indexnow.Refused):
         await _submit(httpx.Response(403, text="key not valid"))
+
+
+def test_site_pages_are_resent_only_when_their_version_changes() -> None:
+    pages = site_pages(SITE + "/")
+    assert f"{SITE}/tools/ats-resume-checker" in {page.url for page in pages}
+    known = {page.url: Known(UPDATED, page.content_hash) for page in pages}
+    assert plan(pages, known, budget=200) == ([], 0)
+    bumped = [Page(pages[0].url, "2099-01-01"), *pages[1:]]
+    notices, _ = plan(bumped, known, budget=200)
+    assert [notice.url for notice in notices] == [pages[0].url]

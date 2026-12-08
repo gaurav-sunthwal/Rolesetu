@@ -291,9 +291,66 @@ const POSTS: BlogPost[] = [
       {
         type: 'p',
         text:
-          'The [free ATS resume checker](' +
+          'Start with the [free ATS score checker](' +
           ATS_CHECKER_PATH +
-          ') reads the job’s skills and shows which ones your resume proves and which are missing, without signing in. With a free Rolesetu account, the [match score](/features/job-match-score) does the same for any job you open and points at the exact line that proves each skill. Practise on real postings from [company careers sites](/jobs).',
+          '), no sign-in: it shows which skills your resume proves in its bullets and which it only lists. With a free Rolesetu account, the [match score](/features/job-match-score) compares your resume with any job you open and points at the exact line that proves each skill. Practise on real postings from [company careers sites](/jobs).',
+      },
+    ],
+  },
+  {
+    slug: 'what-is-a-good-ats-score',
+    title: 'What is a good ATS score? Why ATS checkers give different numbers',
+    description:
+      'How ATS resume checkers score a resume, what score to aim for, why two checkers disagree, and the fixes that raise your ATS score the most.',
+    published: '2026-12-09',
+    updated: '2026-12-09',
+    draft: true,
+    blocks: [
+      {
+        type: 'p',
+        text: 'You upload your resume to two ATS checkers and get 82 from one and 54 from the other. Neither is broken. There is no official ATS score: Workday, Greenhouse and Lever don’t give your resume a number. An ATS score is a checker’s estimate of two things, how cleanly a tracking system will read your resume, and how strong it looks to the recruiter who searches it.',
+      },
+      { type: 'h2', text: 'What a good ATS score is' },
+      {
+        type: 'ul',
+        items: [
+          '80 or more: ready to send. Your resume reads cleanly and most bullets show measured results.',
+          '60 to 79: a few fixes away. It will be read, but weak or unmeasured lines hold it back.',
+          'Under 60: fix the failed checks before you apply anywhere.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Most established checkers draw the line for a strong resume around 80 to 85. A first draft rarely starts there, and that is fine: the score is a to-do list, not a verdict.',
+      },
+      { type: 'h2', text: 'Why checkers give different scores' },
+      {
+        type: 'p',
+        text: 'Each checker weighs different things. A lenient one gives most of its points for having an email, a phone number and the usual section headings, which almost every resume has, so almost every resume scores 75 or more. A strict one earns most of its points line by line: does each bullet start with an action, carry a number, stay under 25 words, and describe a result rather than a duty. The same resume can land 30 points apart.',
+      },
+      {
+        type: 'p',
+        text: 'Some checkers also compare your resume with a job description, which is a different question: how well you match one job, not how well your resume reads. Know which one you are looking at.',
+      },
+      { type: 'h2', text: 'The fixes that raise an ATS score the most' },
+      {
+        type: 'ul',
+        items: [
+          'Put a number in every bullet that can carry one: users, requests a day, time saved, team size, percentage change.',
+          'Open every bullet with what you did: “Built”, “Led”, “Reduced”, not “Responsible for” or “Worked on”.',
+          'Keep bullets under 25 words and give each role 2 to 6 of them.',
+          'Name your tools inside your bullets, not only in the skills list: “Built the billing API in FastAPI”.',
+          'Cut “I”, “my”, clichés like “team player” and filler like “various” or “successfully”.',
+          'Use plain headings (Experience, Projects, Education, Skills) and put your email, phone and LinkedIn in the page body.',
+        ],
+      },
+      { type: 'h2', text: 'Check your own ATS score' },
+      {
+        type: 'p',
+        text:
+          'The [free ATS score checker](' +
+          ATS_CHECKER_PATH +
+          ') scores your resume out of 100 on 14 checks, shows the points behind each one, and underlines the exact lines that cost you. No sign-in, and your resume is never stored. If you want the fixes made for you, the [Rolesetu resume editor](/features/resume-editor) rewrites the weak lines in your own PDF and asks you for the numbers instead of making them up.',
       },
     ],
   },

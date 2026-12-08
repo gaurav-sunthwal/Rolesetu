@@ -1073,7 +1073,7 @@ export const ATS_REPORT_PATH = '/tools/ats-resume-checker/result';
 /** The free tool, listed beside the features wherever they are. */
 export const ATS_TOOL = {
   href: ATS_CHECKER_PATH,
-  name: 'Free ATS resume checker',
+  name: 'Free ATS score checker',
   summary:
     'Get an ATS score out of 100 from your resume alone, with the exact lines to fix. No sign-in.',
 };

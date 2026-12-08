@@ -52,6 +52,24 @@ class Notice:
     content_hash: str | None
 
 
+# Pages besides the jobs, for IndexNow only (Google's Indexing API takes job
+# pages alone). Bump a page's version when its content changes, to resend it.
+SITE_PAGES = {
+    "/": "2026-12-09",
+    "/tools/ats-resume-checker": "2026-12-09",
+    "/features": "2026-12-09",
+    "/features/resume-editor": "2026-12-09",
+    "/features/resume-keyword-match": "2026-12-09",
+    "/features/job-match-score": "2026-12-09",
+    "/faq": "2026-12-09",
+}
+
+
+def site_pages(site_url: str) -> list[Page]:
+    root = site_url.rstrip("/")
+    return [Page(f"{root}{path}", version) for path, version in SITE_PAGES.items()]
+
+
 def job_url(site_url: str, entry: Entry) -> str:
     # The same address the website gives the page (jobPath in the dashboard).
     return f"{site_url.rstrip('/')}/jobs/view/{entry.key}-{market.job_slug(entry)}"
@@ -145,14 +163,18 @@ async def notify_indexnow() -> None:
     settings = get_settings()
     if not settings.indexnow_key:
         return
-    pages = await _current_pages(settings.site_url)
-    if pages is None:
-        logger.warning("indexnow skipped: the jobs are stale")
-        return
+    site = site_pages(settings.site_url)
+    jobs = await _current_pages(settings.site_url)
     sessions = get_sessionmaker()
     async with sessions() as db:
         rows = await db.scalars(select(IndexNowSubmission))
         known = {row.url: Known(row.action, row.content_hash) for row in rows}
+    if jobs is None:
+        # Stale jobs: send only the site pages, and judge only them, so no job is called gone.
+        logger.warning("indexnow: the jobs are stale, sending site pages only")
+        site_urls = {page.url for page in site}
+        known = {url: seen for url, seen in known.items() if url in site_urls}
+    pages = site + (jobs or [])
     notices, left = plan(pages, known, indexnow.MAX_URLS)
     if not notices:
         return
