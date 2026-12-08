@@ -133,7 +133,9 @@ jobs:
       # marked sensitive in Vercel (BACKEND_ORIGIN) are only readable by Vercel's
       # own builds, so a build in CI would get them empty and fail.
       - name: Deploy
-        run: vercel deploy --prod --yes --token="$VERCEL_TOKEN"
+        # --force skips Vercel's build cache: on 2026-12-09 a cached build shipped the
+        # new layout with the old stylesheet (font variable gone, pages fell back to serif).
+        run: vercel deploy --prod --yes --force --token="$VERCEL_TOKEN"
 
       - name: Check the site answers
         run: |
