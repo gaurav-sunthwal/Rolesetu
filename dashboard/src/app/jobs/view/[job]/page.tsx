@@ -1,11 +1,15 @@
-import { ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { PublicPage } from '@/components/landing/public-page';
-import { MatchJobButton } from '@/features/job-market/match-job-button';
-import { buttonVariants } from '@/components/ui/button';
+import { GUTTER, PublicPage } from '@/components/landing/public-page';
+import {
+  ApplyButton,
+  JobFitBreakdown,
+  JobFitPanel,
+  ShareButton,
+  type PageJob,
+} from '@/features/job-market/job-fit';
 import {
   experience,
   FitCheckCta,
@@ -31,10 +35,43 @@ import {
 } from '@/features/job-market/data';
 import type { JobMarket, MarketJobDetail } from '@/lib/api/types';
 import { SITE } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
 type Props = { params: Promise<{ job: string }> };
 
 const REMOTE = 'Remote';
+
+// Google asks for the region in a job's address; one per city in the backend's places.py.
+const STATE_OF: Record<string, string> = {
+  Bengaluru: 'Karnataka',
+  Mysuru: 'Karnataka',
+  Mangaluru: 'Karnataka',
+  Hyderabad: 'Telangana',
+  Pune: 'Maharashtra',
+  Mumbai: 'Maharashtra',
+  'Navi Mumbai': 'Maharashtra',
+  Nagpur: 'Maharashtra',
+  Chennai: 'Tamil Nadu',
+  Coimbatore: 'Tamil Nadu',
+  Gurugram: 'Haryana',
+  Noida: 'Uttar Pradesh',
+  Lucknow: 'Uttar Pradesh',
+  Delhi: 'Delhi',
+  Kolkata: 'West Bengal',
+  Ahmedabad: 'Gujarat',
+  Gandhinagar: 'Gujarat',
+  Vadodara: 'Gujarat',
+  Surat: 'Gujarat',
+  Jaipur: 'Rajasthan',
+  Kochi: 'Kerala',
+  Thiruvananthapuram: 'Kerala',
+  Chandigarh: 'Chandigarh',
+  Mohali: 'Punjab',
+  Indore: 'Madhya Pradesh',
+  Bhopal: 'Madhya Pradesh',
+  Bhubaneswar: 'Odisha',
+  Visakhapatnam: 'Andhra Pradesh',
+};
 
 const keyOf = (param: string) => param.slice(0, 12);
 
@@ -98,6 +135,7 @@ function jobPosting(job: MarketJobDetail) {
     validThrough: `${job.valid_through}T23:59:59+05:30`,
     hiringOrganization: { '@type': 'Organization', name: job.company },
     directApply: false,
+    ...(job.skills.length ? { skills: job.skills.join(', ') } : {}),
     ...(job.employment_type ? { employmentType: job.employment_type } : {}),
     ...(cities.length || !remote
       ? {
@@ -106,6 +144,7 @@ function jobPosting(job: MarketJobDetail) {
             address: {
               '@type': 'PostalAddress',
               ...(city ? { addressLocality: city } : {}),
+              ...(city && STATE_OF[city] ? { addressRegion: STATE_OF[city] } : {}),
               addressCountry: 'IN',
             },
           })),
@@ -191,6 +230,15 @@ async function JobPage({ jobKey }: { jobKey: string }) {
   const cityName = job.places.find((place) => place !== REMOTE);
   const years = experience(job);
   const links = market ? related(market, job) : [];
+  const pageJob: PageJob = {
+    key: job.key,
+    path,
+    url: job.url,
+    title: job.title,
+    company: job.company,
+    location: job.location,
+    skills: job.skills,
+  };
   const facts = [
     ['Company', job.company],
     ['Location', job.location],
@@ -210,64 +258,69 @@ async function JobPage({ jobKey }: { jobKey: string }) {
       ]}
       data={indexable(market, job) ? [jobPosting(job)] : []}
     >
-      <Hero title={job.title}>
-        <p>
-          {job.company} · {job.location}
-        </p>
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <a
-            href={job.url}
-            target="_blank"
-            rel="noopener nofollow"
-            className={buttonVariants({ size: 'lg' })}
-          >
-            Apply on company site
-            <ExternalLink aria-hidden className="size-4" />
-            <span className="sr-only">(opens {job.company}’s careers site)</span>
-          </a>
-          <MatchJobButton url={job.url} variant="outline">
-            Check your fit
-          </MatchJobButton>
-        </div>
-      </Hero>
-
-      {job.skills.length ? (
-        <Section title="Skills this job asks for">
-          <ul className="flex max-w-3xl flex-wrap gap-2">
-            {job.skills.map((skill) => (
-              <li key={skill} className="bg-card rounded-full border px-3 py-1 text-sm font-medium">
-                {skill}
-              </li>
-            ))}
-          </ul>
-          <div className="bg-muted/40 mt-8 max-w-3xl rounded-2xl border p-5 sm:p-6">
-            <p className="font-medium">Which of these do you already have?</p>
-            <p className="text-muted-foreground mt-2 text-pretty">
-              Sign in free and add your resume. Each skill is marked strong, partial or missing,
-              with the line from your resume that proves it, and you get a match score for this job.
+      {/* The job on the left; the visitor's match beside it, in view while they read.
+          On phones the match comes right after the title. Sections keep the grid's gutter. */}
+      <div
+        className={cn(
+          GUTTER,
+          'grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-12 xl:grid-cols-[minmax(0,1fr)_24rem]',
+          '[&_section]:px-0 sm:[&_section]:px-0 lg:[&_section]:px-0',
+        )}
+      >
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <Hero title={job.title}>
+            <p>
+              {job.company} · {job.location}
             </p>
-            <div className="mt-5">
-              <MatchJobButton url={job.url}>See your match for this job</MatchJobButton>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <ApplyButton job={pageJob} />
+              <ShareButton job={pageJob} />
             </div>
+          </Hero>
+        </div>
+        <aside className="pb-12 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-8 lg:pb-16">
+          <div className="lg:sticky lg:top-24">
+            <JobFitPanel job={pageJob} />
           </div>
-        </Section>
-      ) : null}
+        </aside>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          {job.skills.length ? (
+            <Section title="Skills this job asks for">
+              <ul className="flex max-w-3xl flex-wrap gap-2">
+                {job.skills.map((skill) => (
+                  <li
+                    key={skill}
+                    className="bg-card rounded-full border px-3 py-1 text-sm font-medium"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
 
-      <Section title="About this job">
-        <dl className="grid max-w-3xl gap-x-8 gap-y-4 sm:grid-cols-2">
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-muted-foreground text-sm">{label}</dt>
-              <dd className="mt-1 font-medium">{value}</dd>
+          <JobFitBreakdown job={pageJob} />
+
+          <Section title="About this job">
+            <dl className="grid max-w-3xl gap-x-8 gap-y-4 sm:grid-cols-2">
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-muted-foreground text-sm">{label}</dt>
+                  <dd className="mt-1 font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-10 max-w-3xl text-pretty whitespace-pre-line">{job.description}</div>
+            <p className="text-muted-foreground mt-8 max-w-3xl text-sm">
+              Copied from {job.company}’s careers site, where you apply. Listed here until{' '}
+              {formatDay(job.valid_through)} unless the company takes it down sooner.
+            </p>
+            <div className="mt-6">
+              <ApplyButton job={pageJob} />
             </div>
-          ))}
-        </dl>
-        <div className="mt-10 max-w-3xl text-pretty whitespace-pre-line">{job.description}</div>
-        <p className="text-muted-foreground mt-8 max-w-3xl text-sm">
-          Copied from {job.company}’s careers site, where you apply. Listed here until{' '}
-          {formatDay(job.valid_through)} unless the company takes it down sooner.
-        </p>
-      </Section>
+          </Section>
+        </div>
+      </div>
 
       {links.length ? (
         <Section title="Similar jobs and skills">

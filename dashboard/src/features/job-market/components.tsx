@@ -6,7 +6,10 @@ import { Display } from '@/components/brand/primitives';
 import { LandingCta } from '@/components/landing/landing-cta';
 import { GUTTER } from '@/components/landing/public-page';
 import { featurePath } from '@/content/marketing';
-import { formatDay, jobPath, period } from '@/features/job-market/data';
+import { period } from '@/features/job-market/data';
+import { experience, formatDay, jobPath } from '@/features/job-market/paths';
+
+export { experience };
 import type { JobMarket, MarketJob } from '@/lib/api/types';
 import { cn } from '@/lib/utils';
 
@@ -63,14 +66,6 @@ export function SkillTable({ skills, total }: { skills: SkillCount[]; total: num
       </table>
     </div>
   );
-}
-
-export function experience(job: Pick<MarketJob, 'min_years' | 'max_years'>): string | null {
-  if (job.min_years === null) return null;
-  if (job.max_years !== null && job.max_years !== job.min_years) {
-    return `${job.min_years}–${job.max_years} years`;
-  }
-  return job.min_years === 0 ? 'Freshers' : `${job.min_years}+ years`;
 }
 
 /** Jobs, each opening its own page on this site. */

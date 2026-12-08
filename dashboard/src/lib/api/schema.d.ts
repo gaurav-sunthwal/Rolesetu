@@ -257,6 +257,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/career-jobs/jobs/{key}/fit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Job Fit
+     * @description The signed-in user's score for one job page; free, scored in code.
+     */
+    get: operations['read_job_fit_api_v1_career_jobs_jobs__key__fit_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/public/job-market': {
     parameters: {
       query?: never;
@@ -3811,13 +3831,18 @@ export interface components {
        * Fit
        * @enum {string}
        */
-      fit: 'fits' | 'stretch' | 'not_stated';
+      fit: 'fits' | 'stretch' | 'not_stated' | 'over' | 'under';
       /** Fit Note */
       fit_note: string;
       /** Skill Results */
       skill_results: components['schemas']['SkillResult'][];
       /** Score Boosts */
       score_boosts: components['schemas']['ScoreBoost'][];
+      /**
+       * Key
+       * @description The job's page on the website and in the dashboard.
+       */
+      readonly key: string;
     };
     /**
      * ChangeRead
@@ -7945,6 +7970,37 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['CareerJobPage'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_job_fit_api_v1_career_jobs_jobs__key__fit_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CareerJobRead'];
         };
       };
       /** @description Validation Error */

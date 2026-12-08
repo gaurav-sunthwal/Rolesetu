@@ -16,7 +16,7 @@ OPEN_RANGE_YEARS = 3.0
 # "Freshers welcome" with no upper number: for people with up to this much.
 FRESHER_CEILING_YEARS = 2.0
 
-FitKind = Literal["fits", "stretch", "not_stated"]
+FitKind = Literal["fits", "stretch", "not_stated", "over", "under"]
 
 
 @dataclass(frozen=True)
@@ -70,3 +70,12 @@ def fit_for(
             f"A stretch: asks for {wanted} and you have {have}. Worth applying if your skills fit.",
         )
     return None
+
+
+def outside_fit(candidate_years: float, *, min_years: float, max_years: float | None) -> Fit:
+    """For a job fit_for leaves out, opened on its own page: says which way it misses."""
+    have = "no work experience yet" if candidate_years <= 0 else f"about {_years(candidate_years)}"
+    wanted = _asks(max(min_years, 0.0), max_years)
+    if candidate_years < min_years:
+        return Fit("under", f"Asks for {wanted}; you have {have}.")
+    return Fit("over", f"Asks for {wanted}; you have {have}, more than it wants.")

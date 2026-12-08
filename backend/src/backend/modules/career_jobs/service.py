@@ -25,11 +25,16 @@ from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.core.exceptions import NotFoundError, RateLimitedError, ValidationFailedError
+from backend.core.exceptions import (
+    ConflictError,
+    NotFoundError,
+    RateLimitedError,
+    ValidationFailedError,
+)
 from backend.modules.career_jobs import market, rankings, store, trends
 from backend.modules.career_jobs.collect import DAYS, catalog_companies, collect
 from backend.modules.career_jobs.detect import detect_source
-from backend.modules.career_jobs.fit import fit_for
+from backend.modules.career_jobs.fit import fit_for, outside_fit
 from backend.modules.career_jobs.places import REMOTE
 from backend.modules.career_jobs.rankings import Scored, scored_of
 from backend.modules.career_jobs.repository import load_audience, same_job, tracked_urls
@@ -213,7 +218,11 @@ def candidate_years_of(profile: ProfileRead) -> float:
     return scoring.years_of_experience(periods, datetime.now(UTC).date())
 
 
-def _score(profile: ProfileRead, job: StoredJob, candidate_years: float) -> CareerJobRead | None:
+def _score(
+    profile: ProfileRead, job: StoredJob, candidate_years: float, *, keep_over: bool = False
+) -> CareerJobRead | None:
+    """None when the user's experience is well outside what the job wants, unless
+    `keep_over`: a list leaves those jobs out, but a job's own page still scores it."""
     fit = fit_for(
         candidate_years,
         min_years=job.min_years,
@@ -221,7 +230,10 @@ def _score(profile: ProfileRead, job: StoredJob, candidate_years: float) -> Care
         source=job.experience_source,
     )
     if fit is None:
-        return None
+        # fit_for only leaves out jobs that state their experience, so min_years is set.
+        if not keep_over or job.min_years is None:
+            return None
+        fit = outside_fit(candidate_years, min_years=job.min_years, max_years=job.max_years)
     found = score_locally(profile, job.description, url=job.url)
     results = [
         SkillResult(
@@ -521,6 +533,25 @@ async def market_job(db: AsyncSession, key: str) -> MarketJobDetail:
     if job is None:
         raise NotFoundError("This job is no longer listed.")
     return job
+
+
+async def job_fit(db: AsyncSession, *, user_id: uuid.UUID, key: str) -> CareerJobRead:
+    """The user's score for one collected job, for its public page. Code only, no model call."""
+    profile = await get_profile(db, user_id=user_id)
+    # 409, so the page asks for a resume instead of showing every skill as missing.
+    if profile.version == 0:
+        raise ConflictError("Add your resume to see your score for this job.")
+    collection = await store.current(db)
+    _, entries = await asyncio.to_thread(market.market_for, collection)
+    entry = next((item for item in entries if item.key == key), None)
+    if entry is None:
+        raise NotFoundError("This job is no longer listed.")
+    scored = await asyncio.to_thread(
+        _score, profile, entry.job, candidate_years_of(profile), keep_over=True
+    )
+    if scored is None:  # Never: keep_over always scores. Here for the type checker.
+        raise NotFoundError("This job is no longer listed.")
+    return scored.model_copy(update={"company": entry.company})
 
 
 async def market_job_links(db: AsyncSession) -> list[MarketJobLink]:

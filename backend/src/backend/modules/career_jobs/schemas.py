@@ -1,7 +1,8 @@
+import hashlib
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from backend.modules.career_jobs.fit import FitKind
 from backend.modules.career_jobs.work_mode import WorkMode
@@ -39,6 +40,11 @@ class ScoreBoost(BaseModel):
     points: int
 
 
+def job_key(job_id: str) -> str:
+    """A short, stable id for a job's public page; the stored id can hold any characters."""
+    return hashlib.sha256(job_id.encode()).hexdigest()[:12]
+
+
 class CareerJobRead(BaseModel):
     id: str
     company_slug: str
@@ -59,6 +65,13 @@ class CareerJobRead(BaseModel):
     skill_results: list[SkillResult]
     # Biggest first; empty when no skill would raise the score.
     score_boosts: list[ScoreBoost]
+
+    # Worked out from `id`, not stored, so rankings saved before it existed still load.
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def key(self) -> str:
+        """The job's page on the website and in the dashboard."""
+        return job_key(self.id)
 
 
 class PlaceCount(BaseModel):

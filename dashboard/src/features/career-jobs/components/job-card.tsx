@@ -35,10 +35,12 @@ import type { CareerFit, CareerJob } from '@/lib/api/types';
 import { timeAgo } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-const FIT_META: Record<CareerFit, { label: string; className: string }> = {
+export const FIT_META: Record<CareerFit, { label: string; className: string }> = {
   fits: { label: 'Fits your experience', className: 'bg-success/10 text-success' },
   stretch: { label: 'Stretch: +1 year', className: 'bg-warning/15 text-foreground' },
   not_stated: { label: 'Experience not stated', className: 'bg-secondary text-muted-foreground' },
+  over: { label: 'More experience than asked', className: 'bg-secondary text-muted-foreground' },
+  under: { label: 'Needs more experience', className: 'bg-warning/15 text-foreground' },
 };
 
 const CHIPS_SHOWN = 3;
@@ -209,7 +211,7 @@ export function JobCard({ job }: { job: CareerJob }) {
   }
 
   return (
-    <li className="flex flex-col border-t pt-5">
+    <li className="group relative flex flex-col border-t pt-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{job.company}</p>
@@ -219,14 +221,13 @@ export function JobCard({ job }: { job: CareerJob }) {
       </div>
 
       <h3 className="mt-3 line-clamp-2 leading-snug font-semibold">
-        <a
-          href={job.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:text-primary underline-offset-4 hover:underline"
+        {/* The whole card opens the job in the dashboard; the buttons sit above this link. */}
+        <Link
+          href={`/app/jobs/${job.key}`}
+          className="group-hover:text-primary underline-offset-4 group-hover:underline after:absolute after:inset-0"
         >
           {job.title}
-        </a>
+        </Link>
       </h3>
       <div className="text-muted-foreground mt-1 flex min-w-0 items-center gap-2 text-sm">
         {placesLabel(job) ? (
@@ -266,7 +267,7 @@ export function JobCard({ job }: { job: CareerJob }) {
       </div>
 
       {/* Pushes the actions to the bottom, so cards in a row line up. */}
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+      <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-4">
         <Button
           size="sm"
           className="flex-1"

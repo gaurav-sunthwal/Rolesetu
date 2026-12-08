@@ -508,3 +508,26 @@ async def test_prescoring_scores_only_out_of_date_rankings(
     assert await prescore.prescore() == (1, 0)
     assert set(saved.rows) == {behind}
     assert saved.rows[behind][1] == version
+
+
+def test_a_job_page_scores_a_job_the_user_is_too_senior_for() -> None:
+    profile = _profile(years=12)
+    junior = _job("acme", 1, min_years=0, place="Pune")
+    years = service.candidate_years_of(profile)
+    # The list leaves it out; the job's own page still shows the score, and says why.
+    assert service._score(profile, junior, years) is None
+    scored = service._score(profile, junior, years, keep_over=True)
+    assert scored is not None
+    assert scored.fit == "over"
+    assert scored.score is not None
+
+
+def test_a_job_page_says_when_the_user_has_too_little_experience() -> None:
+    profile = _profile(years=0)
+    senior = _job("acme", 2, min_years=8, place="Pune")
+    years = service.candidate_years_of(profile)
+    assert service._score(profile, senior, years) is None
+    scored = service._score(profile, senior, years, keep_over=True)
+    assert scored is not None
+    assert scored.fit == "under"
+    assert scored.fit_note.startswith("Asks for")

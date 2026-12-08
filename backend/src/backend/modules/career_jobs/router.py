@@ -10,6 +10,7 @@ from backend.modules.career_jobs.schemas import (
     CareerCompanyAdd,
     CareerCompanyList,
     CareerJobPage,
+    CareerJobRead,
     JobMarket,
     MarketJobDetail,
     MarketJobLink,
@@ -67,6 +68,16 @@ async def list_jobs(
         cursor=cursor,
         limit=limit,
     )
+
+
+@router.get("/jobs/{key}/fit", response_model=CareerJobRead)
+async def read_job_fit(
+    key: Annotated[str, Path(pattern=r"^[0-9a-f]{12}$")],
+    user: User = Depends(get_db_user),
+    db: AsyncSession = Depends(get_db),
+) -> CareerJobRead:
+    """The signed-in user's score for one job page; free, scored in code."""
+    return await service.job_fit(db, user_id=user.id, key=key)
 
 
 @public_router.get("", response_model=JobMarket)

@@ -11,7 +11,6 @@ The result is kept per collection version, like the scored lists in
 newer collection is never missed.
 """
 
-import hashlib
 import re
 import threading
 from collections import Counter, defaultdict
@@ -35,6 +34,9 @@ from backend.modules.career_jobs.schemas import (
     MarketJobPage,
     MarketRole,
     SkillCount,
+)
+from backend.modules.career_jobs.schemas import (
+    job_key as job_key,
 )
 from backend.modules.career_jobs.store import KEEP_DAYS, Collection, StoredJob
 from backend.modules.career_jobs.work_mode import work_mode_of
@@ -166,11 +168,6 @@ def skills_named(description: str) -> list[str]:
 
 def skills_in(description: str) -> frozenset[str]:
     return frozenset(skills_named(description))
-
-
-def job_key(job_id: str) -> str:
-    """A short, stable id for a job's public page; the stored id can hold any characters."""
-    return hashlib.sha256(job_id.encode()).hexdigest()[:12]
 
 
 # Only what the title itself says. A description's "full-time" is often boilerplate

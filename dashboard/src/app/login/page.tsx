@@ -63,15 +63,25 @@ function reportAuthError(error: unknown) {
   toast.error(ERROR_MESSAGES[code] ?? 'Something went wrong. Please try again.');
 }
 
+// A public job page (/jobs/view/<key>-<slug>): its visitors come back to it to see their score.
+const JOB_PAGE = /^\/jobs\/view\/[0-9a-f]{12}(-[\w-]+)?$/;
+
+/** The job page that sent the visitor here, if one did. */
+function jobPageToReturnTo(): string | null {
+  const next = new URLSearchParams(window.location.search).get('next');
+  return next && JOB_PAGE.test(next) ? next : null;
+}
+
 /**
  * Where to go once signed in: the job looked up on the landing page, else the
- * page that sent the visitor here, else the dashboard. Only dashboard paths are
- * followed, so a crafted link cannot send anyone off the site.
+ * page that sent the visitor here, else the dashboard. Only dashboard and job
+ * page paths are followed, so a crafted link cannot send anyone off the site.
  */
 function afterSignIn(): string {
   if (readPendingJob()) return '/app/check';
   const next = new URLSearchParams(window.location.search).get('next');
-  return next && /^\/app(\/[\w-]+)*$/.test(next) ? next : '/app';
+  if (next && (/^\/app(\/[\w-]+)*$/.test(next) || JOB_PAGE.test(next))) return next;
+  return '/app';
 }
 
 type Mode = 'start' | 'resume' | 'sign-in' | 'sign-up';
@@ -91,7 +101,9 @@ function LoginFromLink() {
   // in; everyone else starts with their resume. That includes people the
   // extension sent right after install: most of them have no account yet.
   const params = useSearchParams();
-  const returning = params.has('next') && params.get('from') !== 'extension';
+  // A job page's visitors are mostly new: they start with their resume too.
+  const returning =
+    (params.get('next') ?? '').startsWith('/app') && params.get('from') !== 'extension';
   return <Login initialMode={returning ? 'sign-in' : 'start'} />;
 }
 
@@ -200,7 +212,11 @@ function Login({ initialMode }: { initialMode: Mode }) {
       const fromAts = peekSignupResume() === file;
       keepForSignup(null);
       router.replace(
-        fromAts ? FIX_ATS_PATH : isNewUser && !readPendingJob() ? '/app/welcome' : afterSignIn(),
+        fromAts
+          ? FIX_ATS_PATH
+          : isNewUser && !readPendingJob() && !jobPageToReturnTo()
+            ? '/app/welcome'
+            : afterSignIn(),
       );
     } catch (error) {
       toast.error(

@@ -4,6 +4,10 @@ import { z } from 'zod';
 
 import { SITE } from '@/lib/site';
 
+import { formatDay, jobPath } from '@/features/job-market/paths';
+
+export { formatDay, jobPath };
+
 import type { JobMarket, MarketJobDetail, MarketJobLink, MarketJobPage } from '@/lib/api/types';
 
 const API = z.url().parse(process.env.NEXT_PUBLIC_API_BASE_URL).replace(/\/$/, '');
@@ -205,19 +209,9 @@ export const FRESHERS = 'freshers';
 export const skillsPath = (role: string) => `/skills/${role}`;
 export const cityPath = (city: string) => `/jobs/${city}`;
 export const cityRolePath = (city: string, role: string) => `/jobs/${city}/${role}`;
-export const jobPath = (job: { key: string; slug: string }) => `/jobs/view/${job.key}-${job.slug}`;
 export const companyPath = (company: string) => `/companies/${company}`;
 export const companySkillsPath = (company: string, role: string) =>
   `/companies/${company}/${role}-skills`;
-
-export function formatDay(iso: string): string {
-  return new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'Asia/Kolkata',
-  });
-}
 
 /**
  * Whether a page has enough jobs to be indexed. Never while the jobs are stale:

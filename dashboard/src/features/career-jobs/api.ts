@@ -1,5 +1,12 @@
 import { api } from '@/lib/api/client';
-import type { CareerCompany, CareerCompanyList, CareerJobPage, WorkMode } from '@/lib/api/types';
+import type {
+  CareerCompany,
+  CareerCompanyList,
+  CareerJob,
+  CareerJobPage,
+  MarketJobDetail,
+  WorkMode,
+} from '@/lib/api/types';
 
 // Adding a company reads its careers site there and then.
 const ADD_TIMEOUT_MS = 100_000;
@@ -41,5 +48,17 @@ export async function listCareerJobs(
   params.set('limit', String(limit));
   if (cursor) params.set('cursor', cursor);
   const { data } = await api.get<CareerJobPage>('/career-jobs', { params });
+  return data;
+}
+
+/** The signed-in user's score for one public job page (409: no resume yet). */
+export async function getJobFit(key: string): Promise<CareerJob> {
+  const { data } = await api.get<CareerJob>(`/career-jobs/jobs/${key}/fit`);
+  return data;
+}
+
+/** A collected job's full details: the same public data its page on the website shows. */
+export async function getJobDetail(key: string): Promise<MarketJobDetail> {
+  const { data } = await api.get<MarketJobDetail>(`/public/job-market/jobs/${key}`);
   return data;
 }
