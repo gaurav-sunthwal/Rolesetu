@@ -14,10 +14,12 @@ import {
   StatsLoading,
   pill,
   pillRow,
+  td,
+  th,
 } from '@/components/ui';
 import { api, errorMessage, LIVE_REFRESH_MS } from '@/lib/api';
-import { formatDay } from '@/lib/format';
-import type { FeatureReport } from '@/lib/types';
+import { formatDate, formatDay } from '@/lib/format';
+import type { AtsContact, FeatureReport } from '@/lib/types';
 import { useUrlFilter } from '@/lib/url-filter';
 
 const PERIODS = [7, 30, 90] as const;
@@ -29,6 +31,7 @@ const FAILED: Record<string, string> = {
   too_little_text: 'Too little text (scanned or photo PDF)',
   not_a_pdf: 'Not a readable PDF',
   too_large: 'File over 2 MB',
+  not_a_resume: 'Not a resume (no Experience, Education or Skills sections)',
 };
 
 type Series = { key: keyof FeatureReport['daily'][number]; label: string; color: string };
@@ -281,6 +284,113 @@ function JobPages({ report }: { report: FeatureReport }) {
   );
 }
 
+const csvCell = (value: string | number | boolean | null) => {
+  const text = value === null ? '' : String(value);
+  // Quoted, and a leading = + - @ defused, so a name can't run as a spreadsheet formula.
+  return `"${(/^[=+\-@]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
+};
+
+function downloadCsv(rows: AtsContact[]) {
+  const header = [
+    'Name',
+    'Email',
+    'From',
+    'Pro',
+    'Checks',
+    'Last score',
+    'Last check',
+    'Wants tips',
+  ];
+  const lines = rows.map((row) =>
+    [
+      row.name,
+      row.email,
+      row.kind === 'account' ? 'Account' : 'Report email',
+      row.pro,
+      row.checks,
+      row.last_score ?? null,
+      row.last_at,
+      row.wants_tips,
+    ]
+      .map(csvCell)
+      .join(','),
+  );
+  const blob = new Blob([[header.join(','), ...lines].join('\n')], { type: 'text/csv' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `ats-contacts-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function AtsContacts() {
+  const contacts = useQuery({
+    queryKey: ['admin', 'features', 'ats-contacts'],
+    queryFn: () => api<AtsContact[]>('/admin/features/ats-contacts'),
+  });
+  const rows = contacts.data ?? [];
+  const tips = rows.filter((row) => row.wants_tips).length;
+
+  return (
+    <Section
+      title="People who checked their resume"
+      note={`Signed-in users, and visitors who asked for their report by email. Email only the ${n(tips)} who can be emailed (Wants tips); the rest asked for one report.`}
+    >
+      {contacts.isPending ? (
+        <Skeleton className="h-40 w-full" />
+      ) : contacts.isError ? (
+        <ErrorNote message={errorMessage(contacts.error)} onRetry={() => void contacts.refetch()} />
+      ) : rows.length === 0 ? (
+        <Empty>No one yet.</Empty>
+      ) : (
+        <>
+          <button
+            onClick={() => downloadCsv(rows)}
+            className="text-accent mb-3 text-sm hover:underline"
+          >
+            Download CSV ({n(rows.length)})
+          </button>
+          <div className="-mx-5 max-h-[32rem] overflow-auto">
+            <table className="w-full text-sm">
+              <thead className="border-line bg-card sticky top-0 border-b">
+                <tr>
+                  <th className={th}>Name</th>
+                  <th className={th}>Email</th>
+                  <th className={th}>From</th>
+                  <th className={`${th} text-right`}>Checks</th>
+                  <th className={`${th} text-right`}>Last score</th>
+                  <th className={th}>Last check</th>
+                  <th className={th}>Wants tips</th>
+                </tr>
+              </thead>
+              <tbody className="divide-line divide-y">
+                {rows.map((row) => (
+                  <tr key={`${row.kind}-${row.email}`}>
+                    <td className={td}>
+                      {row.name ?? <span className="text-ink-3">–</span>}
+                      {row.pro && <span className="text-accent"> · Pro</span>}
+                    </td>
+                    <td className={`${td} text-ink-2`}>{row.email}</td>
+                    <td className={`${td} text-ink-2`}>
+                      {row.kind === 'account' ? 'Account' : 'Report email'}
+                    </td>
+                    <td className={`${td} text-right tabular-nums`}>{n(row.checks)}</td>
+                    <td className={`${td} text-right tabular-nums`}>{row.last_score ?? '–'}</td>
+                    <td className={`${td} text-ink-2 whitespace-nowrap`}>
+                      {formatDate(row.last_at)}
+                    </td>
+                    <td className={td}>{row.wants_tips ? 'Yes' : 'No'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </Section>
+  );
+}
+
 function Features() {
   const [daysParam, setDays] = useUrlFilter('days');
   const days = PERIODS.find((p) => String(p) === daysParam) ?? 30;
@@ -321,6 +431,7 @@ function Features() {
         <>
           <AtsChecker report={report.data} />
           <JobPages report={report.data} />
+          <AtsContacts />
         </>
       )}
     </div>

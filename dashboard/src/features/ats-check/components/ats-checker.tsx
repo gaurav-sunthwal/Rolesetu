@@ -258,6 +258,10 @@ export function AtsForm({
         >
           <p className="text-sm">Drop your resume here, or</p>
           <div className="mt-4">{uploadButton}</div>
+          <p className="text-muted-foreground mt-3 max-w-xs text-xs">
+            Your resume only, with headings like Experience, Education and Skills. Not a cover
+            letter, certificate or scanned photo.
+          </p>
           {fileErrorText}
           <div className="mt-4">{pasteLink}</div>
           {fileInput}

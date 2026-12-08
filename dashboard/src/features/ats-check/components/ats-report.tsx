@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { ATS_CHECKER_PATH } from '@/content/marketing';
 import {
   type AtsCheck,
@@ -23,6 +22,8 @@ import {
   peekPendingResume,
 } from '@/features/ats-check/pending';
 import { AtsLimitDialog } from '@/features/ats-check/components/limit-dialog';
+import { AtsLoading } from '@/features/ats-check/components/ats-loading';
+import { EmailReport } from '@/features/ats-check/components/email-report';
 import { rememberSignupVia, trackEvent } from '@/features/feature-usage/track';
 import { ScoreArch } from '@/features/matches/components/score-arch';
 import { bandOf } from '@/features/matches/score';
@@ -58,45 +59,30 @@ export function AtsReportPage() {
       if (error instanceof ApiError && error.status === 402) setLimitOpen(true);
     },
   });
-  const started = useRef(false);
-
   useEffect(() => {
-    // Once only, even when React runs effects twice in development, and only once
-    // we know whether the visitor is signed in, which decides whose check it is.
-    if (started.current || loading) return;
-    started.current = true;
+    // Whenever a resume is waiting, not just on first mount: Next keeps this page alive
+    // after it is left, so "Check another resume" comes back to this same instance.
+    // Taking the resume clears it, so React's double effects in development check it
+    // once. Waits until we know whether the visitor is signed in: that decides whose
+    // check it is.
+    if (loading) return;
     const pending = peekPendingResume();
+    if (!pending) return;
     clearPendingResume();
-    if (pending) check.mutate(pending);
+    check.mutate(pending);
   }, [check, loading]);
 
-  const name = nameOf(check.variables);
+  // A resume handed over but not yet sent: show the loader, not the last result.
+  const waiting = peekPendingResume();
+  const name = nameOf(check.variables ?? waiting ?? undefined);
 
-  if (check.isPending) {
-    return (
-      <div role="status" aria-busy="true">
-        <p className="text-muted-foreground text-sm">Reading {name}…</p>
-        <div className="mt-6 grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
-          <div className={cn(PANEL, 'space-y-4 p-6')}>
-            <Skeleton className="mx-auto size-32 rounded-full" />
-            {['80%', '66%', '74%', '58%', '70%', '62%'].map((width) => (
-              <Skeleton key={width} className="h-5" style={{ width }} />
-            ))}
-          </div>
-          <div className={cn(PANEL, 'space-y-4 p-6')}>
-            <Skeleton className="h-7 w-1/3" />
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-16 w-full" />
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (check.isPending || waiting) return <AtsLoading name={name} />;
 
   if (check.data) {
     const input = check.variables;
     const file = input && 'file' in input ? input.file : null;
-    return <Report result={check.data} name={name} file={file} />;
+    // Keyed by the check, so a new resume's report starts with nothing selected.
+    return <Report key={check.submittedAt} result={check.data} name={name} file={file} />;
   }
 
   return (
@@ -308,6 +294,8 @@ function Report({ result, name, file }: { result: AtsCheck; name: string; file: 
               <ArrowRight />
             </Button>
           </section>
+
+          {user ? null : <EmailReport score={result.score} />}
 
           {result.skills.length ? (
             <section className={cn(PANEL, 'p-6')}>

@@ -15,6 +15,7 @@ from backend.db.session import connect_args
 from backend.modules.admin import models as admin_models  # noqa: F401
 from backend.modules.ai_calls import models as ai_calls_models  # noqa: F401
 from backend.modules.applications import models as applications_models  # noqa: F401
+from backend.modules.ats_check import models as ats_check_models  # noqa: F401
 from backend.modules.billing import models as billing_models  # noqa: F401
 from backend.modules.career_jobs import models as career_jobs_models  # noqa: F401
 from backend.modules.credits import models as credits_models  # noqa: F401

@@ -107,7 +107,7 @@ const FAQS: Faq[] = [
   {
     question: 'Is my resume stored?',
     answer:
-      'No. Your resume is read in memory to calculate the score and then discarded. Nothing is saved, and no AI model sees it.',
+      'No. Your resume is read in memory to calculate the score and then discarded, and no AI model sees it. If you ask us to email your report, we keep only the email address (and name) you type.',
   },
   {
     question: 'Is it free?',

@@ -209,6 +209,19 @@
     animation: resume-scan 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 
+  /* A short stretch of the score arch travelling pier to pier while a score is being worked out. */
+  @keyframes ats-arch-search {
+    from {
+      stroke-dashoffset: 18;
+    }
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  .ats-arch-search {
+    animation: ats-arch-search 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+
   /* Details read from a resume arriving one after another. */
   @keyframes pop-in {
     from {

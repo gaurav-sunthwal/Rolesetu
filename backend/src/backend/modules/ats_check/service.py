@@ -11,6 +11,7 @@ resume passes it, and says which lines cost them.
 Everything happens in memory: the resume is never stored.
 """
 
+import asyncio
 import re
 import uuid
 from collections import Counter
@@ -125,6 +126,17 @@ async def _record(who: Checker, action: str, **extra: str | int | None) -> None:
         client_hash=None if who.user_id else who.client_hash,
         **extra,  # type: ignore[arg-type]
     )
+
+
+# Saves that outlive their request; held here so they aren't garbage-collected mid-save.
+_saving: set[asyncio.Task[None]] = set()
+
+
+def _record_later(who: Checker, action: str, **extra: str | int | None) -> None:
+    """Logs a use after the answer has gone out: one database write fewer to wait for."""
+    task = asyncio.create_task(_record(who, action, **extra))
+    _saving.add(task)
+    task.add_done_callback(_saving.discard)
 
 
 async def _limit(who: Checker) -> None:
@@ -585,10 +597,13 @@ async def check(who: Checker, *, pdf: bytes | None, resume_text: str | None) -> 
         except ValidationFailedError:
             await _record(who, "failed", detail="not_a_pdf")
             raise
-    # Counted only once the input is valid, so a mistake doesn't use up a check.
-    await _limit(who)
-
-    text = await resumes_service.resume_text(pdf) if pdf is not None else resume_text or ""
+    # Counted only once the input is valid, so a mistake doesn't use up a check. The
+    # PDF is read while the count is saved: they don't depend on each other.
+    if pdf is not None:
+        _, text = await asyncio.gather(_limit(who), resumes_service.resume_text(pdf))
+    else:
+        await _limit(who)
+        text = resume_text or ""
     if len(text.strip()) < MIN_TEXT_CHARACTERS:
         await _record(who, "failed", detail="too_little_text")
         raise ValidationFailedError(
@@ -597,14 +612,39 @@ async def check(who: Checker, *, pdf: bytes | None, resume_text: str | None) -> 
             "Docs, or paste the text instead."
         )
 
-    result = score(text)
-    await _record(who, "check", detail=kind, score=result.score)
+    resume = _read(text)
+    if not looks_like_resume(resume):
+        await _record(who, "failed", detail="not_a_resume")
+        raise ValidationFailedError(NOT_A_RESUME)
+    result = _score(resume)
+    _record_later(who, "check", detail=kind, score=result.score)
     return result
+
+
+# The sections nearly every resume has; other documents rarely have two of them.
+CORE_SECTIONS = frozenset({"experience", "education", "skills", "projects"})
+NOT_A_RESUME = (
+    "This doesn't look like a resume: we couldn't find sections such as Experience, "
+    "Education, Skills or Projects. Upload your resume as a PDF, or paste its text. If it "
+    "is your resume, give each section a clear heading; an ATS looks for them too."
+)
+
+
+def looks_like_resume(resume: _Resume) -> bool:
+    """Two core sections, or one beside an email or phone number. Measured on real
+    resumes (three or more core sections) against code, invoices and articles (none);
+    the contact rule keeps an oddly laid-out resume from being turned away."""
+    core = len(resume.headings & CORE_SECTIONS)
+    contact = bool(_EMAIL.search(resume.text) or resume.parsed.phone)
+    return core >= 2 or (core == 1 and contact)
 
 
 def score(text: str) -> AtsCheck:
     """The ATS check of a resume's text. Pure code: no model, nothing stored."""
-    resume = _read(text)
+    return _score(_read(text))
+
+
+def _score(resume: _Resume) -> AtsCheck:
     skills_item, skills = _skills(resume)
     checks = [
         _quantified(resume),

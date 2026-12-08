@@ -43,7 +43,8 @@ class AtsUsage(BaseModel):
     average_score: float | None
     from_pdf: int
     from_text: int
-    # Checks that could not run, by why ("too_little_text", "not_a_pdf", "too_large").
+    # Checks that could not run, by why: "too_little_text", "not_a_pdf", "too_large",
+    # "not_a_resume".
     failed: list[Count]
     limit_hits_signed_out: int
     limit_hits_free: int

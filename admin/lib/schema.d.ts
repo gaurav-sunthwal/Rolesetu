@@ -866,6 +866,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/public/ats-check/email-report': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Email Report
+     * @description No sign-in: emails the score to the address typed in and keeps that address,
+     *     with whether its owner asked for tips. 3 a day per visitor.
+     */
+    post: operations['email_report_api_v1_public_ats_check_email_report_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/ats-check': {
     parameters: {
       query?: never;
@@ -1620,6 +1641,27 @@ export interface paths {
      *     each feature brought.
      */
     get: operations['read_feature_report_api_v1_admin_features_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/features/ats-contacts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Ats Contacts
+     * @description Everyone who checked a resume and can be emailed: signed-in users, and visitors
+     *     who asked for their report by email (with whether they want tips).
+     */
+    get: operations['read_ats_contacts_api_v1_admin_features_ats_contacts_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -3651,6 +3693,34 @@ export interface components {
       /** Tips */
       tips: string[];
     };
+    /** AtsContact */
+    AtsContact: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'account' | 'report_email';
+      /** Name */
+      name: string | null;
+      /** Email */
+      email: string;
+      /**
+       * Pro
+       * @default false
+       */
+      pro: boolean;
+      /** Checks */
+      checks: number;
+      /** Last Score */
+      last_score: number | null;
+      /**
+       * Last At
+       * Format: date-time
+       */
+      last_at: string;
+      /** Wants Tips */
+      wants_tips: boolean;
+    };
     /**
      * AtsItem
      * @description One check, worth fixed points.
@@ -3683,6 +3753,34 @@ export interface components {
        * @default []
        */
       examples: string[];
+    };
+    /**
+     * AtsReportEmail
+     * @description 'Email me my report': only what the visitor typed, and the score they saw.
+     */
+    AtsReportEmail: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /** Name */
+      name?: string | null;
+      /** Score */
+      score: number;
+      /**
+       * Tips
+       * @default false
+       */
+      tips: boolean;
+    };
+    /** AtsReportSent */
+    AtsReportSent: {
+      /**
+       * Sent
+       * @default true
+       */
+      sent: boolean;
     };
     /** AtsSkill */
     AtsSkill: {
@@ -9168,6 +9266,39 @@ export interface operations {
       };
     };
   };
+  email_report_api_v1_public_ats_check_email_report_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AtsReportEmail'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AtsReportSent'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   ats_check_signed_in_api_v1_ats_check_post: {
     parameters: {
       query?: never;
@@ -10259,6 +10390,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_ats_contacts_api_v1_admin_features_ats_contacts_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AtsContact'][];
         };
       };
     };

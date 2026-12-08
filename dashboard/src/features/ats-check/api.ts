@@ -35,3 +35,10 @@ export function verdictOf(score: number): string {
   if (score >= 60) return 'A few fixes away';
   return 'Needs work before you apply';
 }
+
+export type AtsReportEmail = components['schemas']['AtsReportEmail'];
+
+/** Signed out: emails the score to the address given and keeps it (3 a day per visitor). */
+export async function emailAtsReport(body: AtsReportEmail): Promise<void> {
+  await api.post('/public/ats-check/email-report', body);
+}

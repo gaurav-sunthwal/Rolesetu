@@ -9,6 +9,7 @@ from backend.core.client_ip import client_ip, hash_ip
 from backend.db.session import get_db
 from backend.modules.admin.dependencies import Admin, get_admin
 from backend.modules.feature_usage import service
+from backend.modules.feature_usage.contacts import AtsContact, ats_contacts
 from backend.modules.feature_usage.report import FeatureReport, feature_report
 from backend.modules.feature_usage.service import ClientEvent
 from backend.modules.throttle import service as throttle
@@ -43,3 +44,13 @@ async def read_feature_report(
     """The Features page: ATS checker and job page use, repeat use and the sign-ups
     each feature brought."""
     return await feature_report(db, days=days)
+
+
+@admin_router.get("/features/ats-contacts", response_model=list[AtsContact])
+async def read_ats_contacts(
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> list[AtsContact]:
+    """Everyone who checked a resume and can be emailed: signed-in users, and visitors
+    who asked for their report by email (with whether they want tips)."""
+    return await ats_contacts(db)

@@ -14,8 +14,9 @@ from httpx import ASGITransport, AsyncClient
 from backend.core import storage
 from backend.core.exceptions import PlanLimitError, RateLimitedError
 from backend.main import app
-from backend.modules.ats_check import service
+from backend.modules.ats_check import leads, service
 from backend.modules.feature_usage import service as usage
+from backend.modules.resumes import service as resumes
 from backend.modules.throttle import service as throttle
 
 URL = "/api/v1/public/ats-check"
@@ -195,3 +196,79 @@ def test_windows_start_on_the_hour_and_the_day() -> None:
     assert throttle.window_start(now, timedelta(minutes=1)) == now.replace(second=0)
     assert throttle.window_start(now, timedelta(hours=1)) == now.replace(minute=0, second=0)
     assert throttle.window_start(now, timedelta(days=1)) == datetime(2026, 12, 8, tzinfo=UTC)
+
+
+INVOICE = (
+    "TAX INVOICE\nInvoice No: 4521\nDate: 12/03/2026\nBill to: Acme Pvt Ltd, Pune\n"
+    "Item Qty Rate Amount\nWeb hosting 1 4,999 4,999\nGST 18% 899\nTotal 5,898\n"
+    "Payment terms: 15 days\nContact: billing@acme.in +91 98765 43210\n"
+) * 2
+CODE = (Path(service.__file__)).read_text()[:3000]
+ARTICLE = (
+    "Project Report\nIntroduction\nThis report describes the experience of students in the "
+    "education system.\nMethodology\nWe surveyed 200 students about skills they learned.\n"
+    "Results\nMost students preferred projects.\nConclusion\n"
+) * 3
+
+
+@pytest.mark.parametrize("text", [INVOICE, CODE, ARTICLE], ids=["invoice", "code", "article"])
+async def test_a_document_that_is_not_a_resume_is_turned_away(
+    counts: Counter[str], events: list[tuple[str, str, dict[str, object]]], text: str
+) -> None:
+    status, body = await _post({"resume_text": text})
+    assert status == 422
+    assert body["detail"] == service.NOT_A_RESUME
+    assert [(action, extra["detail"]) for _, action, extra in events] == [
+        ("failed", "not_a_resume")
+    ]
+
+
+@pytest.mark.parametrize(
+    "pdf", sorted((Path(__file__).parent / "fixtures" / "resumes").glob("*.pdf")), ids=str
+)
+async def test_every_sample_resume_counts_as_one(pdf: Path) -> None:
+    text = await resumes.resume_text(pdf.read_bytes())
+    assert service.looks_like_resume(service._read(text))
+
+
+REPORT_EMAIL = "/api/v1/public/ats-check/email-report"
+
+
+async def test_a_report_email_is_saved_and_sent_with_only_what_was_typed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    saved: list[dict[str, object]] = []
+    sent: list[tuple[str, str | None, int]] = []
+
+    async def save(db: object, **values: object) -> str:
+        saved.append(values)
+        return str(values["email"]).lower()
+
+    async def send(address: str, name: str | None, score: int) -> None:
+        sent.append((address, name, score))
+
+    monkeypatch.setattr(leads, "save", save)
+    monkeypatch.setattr(leads, "send_report", send)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as visitor:
+        ok = await visitor.post(
+            REPORT_EMAIL, json={"email": "Asha@Example.com", "name": " Asha Rao ", "score": 54}
+        )
+        link = await visitor.post(
+            REPORT_EMAIL,
+            json={"email": "a@example.com", "name": "see http://x.co", "score": 54},
+        )
+        over = await visitor.post(REPORT_EMAIL, json={"email": "a@example.com", "score": 101})
+
+    assert ok.status_code == 200
+    assert saved[0]["name"] == "Asha Rao" and saved[0]["tips"] is False
+    assert sent == [("asha@example.com", "Asha Rao", 54)]
+    # Nothing that could carry a link or markup gets into the email.
+    assert link.status_code == 422 and over.status_code == 422
+
+
+def test_the_report_email_gives_the_score_a_link_and_a_way_out() -> None:
+    subject, body = leads.report_text(name="Asha Rao", score=54, site="https://rolesetu.tech")
+    assert subject == "Your ATS score: 54/100"
+    assert body.startswith("Hi Asha,")
+    assert "https://rolesetu.tech/tools/ats-resume-checker" in body
+    assert 'Reply "stop"' in body

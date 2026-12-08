@@ -8,6 +8,7 @@ export type Stats = Schemas['AdminStats'];
 export type SignupSources = Schemas['SignupSources'];
 export type TrafficReport = Schemas['TrafficReport'];
 export type FeatureReport = Schemas['FeatureReport'];
+export type AtsContact = Schemas['AtsContact'];
 export type CrawlerTraffic = Schemas['CrawlerTraffic'];
 export type DailyActivity = Schemas['DailyActivity'];
 export type UserRow = Schemas['AdminUserRow'];

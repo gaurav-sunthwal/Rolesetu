@@ -1,12 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.core.client_ip import client_ip, hash_ip
 from backend.db.session import get_db
-from backend.modules.ats_check import service
-from backend.modules.ats_check.schemas import AtsCheck
+from backend.modules.ats_check import leads, service
+from backend.modules.ats_check.schemas import AtsCheck, AtsReportEmail, AtsReportSent
 from backend.modules.billing.service import is_pro
 from backend.modules.users.dependencies import get_db_user
 from backend.modules.users.models import User
@@ -30,6 +30,28 @@ async def ats_check(
     pdf = await file.read(service.MAX_PDF_BYTES + 1) if file else None
     who = service.Checker(client_hash=hash_ip(client_ip(request)))
     return await service.check(who, pdf=pdf, resume_text=resume_text)
+
+
+@router.post("/ats-check/email-report", response_model=AtsReportSent)
+async def email_report(
+    payload: AtsReportEmail,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+) -> AtsReportSent:
+    """No sign-in: emails the score to the address typed in and keeps that address,
+    with whether its owner asked for tips. 3 a day per visitor."""
+    name = payload.name.strip() if payload.name and payload.name.strip() else None
+    address = await leads.save(
+        db,
+        email=str(payload.email),
+        name=name,
+        score=payload.score,
+        tips=payload.tips,
+        client_hash=hash_ip(client_ip(request)),
+    )
+    background_tasks.add_task(leads.send_report, address, name, payload.score)
+    return AtsReportSent()
 
 
 @user_router.post("", response_model=AtsCheck)
