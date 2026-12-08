@@ -1,12 +1,18 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Form, Request, UploadFile
+from fastapi import APIRouter, Depends, Form, Request, UploadFile
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.core.client_ip import client_ip
+from backend.core.client_ip import client_ip, hash_ip
+from backend.db.session import get_db
 from backend.modules.ats_check import service
 from backend.modules.ats_check.schemas import AtsCheck
+from backend.modules.billing.service import is_pro
+from backend.modules.users.dependencies import get_db_user
+from backend.modules.users.models import User
 
 router = APIRouter(prefix="/public", tags=["public"])
+user_router = APIRouter(prefix="/ats-check", tags=["ats-check"])
 
 
 @router.post("/ats-check", response_model=AtsCheck)
@@ -16,10 +22,29 @@ async def ats_check(
     file: UploadFile | None = None,
 ) -> AtsCheck:
     """No sign-in: scores how well a resume (PDF or pasted text) reads in an ATS,
-    with code alone. Nothing is stored and no model is called, so a per-address
-    limit is the only guard. If bots start using it, verify a Cloudflare Turnstile
-    token here, before any work.
+    with code alone. The resume is not stored and no model is called; 5 checks a day
+    per address, then 402 (sign up for more). If bots start using it, verify a
+    Cloudflare Turnstile token here, before any work.
     """
     # One byte over the limit is enough to know it is too big.
     pdf = await file.read(service.MAX_PDF_BYTES + 1) if file else None
-    return await service.check(ip=client_ip(request), pdf=pdf, resume_text=resume_text)
+    who = service.Checker(client_hash=hash_ip(client_ip(request)))
+    return await service.check(who, pdf=pdf, resume_text=resume_text)
+
+
+@user_router.post("", response_model=AtsCheck)
+async def ats_check_signed_in(
+    request: Request,
+    resume_text: Annotated[str | None, Form(max_length=service.MAX_TEXT_CHARS)] = None,
+    file: UploadFile | None = None,
+    user: User = Depends(get_db_user),
+    db: AsyncSession = Depends(get_db),
+) -> AtsCheck:
+    """The same check for a signed-in user: 5 a day on Free (then 402, go Pro), 50 on Pro."""
+    pdf = await file.read(service.MAX_PDF_BYTES + 1) if file else None
+    who = service.Checker(
+        client_hash=hash_ip(client_ip(request)),
+        user_id=user.id,
+        pro=await is_pro(db, user_id=user.id),
+    )
+    return await service.check(who, pdf=pdf, resume_text=resume_text)

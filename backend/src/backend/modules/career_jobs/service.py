@@ -55,6 +55,7 @@ from backend.modules.career_jobs.schemas import (
 )
 from backend.modules.career_jobs.store import StoredCompany, StoredJob
 from backend.modules.career_jobs.work_mode import WorkMode, work_mode_of
+from backend.modules.feature_usage import service as usage
 from backend.modules.matches import scoring
 from backend.modules.matches.local.engine import score_locally
 from backend.modules.matches.schemas import SkillResult
@@ -551,6 +552,7 @@ async def job_fit(db: AsyncSession, *, user_id: uuid.UUID, key: str) -> CareerJo
     )
     if scored is None:  # Never: keep_over always scores. Here for the type checker.
         raise NotFoundError("This job is no longer listed.")
+    await usage.record("job_page", "fit", user_id=user_id, score=scored.score)
     return scored.model_copy(update={"company": entry.company})
 
 

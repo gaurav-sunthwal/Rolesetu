@@ -11,12 +11,21 @@ export const MAX_TEXT_CHARS = 20_000;
 
 export type AtsInput = { file: File } | { text: string };
 
-/** Scores how well a resume reads in an ATS. Nothing is stored. */
-export async function runAtsCheck(input: AtsInput): Promise<AtsCheck> {
+// The daily limits (backend ats_check.service), for the popup's words.
+export const FREE_CHECKS_PER_DAY = 5;
+export const PRO_CHECKS_PER_DAY = 50;
+
+/**
+ * Scores how well a resume reads in an ATS; the resume is not stored. Signed in,
+ * the check counts against the account (5 a day on Free, 50 on Pro); signed out,
+ * against the address (5 a day). Past the free limit the API answers 402.
+ */
+export async function runAtsCheck(input: AtsInput, signedIn: boolean): Promise<AtsCheck> {
   const form = new FormData();
   if ('file' in input) form.append('file', input.file);
   else form.append('resume_text', input.text);
-  const { data } = await api.post<AtsCheck>('/public/ats-check', form, { timeout: 60_000 });
+  const path = signedIn ? '/ats-check' : '/public/ats-check';
+  const { data } = await api.post<AtsCheck>(path, form, { timeout: 60_000 });
   return data;
 }
 

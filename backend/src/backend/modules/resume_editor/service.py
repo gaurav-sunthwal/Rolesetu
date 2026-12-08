@@ -15,6 +15,7 @@ from backend.modules.ai_calls import service as ai_calls
 from backend.modules.ats_check import service as ats_check
 from backend.modules.ats_check.schemas import AtsCheck
 from backend.modules.credits import service as credits
+from backend.modules.feature_usage import service as usage
 from backend.modules.profiles import service as profiles_service
 from backend.modules.resume_editor import assistant
 from backend.modules.resume_editor import pdf as engine
@@ -372,6 +373,8 @@ async def assist(db: AsyncSession, *, user_id: uuid.UUID, payload: AssistRequest
             "fix_ats": payload.fix_ats,
         },
     )
+    if payload.fix_ats:
+        await usage.record("resume_editor", "fix_all", user_id=user_id, detail=str(len(edits)))
     return AssistReply(
         reply=answer.reply.strip(),
         edits=edits,

@@ -48,6 +48,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/users/me/signup-via': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Signup Via
+     * @description Which feature a new account signed up through (the ATS checker, a job page),
+     *     for the admin Features page. Ignored for accounts older than two weeks.
+     */
+    post: operations['record_signup_via_api_v1_users_me_signup_via_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/llm-keys/me': {
     parameters: {
       query?: never;
@@ -834,11 +855,31 @@ export interface paths {
     /**
      * Ats Check
      * @description No sign-in: scores how well a resume (PDF or pasted text) reads in an ATS,
-     *     with code alone. Nothing is stored and no model is called, so a per-address
-     *     limit is the only guard. If bots start using it, verify a Cloudflare Turnstile
-     *     token here, before any work.
+     *     with code alone. The resume is not stored and no model is called; 5 checks a day
+     *     per address, then 402 (sign up for more). If bots start using it, verify a
+     *     Cloudflare Turnstile token here, before any work.
      */
     post: operations['ats_check_api_v1_public_ats_check_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/ats-check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ats Check Signed In
+     * @description The same check for a signed-in user: 5 a day on Free (then 402, go Pro), 50 on Pro.
+     */
+    post: operations['ats_check_signed_in_api_v1_ats_check_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1539,6 +1580,48 @@ export interface paths {
      *     Only accepted with the proxy's secret, so nobody else can inflate the counts.
      */
     post: operations['record_crawler_hit_api_v1_public_crawler_hits_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/public/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Event
+     * @description A click on the website worth counting (Share, Apply, sign in). Only the listed
+     *     events are accepted, and only the visitor's hashed address is kept.
+     */
+    post: operations['record_event_api_v1_public_events_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/features': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Feature Report
+     * @description The Features page: ATS checker and job page use, repeat use and the sign-ups
+     *     each feature brought.
+     */
+    get: operations['read_feature_report_api_v1_admin_features_get'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3612,6 +3695,45 @@ export interface components {
       /** Evidence Label */
       evidence_label: string | null;
     };
+    /** AtsUsage */
+    AtsUsage: {
+      /** Checks */
+      checks: number;
+      /** Signed Out Checks */
+      signed_out_checks: number;
+      /** Signed In Checks */
+      signed_in_checks: number;
+      /** Signed Out People */
+      signed_out_people: number;
+      /** Signed In People */
+      signed_in_people: number;
+      /** Repeat */
+      repeat: components['schemas']['Count'][];
+      /** Most By One Person */
+      most_by_one_person: number;
+      /** Average Score */
+      average_score: number | null;
+      /** From Pdf */
+      from_pdf: number;
+      /** From Text */
+      from_text: number;
+      /** Failed */
+      failed: components['schemas']['Count'][];
+      /** Limit Hits Signed Out */
+      limit_hits_signed_out: number;
+      /** Limit Hits Free */
+      limit_hits_free: number;
+      /** Limit Hits Pro */
+      limit_hits_pro: number;
+      /** Signup Clicks */
+      signup_clicks: number;
+      /** Signups */
+      signups: number;
+      /** Fix All Uses */
+      fix_all_uses: number;
+      /** Fix All People */
+      fix_all_people: number;
+    };
     /**
      * AutofillData
      * @description Everything the extension may type into an application form for the user.
@@ -3712,6 +3834,13 @@ export interface components {
     };
     /** Body_ats_check_api_v1_public_ats_check_post */
     Body_ats_check_api_v1_public_ats_check_post: {
+      /** Resume Text */
+      resume_text?: string | null;
+      /** File */
+      file?: string | null;
+    };
+    /** Body_ats_check_signed_in_api_v1_ats_check_post */
+    Body_ats_check_signed_in_api_v1_ats_check_post: {
       /** Resume Text */
       resume_text?: string | null;
       /** File */
@@ -3875,10 +4004,25 @@ export interface components {
       /** Text */
       text: string;
     };
+    /** ClientEventIn */
+    ClientEventIn: {
+      /**
+       * Event
+       * @enum {string}
+       */
+      event: 'job_page.signin_click' | 'job_page.apply' | 'job_page.share' | 'ats.signup_click';
+    };
     /** ConnectUrl */
     ConnectUrl: {
       /** Url */
       url: string;
+    };
+    /** Count */
+    Count: {
+      /** Label */
+      label: string;
+      /** Count */
+      count: number;
     };
     /** CrawlerCount */
     CrawlerCount: {
@@ -4815,6 +4959,48 @@ export interface components {
        */
       surface: 'dashboard' | 'extension' | 'ai' | 'inbox';
     };
+    /** FeatureDay */
+    FeatureDay: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /**
+       * Ats Signed Out
+       * @default 0
+       */
+      ats_signed_out: number;
+      /**
+       * Ats Signed In
+       * @default 0
+       */
+      ats_signed_in: number;
+      /**
+       * Job Scores
+       * @default 0
+       */
+      job_scores: number;
+      /**
+       * Job Shares
+       * @default 0
+       */
+      job_shares: number;
+      /**
+       * Job Applies
+       * @default 0
+       */
+      job_applies: number;
+    };
+    /** FeatureReport */
+    FeatureReport: {
+      /** Days */
+      days: number;
+      ats: components['schemas']['AtsUsage'];
+      job_pages: components['schemas']['JobPageUsage'];
+      /** Daily */
+      daily: components['schemas']['FeatureDay'][];
+    };
     /**
      * FieldFitCheck
      * @description The job's line of work against the ones the candidate has worked in.
@@ -5156,6 +5342,25 @@ export interface components {
       companies: components['schemas']['MarketCompany'][];
       /** Company Roles */
       company_roles: components['schemas']['MarketCompanyRole'][];
+    };
+    /** JobPageUsage */
+    JobPageUsage: {
+      /** Landed */
+      landed: number;
+      /** Landed From Search */
+      landed_from_search: number;
+      /** Signin Clicks */
+      signin_clicks: number;
+      /** Signups */
+      signups: number;
+      /** Scores Shown */
+      scores_shown: number;
+      /** Scored People */
+      scored_people: number;
+      /** Applies */
+      applies: number;
+      /** Shares */
+      shares: number;
     };
     /** JobPreviewCreate */
     JobPreviewCreate: {
@@ -6500,6 +6705,17 @@ export interface components {
       referrer: components['schemas']['SourceCount'][];
     };
     /**
+     * SignupVia
+     * @description The feature whose sign-in button a new account came through.
+     */
+    SignupVia: {
+      /**
+       * Via
+       * @enum {string}
+       */
+      via: 'ats-checker' | 'job-page';
+    };
+    /**
      * SiteReads
      * @description Job links visitors pasted on the landing page in the last day, by site.
      */
@@ -7430,6 +7646,37 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['SignupSource'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  record_signup_via_api_v1_users_me_signup_via_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SignupVia'];
       };
     };
     responses: {
@@ -8916,6 +9163,39 @@ export interface operations {
       };
     };
   };
+  ats_check_signed_in_api_v1_ats_check_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_ats_check_signed_in_api_v1_ats_check_post'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AtsCheck'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   read_resume_layout_api_v1_resume_editor_get: {
     parameters: {
       query?: never;
@@ -9904,6 +10184,68 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  record_event_api_v1_public_events_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ClientEventIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_feature_report_api_v1_admin_features_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FeatureReport'];
+        };
       };
       /** @description Validation Error */
       422: {

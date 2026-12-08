@@ -77,5 +77,23 @@ async def test_the_report_breaks_one_source_down(
     assert {d["label"]: d["visitors"] for d in report["devices"]} == {"mobile": 2, "desktop": 1}
 
 
+async def test_one_day_narrows_all_but_the_chart(admin_client: AsyncClient, source: str) -> None:
+    await visit(admin_client, PHONE, {"utm_source": source, "landing": "/jobs"})
+    days = [
+        row["day"] for row in (await admin_client.get(REPORT, params={"days": 7})).json()["daily"]
+    ]
+    today, yesterday = days[-1], days[-2]
+
+    on = (await admin_client.get(REPORT, params={"days": 7, "source": source, "day": today})).json()
+    off = (
+        await admin_client.get(REPORT, params={"days": 7, "source": source, "day": yesterday})
+    ).json()
+
+    assert on["day"] == today and on["visitors"] == 1 and on["landings"][0]["landing"] == "/jobs"
+    assert off["visitors"] == 0 and off["landings"] == [] and off["devices"] == []
+    # The chart keeps the whole week so another day can be picked.
+    assert len(off["daily"]) == 7 and off["daily"][-1]["referral"] == 1
+
+
 async def test_only_an_admin_reads_the_report(make_client: ClientFactory) -> None:
     assert (await make_client().get(REPORT)).status_code == 403

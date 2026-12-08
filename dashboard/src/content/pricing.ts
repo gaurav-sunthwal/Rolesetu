@@ -37,6 +37,7 @@ export const PLAN_ROWS: PlanRow[] = [
     pro: `Up to ${CREDITS.pro} messages`,
   },
   { feature: 'Job match score, skills and gaps', free: 'Unlimited', pro: 'Unlimited' },
+  { feature: 'ATS resume checker', free: '5 checks a day', pro: '50 checks a day' },
   { feature: 'Browser extension: score badge and autofill', free: true, pro: true },
   { feature: 'Tailored resume PDF and resume editor', free: true, pro: true },
   { feature: 'Fresh jobs from company career pages', free: true, pro: true },

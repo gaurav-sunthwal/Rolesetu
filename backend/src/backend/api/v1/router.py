@@ -4,6 +4,7 @@ from backend.modules.activity.router import router as activity_router
 from backend.modules.admin.router import router as admin_router
 from backend.modules.applications.router import router as applications_router
 from backend.modules.ats_check.router import router as ats_check_router
+from backend.modules.ats_check.router import user_router as ats_check_user_router
 from backend.modules.billing.router import router as billing_router
 from backend.modules.career_jobs.router import public_router as job_market_router
 from backend.modules.career_jobs.router import router as career_jobs_router
@@ -11,6 +12,8 @@ from backend.modules.credits.router import router as credits_router
 from backend.modules.email_sender.router import router as email_sender_router
 from backend.modules.ext_installs.router import router as ext_installs_router
 from backend.modules.extension.router import router as extension_router
+from backend.modules.feature_usage.router import admin_router as feature_usage_admin_router
+from backend.modules.feature_usage.router import router as feature_usage_router
 from backend.modules.inbox.router import router as inbox_router
 from backend.modules.llm_keys.router import router as llm_keys_router
 from backend.modules.matches.router import router as matches_router
@@ -50,6 +53,7 @@ api_router.include_router(referrals_router)
 api_router.include_router(resumes_router)
 api_router.include_router(resumes_public_router)
 api_router.include_router(ats_check_router)
+api_router.include_router(ats_check_user_router)
 api_router.include_router(resume_editor_router)
 api_router.include_router(extension_router)
 api_router.include_router(ext_installs_router)
@@ -59,6 +63,8 @@ api_router.include_router(inbox_router)
 api_router.include_router(previews_router)
 api_router.include_router(waitlist_router)
 api_router.include_router(visits_router)
+api_router.include_router(feature_usage_router)
+api_router.include_router(feature_usage_admin_router)
 api_router.include_router(admin_router)
 api_router.include_router(social_router)
 api_router.include_router(email_sender_router)

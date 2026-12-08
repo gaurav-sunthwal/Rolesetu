@@ -2,7 +2,16 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Suspense, type ReactNode } from 'react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 
 import { AiCrawlers } from '@/components/AiCrawlers';
 import { BarList, INK, SplitBar } from '@/components/charts';
@@ -20,7 +29,7 @@ import {
   th,
 } from '@/components/ui';
 import { api, errorMessage, LIVE_REFRESH_MS } from '@/lib/api';
-import { formatDay } from '@/lib/format';
+import { formatDate, formatDay } from '@/lib/format';
 import type { TrafficReport } from '@/lib/types';
 import { useUrlFilter } from '@/lib/url-filter';
 
@@ -114,16 +123,21 @@ function Section({
 }
 
 function Overview({ report }: { report: TrafficReport }) {
-  const direct = report.daily.reduce((sum, day) => sum + day.direct, 0);
+  const direct = report.daily
+    .filter((row) => !report.day || row.day === report.day)
+    .reduce((sum, row) => sum + row.direct, 0);
   const found = report.visitors - direct;
   const items: { label: string; value: string; note: ReactNode }[] = [
     {
-      label: `Visitors · last ${report.days} days`,
+      label: report.day
+        ? `Visitors · ${formatDate(report.day)}`
+        : `Visitors · last ${report.days} days`,
       value: n(report.visitors),
       note: (
         <>
-          <Change now={report.visitors} before={report.previous_visitors} /> vs the {report.days}{' '}
-          days before ({n(report.previous_visitors)})
+          <Change now={report.visitors} before={report.previous_visitors} /> vs{' '}
+          {report.day ? 'the day before' : `the ${report.days} days before`} (
+          {n(report.previous_visitors)})
         </>
       ),
     },
@@ -152,11 +166,18 @@ function Overview({ report }: { report: TrafficReport }) {
   );
 }
 
-function DailyChart({ report }: { report: TrafficReport }) {
+function DailyChart({ report, onPick }: { report: TrafficReport; onPick: (day: string) => void }) {
   return (
     <div className="h-64" role="img" aria-label="Visitors per day by where they came from">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={report.daily} margin={{ top: 8, right: 4, bottom: 0, left: -12 }}>
+        <BarChart
+          data={report.daily}
+          margin={{ top: 8, right: 4, bottom: 0, left: -12 }}
+          onClick={(state) => {
+            if (state.activeLabel != null) onPick(String(state.activeLabel));
+          }}
+          className="cursor-pointer"
+        >
           <CartesianGrid vertical={false} stroke={INK.grid} />
           <XAxis
             dataKey="day"
@@ -189,7 +210,11 @@ function DailyChart({ report }: { report: TrafficReport }) {
               fill={channel.color}
               radius={index === CHANNELS.length - 1 ? [3, 3, 0, 0] : 0}
               isAnimationActive={false}
-            />
+            >
+              {report.daily.map((row) => (
+                <Cell key={row.day} fillOpacity={report.day && row.day !== report.day ? 0.3 : 1} />
+              ))}
+            </Bar>
           ))}
         </BarChart>
       </ResponsiveContainer>
@@ -330,13 +355,14 @@ function Campaigns({ report }: { report: TrafficReport }) {
 function Traffic() {
   const [daysParam, setDays] = useUrlFilter('days');
   const [source, setSource] = useUrlFilter('source');
+  const [day, setDay] = useUrlFilter('day');
   const days = PERIODS.find((p) => String(p) === daysParam) ?? 30;
 
   const report = useQuery({
-    queryKey: ['admin', 'traffic-report', days, source],
+    queryKey: ['admin', 'traffic-report', days, source, day],
     queryFn: () =>
       api<TrafficReport>('/admin/traffic/report', {
-        params: { days: String(days), source: source ?? undefined },
+        params: { days: String(days), source: source ?? undefined, day: day ?? undefined },
       }),
     refetchInterval: LIVE_REFRESH_MS,
   });
@@ -362,6 +388,25 @@ function Traffic() {
             </button>
           ))}
         </div>
+        <label className="text-ink-2 flex items-center gap-2 text-sm">
+          Day
+          <input
+            type="date"
+            value={data?.day ?? day ?? ''}
+            min={data?.daily[0]?.day}
+            max={data?.daily.at(-1)?.day}
+            onChange={(event) => setDay(event.target.value || null)}
+            className="border-line text-ink rounded-lg border bg-transparent px-2 py-1 text-sm"
+          />
+        </label>
+        {data?.day && (
+          <p className="text-ink-2 flex items-center gap-2 text-sm">
+            Showing only <span className="text-ink font-medium">{formatDate(data.day)}</span>
+            <button onClick={() => setDay(null)} className="text-accent hover:underline">
+              All days
+            </button>
+          </p>
+        )}
         {source && (
           <p className="text-ink-2 flex items-center gap-2 text-sm">
             Showing only <span className="text-ink font-medium">{sourceName(source)}</span>
@@ -385,11 +430,17 @@ function Traffic() {
         <>
           <Overview report={data} />
 
-          <Section title="Visitors per day">
-            {data.visitors === 0 ? (
+          <Section
+            title="Visitors per day"
+            note="Click a day to see only that day on the whole page; click it again for all days."
+          >
+            {data.daily.every((row) => !row.search && !row.ai && !row.referral && !row.direct) ? (
               <Empty>No visitors in this period.</Empty>
             ) : (
-              <DailyChart report={data} />
+              <DailyChart
+                report={data}
+                onPick={(picked) => setDay(picked === day ? null : picked)}
+              />
             )}
           </Section>
 

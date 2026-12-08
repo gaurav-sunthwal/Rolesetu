@@ -48,6 +48,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/users/me/signup-via': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Signup Via
+     * @description Which feature a new account signed up through (the ATS checker, a job page),
+     *     for the admin Features page. Ignored for accounts older than two weeks.
+     */
+    post: operations['record_signup_via_api_v1_users_me_signup_via_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/llm-keys/me': {
     parameters: {
       query?: never;
@@ -257,6 +278,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/career-jobs/jobs/{key}/fit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Job Fit
+     * @description The signed-in user's score for one job page; free, scored in code.
+     */
+    get: operations['read_job_fit_api_v1_career_jobs_jobs__key__fit_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/public/job-market': {
     parameters: {
       query?: never;
@@ -283,6 +324,83 @@ export interface paths {
     };
     /** List Market Jobs */
     get: operations['list_market_jobs_api_v1_public_job_market_jobs_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/public/job-market/job-links': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Market Job Links
+     * @description Every job page that belongs in search, newest first, for the sitemap.
+     */
+    get: operations['list_market_job_links_api_v1_public_job_market_job_links_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/public/job-market/jobs/{key}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Market Job
+     * @description 404 once the job is no longer collected, so its page drops out of search.
+     */
+    get: operations['read_market_job_api_v1_public_job_market_jobs__key__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/public/job-market/trends': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Trend Months
+     * @description Months with a trend post, newest first.
+     */
+    get: operations['list_trend_months_api_v1_public_job_market_trends_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/public/job-market/trends/{month}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Trend Report */
+    get: operations['read_trend_report_api_v1_public_job_market_trends__month__get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -725,6 +843,49 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/public/ats-check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ats Check
+     * @description No sign-in: scores how well a resume (PDF or pasted text) reads in an ATS,
+     *     with code alone. The resume is not stored and no model is called; 5 checks a day
+     *     per address, then 402 (sign up for more). If bots start using it, verify a
+     *     Cloudflare Turnstile token here, before any work.
+     */
+    post: operations['ats_check_api_v1_public_ats_check_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/ats-check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ats Check Signed In
+     * @description The same check for a signed-in user: 5 a day on Free (then 402, go Pro), 50 on Pro.
+     */
+    post: operations['ats_check_signed_in_api_v1_ats_check_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/resume-editor': {
     parameters: {
       query?: never;
@@ -737,6 +898,26 @@ export interface paths {
      * @description The saved resume as sections of lines, with a picture of each page.
      */
     get: operations['read_resume_layout_api_v1_resume_editor_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/resume-editor/ats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Resume Ats Check
+     * @description The ATS check of the saved resume, the same one the public checker runs.
+     */
+    get: operations['read_resume_ats_check_api_v1_resume_editor_ats_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1399,6 +1580,48 @@ export interface paths {
      *     Only accepted with the proxy's secret, so nobody else can inflate the counts.
      */
     post: operations['record_crawler_hit_api_v1_public_crawler_hits_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/public/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Event
+     * @description A click on the website worth counting (Share, Apply, sign in). Only the listed
+     *     events are accepted, and only the visitor's hashed address is kept.
+     */
+    post: operations['record_event_api_v1_public_events_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/features': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Feature Report
+     * @description The Features page: ATS checker and job page use, repeat use and the sign-ups
+     *     each feature brought.
+     */
+    get: operations['read_feature_report_api_v1_admin_features_get'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3368,12 +3591,26 @@ export interface components {
       /** Unsupported */
       unsupported: string[];
     };
+    /**
+     * AssistQuestion
+     * @description A fact only the user knows, asked about one line (a number for a bullet).
+     */
+    AssistQuestion: {
+      /** Line Id */
+      line_id: string;
+      /** Line */
+      line: string;
+      /** Question */
+      question: string;
+    };
     /** AssistReply */
     AssistReply: {
       /** Reply */
       reply: string;
       /** Edits */
       edits: components['schemas']['AssistEdit'][];
+      /** Questions */
+      questions?: components['schemas']['AssistQuestion'][];
     };
     /**
      * AssistRequest
@@ -3395,6 +3632,107 @@ export interface components {
       skills?: string[];
       /** Links */
       links?: components['schemas']['LinkEdit'][];
+      /**
+       * Fix Ats
+       * @default false
+       */
+      fix_ats: boolean;
+    };
+    /** AtsCheck */
+    AtsCheck: {
+      /** Score */
+      score: number;
+      /** Headline */
+      headline: string | null;
+      /** Checks */
+      checks: components['schemas']['AtsItem'][];
+      /** Skills */
+      skills: components['schemas']['AtsSkill'][];
+      /** Tips */
+      tips: string[];
+    };
+    /**
+     * AtsItem
+     * @description One check, worth fixed points.
+     */
+    AtsItem: {
+      /** Key */
+      key: string;
+      /**
+       * Group
+       * @enum {string}
+       */
+      group: 'impact' | 'brevity' | 'style' | 'essentials' | 'skills';
+      /** Label */
+      label: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'pass' | 'warn' | 'fail';
+      /** Points */
+      points: number;
+      /** Max Points */
+      max_points: number;
+      /** Detail */
+      detail: string;
+      /** Fix */
+      fix: string | null;
+      /**
+       * Examples
+       * @default []
+       */
+      examples: string[];
+    };
+    /** AtsSkill */
+    AtsSkill: {
+      /** Name */
+      name: string;
+      /** Proven */
+      proven: boolean;
+      /** Evidence Text */
+      evidence_text: string | null;
+      /** Evidence Label */
+      evidence_label: string | null;
+    };
+    /** AtsUsage */
+    AtsUsage: {
+      /** Checks */
+      checks: number;
+      /** Signed Out Checks */
+      signed_out_checks: number;
+      /** Signed In Checks */
+      signed_in_checks: number;
+      /** Signed Out People */
+      signed_out_people: number;
+      /** Signed In People */
+      signed_in_people: number;
+      /** Repeat */
+      repeat: components['schemas']['Count'][];
+      /** Most By One Person */
+      most_by_one_person: number;
+      /** Average Score */
+      average_score: number | null;
+      /** From Pdf */
+      from_pdf: number;
+      /** From Text */
+      from_text: number;
+      /** Failed */
+      failed: components['schemas']['Count'][];
+      /** Limit Hits Signed Out */
+      limit_hits_signed_out: number;
+      /** Limit Hits Free */
+      limit_hits_free: number;
+      /** Limit Hits Pro */
+      limit_hits_pro: number;
+      /** Signup Clicks */
+      signup_clicks: number;
+      /** Signups */
+      signups: number;
+      /** Fix All Uses */
+      fix_all_uses: number;
+      /** Fix All People */
+      fix_all_people: number;
     };
     /**
      * AutofillData
@@ -3493,6 +3831,20 @@ export interface components {
       paid_30d: number;
       /** Recent Actions */
       recent_actions: components['schemas']['BillingActionRead'][];
+    };
+    /** Body_ats_check_api_v1_public_ats_check_post */
+    Body_ats_check_api_v1_public_ats_check_post: {
+      /** Resume Text */
+      resume_text?: string | null;
+      /** File */
+      file?: string | null;
+    };
+    /** Body_ats_check_signed_in_api_v1_ats_check_post */
+    Body_ats_check_signed_in_api_v1_ats_check_post: {
+      /** Resume Text */
+      resume_text?: string | null;
+      /** File */
+      file?: string | null;
     };
     /** Body_read_resume_identity_api_v1_public_resume_identity_post */
     Body_read_resume_identity_api_v1_public_resume_identity_post: {
@@ -3608,13 +3960,18 @@ export interface components {
        * Fit
        * @enum {string}
        */
-      fit: 'fits' | 'stretch' | 'not_stated';
+      fit: 'fits' | 'stretch' | 'not_stated' | 'over' | 'under';
       /** Fit Note */
       fit_note: string;
       /** Skill Results */
       skill_results: components['schemas']['SkillResult'][];
       /** Score Boosts */
       score_boosts: components['schemas']['ScoreBoost'][];
+      /**
+       * Key
+       * @description The job's page on the website and in the dashboard.
+       */
+      readonly key: string;
     };
     /**
      * ChangeRead
@@ -3647,10 +4004,25 @@ export interface components {
       /** Text */
       text: string;
     };
+    /** ClientEventIn */
+    ClientEventIn: {
+      /**
+       * Event
+       * @enum {string}
+       */
+      event: 'job_page.signin_click' | 'job_page.apply' | 'job_page.share' | 'ats.signup_click';
+    };
     /** ConnectUrl */
     ConnectUrl: {
       /** Url */
       url: string;
+    };
+    /** Count */
+    Count: {
+      /** Label */
+      label: string;
+      /** Count */
+      count: number;
     };
     /** CrawlerCount */
     CrawlerCount: {
@@ -4587,6 +4959,48 @@ export interface components {
        */
       surface: 'dashboard' | 'extension' | 'ai' | 'inbox';
     };
+    /** FeatureDay */
+    FeatureDay: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /**
+       * Ats Signed Out
+       * @default 0
+       */
+      ats_signed_out: number;
+      /**
+       * Ats Signed In
+       * @default 0
+       */
+      ats_signed_in: number;
+      /**
+       * Job Scores
+       * @default 0
+       */
+      job_scores: number;
+      /**
+       * Job Shares
+       * @default 0
+       */
+      job_shares: number;
+      /**
+       * Job Applies
+       * @default 0
+       */
+      job_applies: number;
+    };
+    /** FeatureReport */
+    FeatureReport: {
+      /** Days */
+      days: number;
+      ats: components['schemas']['AtsUsage'];
+      job_pages: components['schemas']['JobPageUsage'];
+      /** Daily */
+      daily: components['schemas']['FeatureDay'][];
+    };
     /**
      * FieldFitCheck
      * @description The job's line of work against the ones the candidate has worked in.
@@ -4929,6 +5343,25 @@ export interface components {
       /** Company Roles */
       company_roles: components['schemas']['MarketCompanyRole'][];
     };
+    /** JobPageUsage */
+    JobPageUsage: {
+      /** Landed */
+      landed: number;
+      /** Landed From Search */
+      landed_from_search: number;
+      /** Signin Clicks */
+      signin_clicks: number;
+      /** Signups */
+      signups: number;
+      /** Scores Shown */
+      scores_shown: number;
+      /** Scored People */
+      scored_people: number;
+      /** Applies */
+      applies: number;
+      /** Shares */
+      shares: number;
+    };
     /** JobPreviewCreate */
     JobPreviewCreate: {
       /** Url */
@@ -5147,6 +5580,19 @@ export interface components {
       name: string;
       /** Jobs */
       jobs: number;
+      /** Fresher Jobs */
+      fresher_jobs: number;
+      /** Cities */
+      cities: components['schemas']['MarketCompanyCity'][];
+      /** Skills */
+      skills: components['schemas']['SkillCount'][];
+    };
+    /** MarketCompanyCity */
+    MarketCompanyCity: {
+      /** Slug */
+      slug: string;
+      /** Jobs */
+      jobs: number;
     };
     /** MarketCompanyRole */
     MarketCompanyRole: {
@@ -5163,6 +5609,10 @@ export interface components {
     };
     /** MarketJob */
     MarketJob: {
+      /** Key */
+      key: string;
+      /** Slug */
+      slug: string;
       /** Title */
       title: string;
       /** Company */
@@ -5184,6 +5634,80 @@ export interface components {
       min_years: number | null;
       /** Max Years */
       max_years: number | null;
+    };
+    /**
+     * MarketJobDetail
+     * @description One collected job, for its own public page.
+     */
+    MarketJobDetail: {
+      /** Key */
+      key: string;
+      /** Slug */
+      slug: string;
+      /** Title */
+      title: string;
+      /** Company */
+      company: string;
+      /** Company Slug */
+      company_slug: string;
+      /** Location */
+      location: string;
+      /** Url */
+      url: string;
+      /** Posted On */
+      posted_on: string | null;
+      /**
+       * First Seen
+       * Format: date
+       */
+      first_seen: string;
+      /** Min Years */
+      min_years: number | null;
+      /** Max Years */
+      max_years: number | null;
+      /** Description */
+      description: string;
+      /** Places */
+      places: string[];
+      /** City Slugs */
+      city_slugs: string[];
+      /** Role Slug */
+      role_slug: string | null;
+      /** Role Name */
+      role_name: string | null;
+      /** Fresher */
+      fresher: boolean;
+      /**
+       * Work Mode
+       * @enum {string}
+       */
+      work_mode: 'remote' | 'hybrid' | 'onsite' | 'not_stated';
+      /** Employment Type */
+      employment_type: ('FULL_TIME' | 'PART_TIME' | 'CONTRACTOR' | 'INTERN') | null;
+      /**
+       * Valid Through
+       * Format: date
+       */
+      valid_through: string;
+      /** Indexable */
+      indexable: boolean;
+      /** Skills */
+      skills: string[];
+    };
+    /**
+     * MarketJobLink
+     * @description A job page for the sitemap.
+     */
+    MarketJobLink: {
+      /** Key */
+      key: string;
+      /** Slug */
+      slug: string;
+      /**
+       * Posted On
+       * Format: date
+       */
+      posted_on: string;
     };
     /** MarketJobPage */
     MarketJobPage: {
@@ -6181,6 +6705,17 @@ export interface components {
       referrer: components['schemas']['SourceCount'][];
     };
     /**
+     * SignupVia
+     * @description The feature whose sign-in button a new account came through.
+     */
+    SignupVia: {
+      /**
+       * Via
+       * @enum {string}
+       */
+      via: 'ats-checker' | 'job-page';
+    };
+    /**
      * SiteReads
      * @description Job links visitors pasted on the landing page in the last day, by site.
      */
@@ -6706,11 +7241,16 @@ export interface components {
       days: number;
       /** Source */
       source?: string | null;
+      /**
+       * Day
+       * @description Set when one day was picked: all but `daily` is that day.
+       */
+      day?: string | null;
       /** Visitors */
       visitors: number;
       /**
        * Previous Visitors
-       * @description Visitors in the `days` before this period.
+       * @description Visitors in the `days` before this period, or the day before `day`.
        */
       previous_visitors: number;
       /** Today */
@@ -6751,6 +7291,59 @@ export interface components {
        * @description Accounts created in the period from this source.
        */
       signups: number;
+    };
+    /**
+     * TrendGroup
+     * @description A role or city: jobs open on an average day of the month.
+     */
+    TrendGroup: {
+      /** Slug */
+      slug: string;
+      /** Name */
+      name: string;
+      /** Jobs */
+      jobs: number;
+      /** Fresher Jobs */
+      fresher_jobs: number;
+      /** Previous Jobs */
+      previous_jobs: number | null;
+      /** Growth */
+      growth: number | null;
+    };
+    /** TrendMonth */
+    TrendMonth: {
+      /** Month */
+      month: string;
+      /** Days */
+      days: number;
+    };
+    /** TrendReport */
+    TrendReport: {
+      /** Month */
+      month: string;
+      /** Days */
+      days: number;
+      /** Previous Month */
+      previous_month: string | null;
+      /** Jobs */
+      jobs: number;
+      /** Previous Jobs */
+      previous_jobs: number | null;
+      /** Skills */
+      skills: components['schemas']['TrendSkill'][];
+      /** Roles */
+      roles: components['schemas']['TrendGroup'][];
+      /** Cities */
+      cities: components['schemas']['TrendGroup'][];
+    };
+    /** TrendSkill */
+    TrendSkill: {
+      /** Name */
+      name: string;
+      /** Share */
+      share: number;
+      /** Change */
+      change: number | null;
     };
     /** UnusualActivity */
     UnusualActivity: {
@@ -7058,6 +7651,37 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': components['schemas']['SignupSource'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  record_signup_via_api_v1_users_me_signup_via_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SignupVia'];
       };
     };
     responses: {
@@ -7611,6 +8235,37 @@ export interface operations {
       };
     };
   };
+  read_job_fit_api_v1_career_jobs_jobs__key__fit_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CareerJobRead'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   read_job_market_api_v1_public_job_market_get: {
     parameters: {
       query?: never;
@@ -7653,6 +8308,108 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['MarketJobPage'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_market_job_links_api_v1_public_job_market_job_links_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MarketJobLink'][];
+        };
+      };
+    };
+  };
+  read_market_job_api_v1_public_job_market_jobs__key__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MarketJobDetail'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_trend_months_api_v1_public_job_market_trends_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TrendMonth'][];
+        };
+      };
+    };
+  };
+  read_trend_report_api_v1_public_job_market_trends__month__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        month: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TrendReport'];
         };
       };
       /** @description Validation Error */
@@ -8378,6 +9135,72 @@ export interface operations {
       };
     };
   };
+  ats_check_api_v1_public_ats_check_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_ats_check_api_v1_public_ats_check_post'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AtsCheck'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  ats_check_signed_in_api_v1_ats_check_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'multipart/form-data': components['schemas']['Body_ats_check_signed_in_api_v1_ats_check_post'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AtsCheck'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   read_resume_layout_api_v1_resume_editor_get: {
     parameters: {
       query?: never;
@@ -8394,6 +9217,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ResumeLayout'];
+        };
+      };
+    };
+  };
+  read_resume_ats_check_api_v1_resume_editor_ats_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AtsCheck'];
         };
       };
     };
@@ -9358,6 +10201,68 @@ export interface operations {
       };
     };
   };
+  record_event_api_v1_public_events_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ClientEventIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_feature_report_api_v1_admin_features_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FeatureReport'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   read_admin_api_v1_admin_me_get: {
     parameters: {
       query?: never;
@@ -9559,6 +10464,7 @@ export interface operations {
       query?: {
         days?: number;
         source?: string | null;
+        day?: string | null;
       };
       header?: never;
       path?: never;

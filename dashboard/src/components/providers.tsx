@@ -6,6 +6,7 @@ import { Toaster } from 'sonner';
 
 import { ThemeProvider } from '@/components/theme-provider';
 import { ReferralCapture } from '@/features/billing/referrals';
+import { SignupViaRecorder } from '@/features/feature-usage/track';
 import { SourceCapture } from '@/features/signup-source/components';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ApiError } from '@/lib/api/client';
@@ -54,6 +55,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <ClearCacheOnAccountChange />
           <ReferralCapture />
           <SourceCapture />
+          <SignupViaRecorder />
           <TooltipProvider>
             {children}
             <Toaster richColors position="top-right" />

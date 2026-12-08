@@ -101,6 +101,7 @@ const GROUPS: NavGroup[] = [
     title: 'Growth',
     links: [
       { href: '/traffic', label: 'Traffic', icon: 'trend' },
+      { href: '/features', label: 'Features', icon: 'chart' },
       ...(SOCIAL_ENABLED ? [{ href: '/social', label: 'Reels', icon: 'film' as const }] : []),
       { href: '/marketing', label: 'Marketing', icon: 'megaphone' },
     ],

@@ -665,11 +665,15 @@ async def site_traffic(db: AsyncSession, *, days: int) -> SiteTraffic:
 CHANNEL_FIELD = {"search": "search", "ai": "ai", "referral": "referral", None: "direct"}
 
 
-async def traffic_report(db: AsyncSession, *, days: int, source: str | None) -> TrafficReport:
+async def traffic_report(
+    db: AsyncSession, *, days: int, source: str | None, day: date | None = None
+) -> TrafficReport:
     today = datetime.now(UTC).date()
     since = today - timedelta(days=days - 1)
+    if day and not since <= day <= today:
+        day = None
     found = await repository.traffic_report(
-        db, since=since, previous_since=since - timedelta(days=days), source=source
+        db, since=since, previous_since=since - timedelta(days=days), source=source, day=day
     )
 
     daily = {
@@ -719,10 +723,15 @@ async def traffic_report(db: AsyncSession, *, days: int, source: str | None) -> 
         field = CHANNEL_FIELD.get(channel, "referral")
         setattr(page, field, getattr(page, field) + n)
 
-    visitors = sum(row.search + row.ai + row.referral + row.direct for row in daily.values())
+    visitors = sum(
+        row.search + row.ai + row.referral + row.direct
+        for row in daily.values()
+        if day is None or row.day == day
+    )
     return TrafficReport(
         days=days,
         source=source,
+        day=day,
         visitors=visitors,
         previous_visitors=sum(previous.values()),
         today=sum(n for day, _, n in found["daily"] if day == today),

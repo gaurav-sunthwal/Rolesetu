@@ -22,9 +22,11 @@ import {
   keepForSignup,
   peekPendingResume,
 } from '@/features/ats-check/pending';
+import { AtsLimitDialog } from '@/features/ats-check/components/limit-dialog';
+import { rememberSignupVia, trackEvent } from '@/features/feature-usage/track';
 import { ScoreArch } from '@/features/matches/components/score-arch';
 import { bandOf } from '@/features/matches/score';
-import { errorMessage } from '@/lib/api/client';
+import { ApiError, errorMessage } from '@/lib/api/client';
 import { useAuth } from '@/lib/auth-context';
 import { cn } from '@/lib/utils';
 
@@ -47,17 +49,26 @@ function nameOf(input: AtsInput | undefined): string {
  * forgets the file), it asks for a resume.
  */
 export function AtsReportPage() {
-  const check = useMutation({ mutationFn: runAtsCheck });
+  const { user, loading } = useAuth();
+  const [limitOpen, setLimitOpen] = useState(false);
+  const check = useMutation({
+    // Signed in, the check counts against the account (Free 5 a day, Pro 50).
+    mutationFn: (input: AtsInput) => runAtsCheck(input, Boolean(user)),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 402) setLimitOpen(true);
+    },
+  });
   const started = useRef(false);
 
   useEffect(() => {
-    // Once only, even when React runs effects twice in development.
-    if (started.current) return;
+    // Once only, even when React runs effects twice in development, and only once
+    // we know whether the visitor is signed in, which decides whose check it is.
+    if (started.current || loading) return;
     started.current = true;
     const pending = peekPendingResume();
     clearPendingResume();
     if (pending) check.mutate(pending);
-  }, [check]);
+  }, [check, loading]);
 
   const name = nameOf(check.variables);
 
@@ -104,6 +115,7 @@ export function AtsReportPage() {
         </p>
       )}
       <AtsForm idPrefix="report" onPick={(input) => check.mutate(input)} />
+      <AtsLimitDialog open={limitOpen} onOpenChange={setLimitOpen} signedIn={Boolean(user)} />
     </div>
   );
 }
@@ -114,7 +126,10 @@ function Report({ result, name, file }: { result: AtsCheck; name: string; file: 
   // file as their resume and then opens the editor on it.
   const fixHref = user ? FIX_ATS_PATH : '/login';
   const keep = () => {
-    if (!user) keepForSignup(file);
+    if (user) return;
+    keepForSignup(file);
+    trackEvent('ats.signup_click');
+    rememberSignupVia('ats-checker');
   };
   const band = bandOf(result.score);
   const problems = result.checks.filter((item) => item.status !== 'pass');

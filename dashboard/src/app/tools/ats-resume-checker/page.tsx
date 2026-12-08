@@ -112,7 +112,7 @@ const FAQS: Faq[] = [
   {
     question: 'Is it free?',
     answer:
-      'Yes, with no sign-in. You can run up to 10 checks an hour. A free Rolesetu account adds a match score for every job you open, a resume tailored to each one, and fresh jobs matched to your resume daily.',
+      'Yes, with no sign-in: 5 checks a day, and 5 a day with a free account. Pro (₹199 for 30 days) gives 50 a day. A free Rolesetu account adds a match score for every job you open, a resume tailored to each one, and fresh jobs matched to your resume daily.',
   },
 ];
 

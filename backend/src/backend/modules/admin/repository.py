@@ -6,7 +6,7 @@ routes that require an admin.
 """
 
 import uuid
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Literal, cast
 
 from sqlalchemy import Date, Select, and_, exists, func, or_, select, union
@@ -198,20 +198,32 @@ async def site_traffic(db: AsyncSession, *, since: datetime) -> dict[str, list[A
 
 
 async def traffic_report(
-    db: AsyncSession, *, since: date, previous_since: date, source: str | None
+    db: AsyncSession,
+    *,
+    since: date,
+    previous_since: date,
+    source: str | None,
+    day: date | None = None,
 ) -> dict[str, list[Any]]:
     """Visits from `since` on, grouped every way the Traffic page shows them. With
-    `source`, only that source's visits, except for the list of sources itself."""
+    `source`, only that source's visits, except for the list of sources itself. With
+    `day`, everything but the per-day counts is that one day, against the day before."""
     n = func.count().label("n")
-    window = SiteVisit.day >= since
+    period = SiteVisit.day >= since
+    window = SiteVisit.day == day if day else period
+    in_period = [period, SiteVisit.source == source] if source else [period]
     picked = [window, SiteVisit.source == source] if source else [window]
-    before = [SiteVisit.day >= previous_since, SiteVisit.day < since]
+    before = (
+        [SiteVisit.day == day - timedelta(days=1)]
+        if day
+        else [SiteVisit.day >= previous_since, SiteVisit.day < since]
+    )
     if source:
         before.append(SiteVisit.source == source)
     tags = (SiteVisit.utm_medium, SiteVisit.utm_campaign, SiteVisit.utm_content)
     queries: dict[str, Any] = {
         "daily": select(SiteVisit.day, SiteVisit.channel, n)
-        .where(*picked)
+        .where(*in_period)
         .group_by(SiteVisit.day, SiteVisit.channel),
         "sources": select(SiteVisit.channel, SiteVisit.source, n)
         .where(window)
@@ -239,7 +251,16 @@ async def traffic_report(
         .order_by(n.desc())
         .limit(25),
         "signups": select(User.signup_utm_source, User.signup_referrer, n)
-        .where(User.created_at >= datetime.combine(since, time.min, UTC))
+        .where(
+            *(
+                [
+                    User.created_at >= datetime.combine(day, time.min, UTC),
+                    User.created_at < datetime.combine(day + timedelta(days=1), time.min, UTC),
+                ]
+                if day
+                else [User.created_at >= datetime.combine(since, time.min, UTC)]
+            )
+        )
         .group_by(User.signup_utm_source, User.signup_referrer),
     }
     return {key: list((await db.execute(query)).tuples()) for key, query in queries.items()}

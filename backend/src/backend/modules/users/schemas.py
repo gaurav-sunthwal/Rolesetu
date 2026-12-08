@@ -31,6 +31,12 @@ HeardAbout = Literal[
 _TAG = r"^[\w.\-+ ]+$"
 
 
+class SignupVia(BaseModel):
+    """The feature whose sign-in button a new account came through."""
+
+    via: Literal["ats-checker", "job-page"]
+
+
 class SignupSource(BaseModel):
     """What the site saw when the person first arrived, and/or their answer to
     "Where did you hear about us?". Every field is optional; each is kept once."""

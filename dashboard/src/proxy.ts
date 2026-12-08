@@ -64,5 +64,11 @@ export const config = {
     '/privacy',
     '/robots.txt',
     '/sitemap.xml',
+    // The pages meant for search, so the Traffic page shows Googlebot reaching them.
+    '/jobs/:path*',
+    '/companies/:path*',
+    '/skills/:path*',
+    '/blog/:path*',
+    '/tools/:path*',
   ],
 };

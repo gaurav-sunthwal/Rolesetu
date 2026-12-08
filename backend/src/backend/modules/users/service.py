@@ -74,6 +74,13 @@ async def send_signup_alert(*, user_id: uuid.UUID, email: str, total_users: int)
 SOURCE_WINDOW = timedelta(days=14)
 
 
+def record_signup_via(user: User, via: str, now: datetime | None = None) -> None:
+    """Keeps which feature a new account signed up through; the first one wins."""
+    if (now or datetime.now(UTC)) - user.created_at > SOURCE_WINDOW or user.signup_via:
+        return
+    user.signup_via = via
+
+
 def record_signup_source(user: User, source: SignupSource, now: datetime | None = None) -> None:
     """Keeps where a new account came from. The first link-or-referrer seen wins, and
     the answer to "Where did you hear about us?" is kept once; later calls change nothing."""

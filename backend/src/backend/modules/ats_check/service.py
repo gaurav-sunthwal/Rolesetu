@@ -12,13 +12,14 @@ Everything happens in memory: the resume is never stored.
 """
 
 import re
+import uuid
 from collections import Counter
 from dataclasses import dataclass
 from datetime import timedelta
 
-from backend.core.client_ip import hash_ip
-from backend.core.exceptions import ValidationFailedError
+from backend.core.exceptions import PlanLimitError, RateLimitedError, ValidationFailedError
 from backend.modules.ats_check.schemas import AtsCheck, AtsItem, AtsSkill, Group, Status
+from backend.modules.feature_usage import service as usage
 from backend.modules.matches.local.catalog import find_skills
 from backend.modules.resumes import service as resumes_service
 from backend.modules.resumes.extraction.lines import Line, strip_bullet
@@ -29,20 +30,24 @@ from backend.modules.throttle import service as throttle
 
 MAX_PDF_BYTES = 2 * 1024 * 1024
 MAX_TEXT_CHARS = 20_000
-CHECKS_PER_HOUR = 10
-CHECKS_PER_DAY = 30
+# Checks a day on the ATS checker; the resume editor's own ATS bar is not counted.
+FREE_CHECKS_PER_DAY = 5
+PRO_CHECKS_PER_DAY = 50
 MAX_TIPS = 5
 MAX_SKILLS = 24
 MAX_EXAMPLES = 3
 _EVIDENCE_LIMIT = 160
 
-HOURLY_LIMIT = (
-    f"You've run {CHECKS_PER_HOUR} free checks this hour. Try again in an hour, "
-    "or sign up free to check your resume against every job you see."
+SIGNED_OUT_LIMIT = (
+    f"You've used today's {FREE_CHECKS_PER_DAY} free ATS checks. Sign up free for "
+    f"{FREE_CHECKS_PER_DAY} more every day, or go Pro for {PRO_CHECKS_PER_DAY} a day."
 )
-DAILY_LIMIT = (
-    f"You've run {CHECKS_PER_DAY} free checks today. Try again tomorrow, "
-    "or sign up free to check your resume against every job you see."
+FREE_LIMIT = (
+    f"You've used today's {FREE_CHECKS_PER_DAY} free ATS checks. Go Pro to check "
+    f"{PRO_CHECKS_PER_DAY} times a day, or come back tomorrow."
+)
+PRO_LIMIT = (
+    f"You've run {PRO_CHECKS_PER_DAY} ATS checks today, Pro's daily limit. Come back tomorrow."
 )
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
@@ -102,14 +107,52 @@ _BUZZWORDS = (
 _PRONOUNS = frozenset({"me", "my", "mine", "myself", "we", "our", "ours"})
 
 
-async def _limit(ip: str) -> None:
-    subject = hash_ip(ip)
-    await throttle.count_write(
-        "ats-h", subject, CHECKS_PER_HOUR, per=timedelta(hours=1), message=HOURLY_LIMIT
+@dataclass(frozen=True)
+class Checker:
+    """Who is checking: a signed-out visitor (by hashed address) or a signed-in user."""
+
+    client_hash: str
+    user_id: uuid.UUID | None = None
+    pro: bool = False
+
+
+async def _record(who: Checker, action: str, **extra: str | int | None) -> None:
+    await usage.record(
+        "ats",
+        action,
+        user_id=who.user_id,
+        # Signed in, the account is who it is; the address would only add a guess.
+        client_hash=None if who.user_id else who.client_hash,
+        **extra,  # type: ignore[arg-type]
     )
-    await throttle.count_write(
-        "ats-d", subject, CHECKS_PER_DAY, per=timedelta(days=1), message=DAILY_LIMIT
-    )
+
+
+async def _limit(who: Checker) -> None:
+    """5 a day signed out (per address) or on Free (per account), 50 on Pro.
+    Past the free limit the API answers 402, so the site offers sign-up or Pro."""
+    if who.user_id is None:
+        scope, subject, limit, message = (
+            "ats-out",
+            who.client_hash,
+            FREE_CHECKS_PER_DAY,
+            SIGNED_OUT_LIMIT,
+        )
+    elif who.pro:
+        scope, subject, limit, message = "ats-user", str(who.user_id), PRO_CHECKS_PER_DAY, PRO_LIMIT
+    else:
+        scope, subject, limit, message = (
+            "ats-user",
+            str(who.user_id),
+            FREE_CHECKS_PER_DAY,
+            FREE_LIMIT,
+        )
+    try:
+        await throttle.count_write(scope, subject, limit, per=timedelta(days=1), message=message)
+    except RateLimitedError:
+        await _record(who, "limit", detail="pro" if who.pro else "free")
+        if who.pro:
+            raise
+        raise PlanLimitError(message) from None
 
 
 @dataclass(frozen=True)
@@ -525,29 +568,38 @@ def _skills(resume: _Resume) -> tuple[AtsItem, list[AtsSkill]]:
     return item, sorted(skills, key=lambda skill: not skill.proven)[:MAX_SKILLS]
 
 
-async def check(*, ip: str, pdf: bytes | None, resume_text: str | None) -> AtsCheck:
+async def check(who: Checker, *, pdf: bytes | None, resume_text: str | None) -> AtsCheck:
     if (pdf is None) == (resume_text is None):
         raise ValidationFailedError(
             "Upload your resume as a PDF or paste its text (one of the two)."
         )
+    kind = "pdf" if pdf is not None else "text"
     if pdf is not None:
         if len(pdf) > MAX_PDF_BYTES:
+            await _record(who, "failed", detail="too_large")
             raise ValidationFailedError(
                 "That file is larger than 2 MB. Export a smaller PDF, or paste your resume's text."
             )
-        resumes_service.validate_pdf(pdf)
+        try:
+            resumes_service.validate_pdf(pdf)
+        except ValidationFailedError:
+            await _record(who, "failed", detail="not_a_pdf")
+            raise
     # Counted only once the input is valid, so a mistake doesn't use up a check.
-    await _limit(ip)
+    await _limit(who)
 
     text = await resumes_service.resume_text(pdf) if pdf is not None else resume_text or ""
     if len(text.strip()) < MIN_TEXT_CHARACTERS:
+        await _record(who, "failed", detail="too_little_text")
         raise ValidationFailedError(
             "There is too little text to check. If you uploaded a PDF, it may be a scan or a "
             "photo, which an ATS can't read either: export it as a text PDF from Word or Google "
             "Docs, or paste the text instead."
         )
 
-    return score(text)
+    result = score(text)
+    await _record(who, "check", detail=kind, score=result.score)
+    return result
 
 
 def score(text: str) -> AtsCheck:

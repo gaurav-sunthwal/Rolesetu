@@ -16,6 +16,7 @@ import { ScoreBoosts } from '@/features/career-jobs/components/score-boosts';
 import { SkillGroup } from '@/features/matches/components/match-result';
 import { ScoreArch } from '@/features/matches/components/score-arch';
 import { ApiError, errorMessage } from '@/lib/api/client';
+import { rememberSignupVia, trackEvent } from '@/features/feature-usage/track';
 import { useAuth } from '@/lib/auth-context';
 import { SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -33,6 +34,12 @@ export type PageJob = {
 
 /** Sign in (or sign up with a resume), then come straight back to this job. */
 const loginPath = (path: string) => `/login?next=${encodeURIComponent(path)}`;
+
+/** Counted for admin → Features, and the sign-up that follows is credited to job pages. */
+function signInClicked() {
+  trackEvent('job_page.signin_click');
+  rememberSignupVia('job-page');
+}
 
 function useJobFit(key: string) {
   const { user } = useAuth();
@@ -65,7 +72,7 @@ export function ApplyButton({ job, className }: { job: PageJob; className?: stri
         size="lg"
         className={className}
         nativeButton={false}
-        render={<Link href={loginPath(job.path)} />}
+        render={<Link href={loginPath(job.path)} onClick={signInClicked} />}
       >
         Apply
       </Button>
@@ -73,6 +80,7 @@ export function ApplyButton({ job, className }: { job: PageJob; className?: stri
   }
 
   function recordApply() {
+    trackEvent('job_page.apply');
     track.mutate(
       {
         body: {
@@ -118,7 +126,9 @@ export function ApplyButton({ job, className }: { job: PageJob; className?: stri
  */
 export function ShareButton({ job, className }: { job: PageJob; className?: string }) {
   async function share() {
-    const url = `${SITE.url}${job.path}`;
+    trackEvent('job_page.share');
+    // Chat apps send no referrer, so the tag is what lets admin → Traffic count shared visits.
+    const url = `${SITE.url}${job.path}?utm_source=share&utm_medium=job`;
     const title = `${job.title} at ${job.company}`;
     if (typeof navigator.share === 'function') {
       try {
@@ -203,7 +213,7 @@ function LockedFit({ job }: { job: PageJob }) {
         size="lg"
         className="mt-4 w-full"
         nativeButton={false}
-        render={<Link href={loginPath(job.path)} />}
+        render={<Link href={loginPath(job.path)} onClick={signInClicked} />}
       >
         Sign in to see my score
       </Button>

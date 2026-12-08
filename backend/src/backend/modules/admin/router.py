@@ -133,12 +133,13 @@ async def read_traffic_report(
     # Visits are kept for 90 days.
     days: Annotated[int, Query(ge=1, le=90)] = 30,
     source: Annotated[str | None, Query(max_length=255)] = None,
+    day: date | None = None,
     _: Admin = Depends(get_admin),
     db: AsyncSession = Depends(get_db),
 ) -> TrafficReport:
     """The Traffic page: visitors per day by channel, sources against the period
     before and their sign-ups, landing pages, campaigns, devices and countries."""
-    return await service.traffic_report(db, days=days, source=source)
+    return await service.traffic_report(db, days=days, source=source, day=day)
 
 
 @router.get("/crawlers", response_model=CrawlerTraffic)

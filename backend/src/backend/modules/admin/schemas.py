@@ -111,8 +111,13 @@ class TrafficReport(BaseModel):
 
     days: int
     source: str | None = None
+    day: date | None = Field(
+        default=None, description="Set when one day was picked: all but `daily` is that day."
+    )
     visitors: int
-    previous_visitors: int = Field(description="Visitors in the `days` before this period.")
+    previous_visitors: int = Field(
+        description="Visitors in the `days` before this period, or the day before `day`."
+    )
     today: int
     signups: int
     daily: list[TrafficDay]
