@@ -136,7 +136,7 @@ export function GmailCard() {
       </div>
 
       {data && !data.configured ? (
-        <p className="bg-secondary mt-4 rounded-2xl px-4 py-3 text-sm">
+        <p className="bg-secondary mt-4 rounded-lg px-4 py-3 text-sm">
           Gmail is not set up on this server yet. Add <code>GOOGLE_CLIENT_ID</code> and{' '}
           <code>GOOGLE_CLIENT_SECRET</code> to the backend settings and restart it.
         </p>
@@ -144,7 +144,7 @@ export function GmailCard() {
       {data?.last_error ? (
         <div
           role="alert"
-          className="bg-destructive/10 mt-4 flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm"
+          className="bg-destructive/10 mt-4 flex flex-wrap items-center gap-3 rounded-lg px-4 py-3 text-sm"
         >
           <p className="min-w-0 flex-1">{data.last_error}</p>
           {/* Access was lost: the fix is to go through Google's consent screen again. */}

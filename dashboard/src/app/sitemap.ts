@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next';
 
 import { publishedPosts, postPath } from '@/content/blog';
-import { FEATURE_PAGES, FEATURES_PATH, featurePath } from '@/content/marketing';
+import { ATS_CHECKER_PATH, FEATURE_PAGES, FEATURES_PATH, featurePath } from '@/content/marketing';
 import { getJobMarket, marketPages } from '@/features/job-market/data';
+import { getTrendMonths, publishedOn, trendPath } from '@/features/trends/data';
 import { absoluteUrl, SITE } from '@/lib/site';
 
 // One file is enough well past 10,000 pages (the limit is 50,000); split with generateSitemaps beyond that.
@@ -10,11 +11,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const market = await getJobMarket();
   const marketUpdated = market?.collected_at ?? SITE.updated;
   const posts = publishedPosts();
+  const months = await getTrendMonths();
+  const blogUpdated = [posts[0]?.updated, months[0] && publishedOn(months[0].month)]
+    .filter((day): day is string => Boolean(day))
+    .sort()
+    .at(-1);
 
   return [
     { url: absoluteUrl('/'), lastModified: SITE.updated, changeFrequency: 'weekly', priority: 1 },
     {
       url: absoluteUrl(FEATURES_PATH),
+      lastModified: SITE.updated,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: absoluteUrl(ATS_CHECKER_PATH),
       lastModified: SITE.updated,
       changeFrequency: 'monthly',
       priority: 0.8,
@@ -39,11 +51,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: 'daily' as const,
         priority: 0.6,
       })),
-    ...(posts.length
+    ...(blogUpdated
       ? [
           {
             url: absoluteUrl('/blog'),
-            lastModified: posts[0].updated,
+            lastModified: blogUpdated,
             changeFrequency: 'weekly' as const,
             priority: 0.6,
           },
@@ -53,6 +65,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absoluteUrl(postPath(post.slug)),
       lastModified: post.updated,
       changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+    ...months.map(({ month }) => ({
+      url: absoluteUrl(trendPath(month)),
+      lastModified: publishedOn(month),
+      changeFrequency: 'yearly' as const,
       priority: 0.6,
     })),
     {

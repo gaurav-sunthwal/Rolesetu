@@ -49,13 +49,10 @@ export function ProfileReveal({ profile }: { profile: Profile }) {
   ];
 
   return (
-    <section
-      aria-label="What we found on your resume"
-      className="bg-card relative overflow-hidden rounded-3xl border p-5 sm:p-6"
-    >
+    <section aria-label="What we found on your resume" className="relative border-t pt-6 sm:pt-8">
       <p className="pop-in text-muted-foreground text-sm">We found on your resume</p>
       <p
-        className="pop-in mt-1 text-2xl font-semibold tracking-tight"
+        className="pop-in mt-1 text-[1.75rem] leading-tight font-semibold"
         style={{ '--pop-delay': '80ms' } as React.CSSProperties}
       >
         {profile.full_name || 'Your profile'}
@@ -105,7 +102,7 @@ export function ProfileReveal({ profile }: { profile: Profile }) {
 
       {understanding === 'pending' ? (
         <p
-          className="pop-in bg-primary/5 text-foreground mt-5 flex items-start gap-2 rounded-2xl px-3.5 py-2.5 text-sm"
+          className="pop-in bg-primary/5 text-foreground mt-5 flex items-start gap-2 rounded-lg px-3.5 py-2.5 text-sm"
           role="status"
           style={{ '--pop-delay': '900ms' } as React.CSSProperties}
         >

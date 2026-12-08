@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Anek_Latin, JetBrains_Mono } from 'next/font/google';
 
 import { Clarity } from '@/components/clarity';
 import { Providers } from '@/components/providers';
@@ -9,9 +9,11 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site';
 
 import './globals.css';
 
-const inter = Inter({
-  variable: '--font-inter',
+// Ek Type's Anek, drawn for Indian scripts; the width axis does the hierarchy.
+const anek = Anek_Latin({
+  variable: '--font-anek',
   subsets: ['latin'],
+  axes: ['wdth'],
   display: 'swap',
 });
 
@@ -78,7 +80,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${anek.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <Providers>{children}</Providers>

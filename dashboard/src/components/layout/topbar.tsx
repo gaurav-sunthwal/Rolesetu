@@ -16,9 +16,9 @@ export function Topbar() {
   const hideCta = pathname === '/app' || pathname === '/app/check';
 
   return (
-    <header className="bg-background/85 sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-dashed px-4 backdrop-blur-lg sm:px-6">
+    <header className="bg-background/85 sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-lg sm:px-6 lg:px-8">
       <SidebarTrigger className="text-muted-foreground -ml-1" />
-      <h1 className="text-base font-medium tracking-tight">{title}</h1>
+      <h1 className="text-sm font-medium">{title}</h1>
       <div className="ml-auto flex items-center gap-2">
         <ExtensionConnectButton />
         <ThemeToggle />

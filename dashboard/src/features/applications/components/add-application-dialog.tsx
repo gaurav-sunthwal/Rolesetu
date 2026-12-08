@@ -46,7 +46,7 @@ export function AddApplicationDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92svh] overflow-y-auto rounded-3xl p-6 sm:max-w-lg">
+      <DialogContent className="max-h-[92svh] overflow-y-auto rounded-lg p-6 sm:max-w-lg">
         {/* Mounted per open, so each time gets a fresh form and idempotency key. */}
         {open ? (
           <AddApplicationBody

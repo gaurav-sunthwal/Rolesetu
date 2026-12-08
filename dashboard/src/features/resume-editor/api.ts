@@ -48,6 +48,14 @@ export function toPdfFile(edited: EditedResume): File {
 export type AssistRequest = Schemas['AssistRequest'];
 export type AssistReply = Schemas['AssistReply'];
 export type AssistEdit = Schemas['AssistEdit'];
+export type AssistQuestion = Schemas['AssistQuestion'];
+export type AtsCheck = Schemas['AtsCheck'];
+
+/** The ATS check of the saved resume. Code only, so it costs no credit. */
+export async function getResumeAtsCheck(): Promise<AtsCheck> {
+  const { data } = await api.get<AtsCheck>('/resume-editor/ats', { timeout: EDITOR_TIMEOUT });
+  return data;
+}
 
 /** Turns a request in plain words into edits. Nothing is saved. */
 export async function askAssistant(body: AssistRequest): Promise<AssistReply> {

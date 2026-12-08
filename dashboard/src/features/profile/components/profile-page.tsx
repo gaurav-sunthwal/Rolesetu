@@ -86,16 +86,16 @@ export function ProfilePage() {
 
   if (profile.isPending) {
     return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
-        <Skeleton className="h-28 rounded-3xl" />
-        <Skeleton className="h-72 rounded-3xl" />
-        <Skeleton className="h-40 rounded-3xl" />
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5">
+        <Skeleton className="h-28 rounded-lg" />
+        <Skeleton className="h-72 rounded-lg" />
+        <Skeleton className="h-40 rounded-lg" />
       </div>
     );
   }
   if (profile.isError) {
     return (
-      <div className="mx-auto w-full max-w-5xl">
+      <div className="mx-auto w-full max-w-[1200px]">
         <SectionCard>
           <ErrorState error={profile.error} onRetry={() => profile.refetch()} />
         </SectionCard>
@@ -108,7 +108,7 @@ export function ProfilePage() {
     update.mutate(change, { onError: (error) => toast.error(errorMessage(error)) });
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl items-start gap-5 lg:grid-cols-3">
+    <div className="mx-auto grid w-full max-w-[1200px] items-start gap-5 lg:grid-cols-3">
       <div className="flex flex-col gap-5 lg:col-span-2">
         <ResumeCard profile={data} onApplied={handleImported} />
         <FieldCard profile={data} />

@@ -5,25 +5,30 @@ import { Display } from '@/components/brand/primitives';
 import { GUTTER, PublicPage } from '@/components/landing/public-page';
 import { BLOG_PATH, postPath, publishedPosts } from '@/content/blog';
 import { formatDay, webPage } from '@/features/job-market/data';
+import { listedPosts } from '@/features/trends/data';
 
 const TITLE = 'Rolesetu blog: what Indian tech jobs ask for';
 const DESCRIPTION =
   'Posts built from the jobs Rolesetu reads every day: the skills employers in India ask for, by role, city and company.';
 
-const posts = publishedPosts();
+const allPosts = () => listedPosts(publishedPosts(), postPath);
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: {
-    canonical: BLOG_PATH,
-    types: { 'application/rss+xml': [{ url: `${BLOG_PATH}/rss.xml`, title: 'Rolesetu blog' }] },
-  },
-  // An empty blog is a thin page; it is indexed once the first post is out.
-  robots: posts.length ? undefined : { index: false, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const posts = await allPosts();
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: {
+      canonical: BLOG_PATH,
+      types: { 'application/rss+xml': [{ url: `${BLOG_PATH}/rss.xml`, title: 'Rolesetu blog' }] },
+    },
+    // An empty blog is a thin page; it is indexed once the first post is out.
+    robots: posts.length ? undefined : { index: false, follow: true },
+  };
+}
 
-export default function Page() {
+export default async function Page() {
+  const posts = await allPosts();
   return (
     <PublicPage
       trail={[
@@ -40,8 +45,8 @@ export default function Page() {
         {posts.length ? (
           <ul className="mt-12 divide-y border-y">
             {posts.map((post) => (
-              <li key={post.slug} className="py-6">
-                <Link href={postPath(post.slug)} className="group block">
+              <li key={post.path} className="py-6">
+                <Link href={post.path} className="group block">
                   <h2 className="text-xl font-medium tracking-tight group-hover:underline">
                     {post.title}
                   </h2>{' '}

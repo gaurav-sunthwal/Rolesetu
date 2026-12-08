@@ -18,7 +18,10 @@ the description, then on installs, active users and ratings. So the phrases job 
 type ("job match score", "resume checker", "ATS resume keywords", "autofill job
 applications", "job tracker", the job sites) sit in those places, each one beside a feature
 the extension really has. Never add a bare list of keywords, or sites the extension does
-not support: Chrome's spam policy rejects keyword stuffing. Before naming a new site, check
+not support: Chrome's spam policy rejects keyword stuffing. 1.5.2 was rejected on
+5 Dec 2026 ("Yellow Argon") for the line "LinkedIn Jobs · Naukri · Indeed · Internshala ·
+Wellfound · company career pages (Greenhouse, Lever, Workday and more)". Name the job
+sites once, inside a sentence, never as a list. Before naming a new site, check
 that the code handles it (`lib/job-detect.ts`, `lib/autofill/`).
 
 ## Summary (127 / 132 characters)
@@ -32,25 +35,22 @@ Job match score & resume checker for LinkedIn, Naukri & Indeed: see your skill g
 ## Description
 
 ```
-Rolesetu is a job match score and resume checker for LinkedIn, Naukri, Indeed,
-Internshala and company career pages. Open any job and see how well your resume fits,
-which skills you are missing, and which resume keywords an ATS would look for, before you apply.
+Rolesetu shows how well your resume fits a job before you apply. Open a job on LinkedIn,
+Naukri, Indeed or a company's careers page and your match score out of 100 appears
+beside the Apply button.
 
-Your match score out of 100 appears right beside the Apply button. Click it and every
-skill the job asks for is marked strong, partial or missing, with the line from your
-resume that proves it. No copying job descriptions into another tab, and no hour spent
-on an application that was never a fit.
+Click the score to see every skill the job asks for, marked strong, partial or missing,
+with the line from your resume that proves it. No copying job descriptions into another
+tab, and no hour spent on an application that was never a fit.
 
 WHAT YOU GET
-• Job match score on every job page, with the skills you have and the ones you are missing.
-• Resume checker (ATS keyword check): see which keywords from the job description are
-  missing from your resume, the way an applicant tracking system reads it.
-• Tailored resume: add the skills you really have to a copy of your resume for this job,
+• A match score on every job page, with the skills you have and the ones you are missing.
+• A resume keyword check: the words from the job description that your resume lacks, the
+  way an applicant tracking system (ATS) reads it.
+• A tailored resume: add the skills you really have to a copy of your resume for this job,
   and download it as a PDF.
-• Autofill job applications: fill application forms on Workday, Greenhouse, Lever and
-  company sites from your profile, and reuse your answers to common questions.
-• Job application tracker: the jobs you apply to are added to your tracker by themselves.
-• Invite friends with a link from the score panel.
+• Autofill for long application forms, using your profile and the answers you saved before.
+• An application tracker that adds the jobs you apply to by itself.
 
 WHAT IT NEVER DOES
 • It never submits an application. You review the form and press Submit yourself.
@@ -60,10 +60,10 @@ WHAT IT NEVER DOES
 GET STARTED IN A MINUTE
 1. Add Rolesetu to Chrome. A page opens for you to upload your resume (PDF).
 2. Create your free account. The extension connects by itself.
-3. Open any job on LinkedIn, Naukri or Indeed. Your match score appears on the Apply button.
+3. Open any job listing. Your match score appears on the Apply button.
 
-Free for job seekers, freshers and experienced professionals, for full-time jobs and
-internships. Learn more at https://rolesetu.tech
+Free for freshers and experienced professionals, for full-time jobs and internships.
+Learn more at https://rolesetu.tech
 ```
 
 ## Screenshots (1280×800)

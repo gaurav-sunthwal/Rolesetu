@@ -8,7 +8,7 @@ import { LandingCta } from '@/components/landing/landing-cta';
 import { SiteFooter } from '@/components/landing/site-footer';
 import { SiteHeader } from '@/components/landing/site-header';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ScoreRing } from '@/features/matches/components/score-ring';
+import { ScoreArch } from '@/features/matches/components/score-arch';
 import { bandOf } from '@/features/matches/score';
 import { getPublicShare, jobLine } from '@/features/share/public-share';
 import { featurePath } from '@/content/marketing';
@@ -92,7 +92,7 @@ async function SharedCard({ slug }: { slug: string }) {
   return (
     <article className="bg-card rounded-4xl border p-6 sm:p-10">
       <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-        <ScoreRing score={card.score} />
+        <ScoreArch score={card.score} />
         <div className="min-w-0">
           <p className={cn('text-sm font-semibold', band.text)}>{band.label}</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-balance sm:text-3xl">

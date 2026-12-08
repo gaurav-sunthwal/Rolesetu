@@ -21,7 +21,7 @@ export function FieldSnapshotCard() {
   if (snapshot.isPending) {
     return (
       <SectionCard title="How you look in your field">
-        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-24 w-full rounded-lg" />
       </SectionCard>
     );
   }

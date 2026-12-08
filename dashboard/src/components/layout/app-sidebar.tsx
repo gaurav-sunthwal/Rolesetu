@@ -32,14 +32,14 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup className="px-3 group-data-[collapsible=icon]:px-2">
           <SidebarGroupContent>
-            <SidebarMenu className="gap-1">
+            <SidebarMenu className="gap-0.5">
               {NAV_ITEMS.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
                     render={<Link href={item.href} />}
-                    className="text-muted-foreground hover:text-foreground data-active:bg-card data-active:text-foreground data-active:hover:bg-card data-active:hover:text-foreground data-active:ring-border h-10 gap-3 rounded-lg px-3 text-sm font-medium data-active:shadow-sm data-active:ring-1 [&_svg]:size-4"
+                    className="text-muted-foreground hover:text-foreground data-active:bg-sidebar-accent data-active:text-foreground data-active:hover:bg-sidebar-accent data-active:hover:text-foreground h-9 gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 [&_svg]:size-4"
                   >
                     <item.icon />
                     <span>{item.label}</span>

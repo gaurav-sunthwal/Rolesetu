@@ -41,7 +41,7 @@ export function CompanyPicker({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92svh] flex-col rounded-3xl p-6 sm:max-w-lg">
+      <DialogContent className="flex max-h-[92svh] flex-col rounded-lg p-6 sm:max-w-lg">
         {/* Mounted per open, so a cancelled edit starts again from the saved choice. */}
         {open ? (
           <PickerBody

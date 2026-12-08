@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from backend.ai.llm_client import generate_structured
 from backend.ai.prompts import load_prompt
 
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 PROMPT_NAME = f"edit_resume.v{PROMPT_VERSION}"
 
 
@@ -24,9 +24,17 @@ class ProposedEdit(BaseModel):
     text: str = ""
 
 
+class ProposedQuestion(BaseModel):
+    """A fact only the person knows (a number, a result), asked about one line."""
+
+    line: str
+    question: str
+
+
 class AssistantAnswer(BaseModel):
     reply: str
     edits: list[ProposedEdit] = Field(default_factory=list)
+    questions: list[ProposedQuestion] = Field(default_factory=list)
 
 
 async def propose_edits(context: str) -> AssistantAnswer:

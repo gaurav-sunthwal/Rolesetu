@@ -12,6 +12,8 @@ from backend.ai import resume_assistant
 from backend.core import storage
 from backend.core.exceptions import ConflictError, NotFoundError, ValidationFailedError
 from backend.modules.ai_calls import service as ai_calls
+from backend.modules.ats_check import service as ats_check
+from backend.modules.ats_check.schemas import AtsCheck
 from backend.modules.credits import service as credits
 from backend.modules.profiles import service as profiles_service
 from backend.modules.resume_editor import assistant
@@ -169,6 +171,13 @@ async def get_layout(db: AsyncSession, *, user_id: uuid.UUID) -> ResumeLayout:
         sections=sections,
         skill_rows=rows,
     )
+
+
+async def ats(db: AsyncSession, *, user_id: uuid.UUID) -> AtsCheck:
+    """The ATS check of the saved resume. Code only, so it costs no credit."""
+    resume = await _latest(db, user_id)
+    text = await resumes_service.resume_text(await storage.get_file(resume.storage_key))
+    return await asyncio.to_thread(ats_check.score, text)
 
 
 def _to_engine(edit: LineEdit) -> engine.Edit:
@@ -360,6 +369,11 @@ async def assist(db: AsyncSession, *, user_id: uuid.UUID, payload: AssistRequest
             "edits_proposed": len(answer.edits),
             "edits_kept": len(edits),
             "edits_flagged": sum(1 for edit in edits if edit.unsupported),
+            "fix_ats": payload.fix_ats,
         },
     )
-    return AssistReply(reply=answer.reply.strip(), edits=edits)
+    return AssistReply(
+        reply=answer.reply.strip(),
+        edits=edits,
+        questions=assistant.check_questions(answer, context),
+    )

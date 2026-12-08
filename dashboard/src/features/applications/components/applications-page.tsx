@@ -45,10 +45,10 @@ export function ApplicationsPage() {
   const filtering = status !== null || search !== '';
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Your applications</h2>
+          <h2 className="text-[1.75rem] leading-tight font-semibold">Your applications</h2>
           <p className="text-muted-foreground mt-1 text-sm">
             {stats.data
               ? `${total} tracked · ${stats.data.sent} sent · ${stats.data.follow_ups_due} to follow up`
@@ -107,7 +107,7 @@ export function ApplicationsPage() {
         </div>
       </div>
 
-      <div className="bg-card overflow-hidden rounded-3xl border">
+      <div className="bg-card overflow-hidden rounded-lg border">
         {list.isPending ? (
           <ul className="divide-border divide-y">
             {Array.from({ length: 4 }, (_, index) => (

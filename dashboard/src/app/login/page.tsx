@@ -20,8 +20,9 @@ import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { FIX_ATS_PATH, keepForSignup, peekSignupResume } from '@/features/ats-check/pending';
 import { readPendingJob } from '@/features/preview/pending-job';
-import { fillFromResume } from '@/features/resume/api';
+import { fillFromResume, readResumeIdentity } from '@/features/resume/api';
 import { type ReadingStep, ResumeReading } from '@/features/resume/components/resume-reading';
 import { type ReadResume, ResumeStart } from '@/features/resume-signup/components/resume-start';
 import { errorMessage } from '@/lib/api/client';
@@ -147,6 +148,21 @@ function Login({ initialMode }: { initialMode: Mode }) {
     router.prefetch('/app/welcome');
   }, [router]);
 
+  useEffect(() => {
+    // Sent from the ATS report: sign up with the resume that was just checked.
+    const file = peekSignupResume();
+    if (!file || initialMode !== 'start') return;
+    let live = true;
+    readResumeIdentity(file)
+      .then((identity) => live && showResume({ file, identity }))
+      .catch(() => keepForSignup(null));
+    return () => {
+      live = false;
+    };
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function showResume(next: ReadResume) {
     trackSetup('signup_started', { method: 'resume' });
     setRead(next);
@@ -156,6 +172,7 @@ function Login({ initialMode }: { initialMode: Mode }) {
   }
 
   function switchTo(next: Mode) {
+    keepForSignup(null);
     setRead(null);
     setExistingEmail(null);
     setMode(next);
@@ -178,8 +195,13 @@ function Login({ initialMode }: { initialMode: Mode }) {
           ? 'Your profile is ready. We filled it in from your resume.'
           : 'Your profile was updated from your resume.',
       );
-      // New accounts check what was read; the setup lets them skip it.
-      router.replace(isNewUser && !readPendingJob() ? '/app/welcome' : afterSignIn());
+      // From the ATS report, straight to fixing it. Otherwise new accounts check
+      // what was read; the setup lets them skip it.
+      const fromAts = peekSignupResume() === file;
+      keepForSignup(null);
+      router.replace(
+        fromAts ? FIX_ATS_PATH : isNewUser && !readPendingJob() ? '/app/welcome' : afterSignIn(),
+      );
     } catch (error) {
       toast.error(
         `You're signed in, but your resume was not saved: ${errorMessage(error)} Upload it again here.`,
@@ -338,7 +360,9 @@ function Login({ initialMode }: { initialMode: Mode }) {
         {isResume
           ? isExisting
             ? 'You already have an account with this email. Log in and we will update your profile from this resume.'
-            : 'Choose a password to save your profile, so it is here next time.'
+            : peekSignupResume() === read?.file
+              ? 'Choose a password and we will open your resume in the editor, ready to fix in one click.'
+              : 'Choose a password to save your profile, so it is here next time.'
           : isSignIn
             ? 'Sign in to pick up your job hunt.'
             : 'One profile for every application you send.'}

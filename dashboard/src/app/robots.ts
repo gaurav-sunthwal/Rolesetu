@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+import { jobSitemapIds } from '@/app/jobs/view/sitemap';
 import { SITE } from '@/lib/site';
 
 // The signed-in app holds private data and has nothing for a search engine.
@@ -21,13 +22,16 @@ const AI_CRAWLERS = [
   'CCBot',
 ];
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const jobSitemaps = (await jobSitemapIds()).map(
+    ({ id }) => `${SITE.url}/jobs/view/sitemap/${id}.xml`,
+  );
   return {
     rules: [
       { userAgent: '*', allow: '/', disallow: PRIVATE },
       { userAgent: AI_CRAWLERS, allow: '/', disallow: PRIVATE },
     ],
-    sitemap: `${SITE.url}/sitemap.xml`,
+    sitemap: [`${SITE.url}/sitemap.xml`, ...jobSitemaps],
     host: SITE.url,
   };
 }

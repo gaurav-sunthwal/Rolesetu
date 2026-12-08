@@ -31,7 +31,7 @@ export function ResumeReading({
     <section
       aria-live="polite"
       aria-busy
-      className={cn('bg-card overflow-hidden rounded-3xl border p-6', className)}
+      className={cn('bg-card overflow-hidden rounded-lg border p-6', className)}
     >
       <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
         <div className="relative isolate h-36 w-28 shrink-0 overflow-hidden rounded-xl border bg-white shadow-sm dark:bg-zinc-900">

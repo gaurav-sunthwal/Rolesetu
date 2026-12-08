@@ -69,7 +69,7 @@ export function DeleteAccountCard() {
           if (!next) setTyped('');
         }}
       >
-        <AlertDialogContent className="rounded-3xl">
+        <AlertDialogContent className="rounded-lg">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete your account?</AlertDialogTitle>
             <AlertDialogDescription>

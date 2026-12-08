@@ -1067,6 +1067,28 @@ export function featurePage(slug: string): FeaturePage {
 }
 
 export const FEATURES_PATH = '/features';
+export const ATS_CHECKER_PATH = '/tools/ats-resume-checker';
+export const ATS_REPORT_PATH = '/tools/ats-resume-checker/result';
+
+/** The free tool, listed beside the features wherever they are. */
+export const ATS_TOOL = {
+  href: ATS_CHECKER_PATH,
+  name: 'Free ATS resume checker',
+  summary:
+    'Get an ATS score out of 100 from your resume alone, with the exact lines to fix. No sign-in.',
+};
+
+/** Every feature and the free tool, as cards: name, one line, where it leads. */
+export function featureCards(except?: string): { href: string; name: string; summary: string }[] {
+  return [
+    ATS_TOOL,
+    ...FEATURE_PAGES.filter((page) => page.slug !== except).map((page) => ({
+      href: featurePath(page.slug),
+      name: page.name,
+      summary: page.summary,
+    })),
+  ];
+}
 
 export function featurePath(slug: string): string {
   return `/features/${slug}`;

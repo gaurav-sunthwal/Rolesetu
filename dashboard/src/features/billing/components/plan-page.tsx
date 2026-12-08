@@ -30,9 +30,9 @@ export function PlanPage() {
   }, []);
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Plan & invites</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold">Plan & invites</h1>
         <p className="text-muted-foreground max-w-2xl text-sm">
           Rolesetu is free to use. Pro adds far more AI for an active job hunt, and inviting a
           friend makes your first Pro month cheaper.
@@ -41,8 +41,8 @@ export function PlanPage() {
 
       {plan.isPending ? (
         <div className="grid gap-4 md:grid-cols-2">
-          <Skeleton className="h-40 rounded-3xl" />
-          <Skeleton className="h-40 rounded-3xl" />
+          <Skeleton className="h-40 rounded-lg" />
+          <Skeleton className="h-40 rounded-lg" />
         </div>
       ) : plan.isError ? (
         <SectionCard>
@@ -74,7 +74,7 @@ function AutopayStatus({ autopay, paidUntil }: { autopay: Autopay; paidUntil: st
           : 'Autopay is off.';
 
   return (
-    <div className="mt-4 rounded-2xl border px-4 py-3 text-sm">
+    <div className="mt-4 rounded-lg border px-4 py-3 text-sm">
       <p
         className={
           autopay.status === 'pending' || autopay.status === 'halted'
@@ -167,12 +167,16 @@ function PlanBody({ plan }: { plan: Plan }) {
           </div>
         </SectionCard>
 
-        <SectionCard className={plan.referral_price ? 'border-success/40 bg-success/5' : undefined}>
+        <SectionCard
+          className={
+            plan.referral_price ? 'border-success/40 bg-success/5 rounded-xl border p-5' : undefined
+          }
+        >
           <p className="text-muted-foreground text-sm">
             {isPro ? 'Your next month' : 'Pro costs you'}
           </p>
           <p className="mt-1 flex items-baseline gap-2">
-            <span className="text-3xl font-semibold">{price}</span>
+            <span className="font-mono text-3xl font-semibold tabular-nums">{price}</span>
             {wasPrice ? (
               <span className="text-muted-foreground line-through">{wasPrice}</span>
             ) : null}
@@ -217,7 +221,7 @@ function PlanBody({ plan }: { plan: Plan }) {
 
       {plan.payments.length > 0 ? (
         <SectionCard title="Payments">
-          <ul className="divide-y rounded-2xl border text-sm">
+          <ul className="divide-y rounded-lg border text-sm">
             {plan.payments.map((payment) => (
               <li
                 key={payment.paid_at}

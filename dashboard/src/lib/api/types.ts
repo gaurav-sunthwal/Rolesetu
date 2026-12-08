@@ -52,3 +52,6 @@ export type JobMarket = Schemas['JobMarket'];
 export type MarketJobPage = Schemas['MarketJobPage'];
 export type MarketJob = Schemas['MarketJob'];
 export type MarketJobDetail = Schemas['MarketJobDetail'];
+export type MarketJobLink = Schemas['MarketJobLink'];
+export type TrendMonth = Schemas['TrendMonth'];
+export type TrendReport = Schemas['TrendReport'];

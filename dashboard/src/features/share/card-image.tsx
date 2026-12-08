@@ -7,9 +7,9 @@ import { SITE } from '@/lib/site';
 export const CARD_SIZE = { width: 1200, height: 630 };
 
 // The brand colors from globals.css, as hex: the image renderer cannot read CSS variables.
-const INK = '#14161d';
-const MUTED = '#5b6070';
-const LINE = '#e6e8ee';
+export const INK = '#14161d';
+export const MUTED = '#5b6070';
+export const LINE = '#e6e8ee';
 const BAND_COLOR = { 'Strong fit': '#1f9254', 'Worth a shot': '#2f5bea', 'A stretch': '#c98a12' };
 const RING = 260;
 const STROKE = 26;
@@ -58,7 +58,7 @@ function Ring({ score, color }: { score: number; color: string }) {
   );
 }
 
-function Frame({ children }: { children: React.ReactNode }) {
+export function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div
       style={{

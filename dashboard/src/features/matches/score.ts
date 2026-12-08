@@ -6,7 +6,7 @@ export type ScoreBand = { label: string; stroke: string; text: string };
 export function bandOf(score: number): ScoreBand {
   if (score >= 75) return { label: 'Strong fit', stroke: 'stroke-success', text: 'text-success' };
   if (score >= 50) return { label: 'Worth a shot', stroke: 'stroke-primary', text: 'text-primary' };
-  return { label: 'A stretch', stroke: 'stroke-warning', text: 'text-foreground' };
+  return { label: 'A stretch', stroke: 'stroke-primary/45', text: 'text-foreground' };
 }
 
 export const VERDICT_META: Record<Verdict, { label: string; dot: string }> = {

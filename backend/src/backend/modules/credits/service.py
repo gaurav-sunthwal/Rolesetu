@@ -25,15 +25,22 @@ from backend.modules.credits.schemas import CreditsRead
 
 logger = logging.getLogger(__name__)
 
-Action = Literal["ai_answer", "deep_check", "resume_assistant"]
+Action = Literal["ai_answer", "deep_check", "resume_assistant", "mock_interview"]
 
 CREDITS_PER_MONTH = {"free": 30, "pro": 400}
-COSTS: dict[Action, int] = {"ai_answer": 1, "deep_check": 2, "resume_assistant": 1}
+COSTS: dict[Action, int] = {
+    "ai_answer": 1,
+    "deep_check": 2,
+    "resume_assistant": 1,
+    # A whole practice interview: up to two follow-ups and the report.
+    "mock_interview": 10,
+}
 
 _WHAT = {
     "ai_answer": "AI answer",
     "deep_check": "deep AI job check",
     "resume_assistant": "resume assistant message",
+    "mock_interview": "practice interview",
 }
 
 

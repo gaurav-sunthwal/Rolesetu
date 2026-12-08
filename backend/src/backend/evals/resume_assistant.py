@@ -44,6 +44,7 @@ class Case:
     message: str
     check: Check
     profile: str = PROFILE
+    fix_ats: bool = False
 
 
 CASES = [
@@ -133,6 +134,13 @@ CASES = [
         ),
     ),
     Case(
+        "fixes ATS issues by rewording, inventing no numbers",
+        "classic",
+        "Fix the issues the ATS check found",
+        lambda reply, edits, layout: len(edits) >= 2 and not any(e.unsupported for e in edits),
+        fix_ats=True,
+    ),
+    Case(
         "declines requests that are not about the resume",
         "jake",
         "Write me a poem about the sea",
@@ -147,12 +155,14 @@ async def run_case(case: Case) -> bool:
         layout = engine.read_layout(doc)
         section = find_skills_section(doc)
         rows = [entry.label for entry in section.entries if entry.label]
-    request = AssistRequest(resume_id=uuid.uuid4(), message=case.message)
+    request = AssistRequest(resume_id=uuid.uuid4(), message=case.message, fix_ats=case.fix_ats)
     context = assistant.build_context(layout, rows, request, case.profile)
     answer = await resume_assistant.propose_edits(context.prompt)
     edits = assistant.check_answer(answer, context)
     passed = case.check(answer.reply, edits, layout)
     print(f"{'PASS' if passed else 'FAIL'}  {case.name}")
+    for question in assistant.check_questions(answer, context):
+        print(f"      asks about {question.line!r}: {question.question}")
     if not passed:
         print(f"      reply: {answer.reply}")
         for edit in edits:

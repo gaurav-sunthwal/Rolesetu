@@ -2,14 +2,14 @@
 
 Every job passes the experience rule first (cheap), then is scored by the local
 engine (no model call). Scores are kept per (user, profile version, collection
-version) so paging and changing filters do not score again. That cache is only
-a per-server shortcut: its key includes the collection's version in the
-database, so a change made through another server is never missed.
+version). A finished ranking is saved in Postgres (`rankings`), so opening the
+page shows it at once, also after a restart; the in-memory copy is only a
+per-server shortcut, keyed by versions read from the database, so a change
+made through another server is never missed.
 
-A new collection is scored in the background. Until it finishes, the page is
-the last finished list for this same profile version, with a percent of how
-far the new scoring has got. The user can open those jobs while the new ones
-are still being matched.
+When the profile or the collection changed, the person's last ranking stays up
+while the new one is scored in the background. After each daily collection,
+`prescore` scores it ahead of time for people who use the page.
 """
 
 import asyncio
@@ -19,17 +19,19 @@ import logging
 import re
 import uuid
 from collections import Counter, OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.core.exceptions import RateLimitedError, ValidationFailedError
-from backend.modules.career_jobs import market, store
+from backend.core.exceptions import NotFoundError, RateLimitedError, ValidationFailedError
+from backend.modules.career_jobs import market, rankings, store, trends
 from backend.modules.career_jobs.collect import DAYS, catalog_companies, collect
 from backend.modules.career_jobs.detect import detect_source
 from backend.modules.career_jobs.fit import fit_for
 from backend.modules.career_jobs.places import REMOTE
+from backend.modules.career_jobs.rankings import Scored, scored_of
 from backend.modules.career_jobs.repository import load_audience, same_job, tracked_urls
 from backend.modules.career_jobs.schemas import (
     CareerCompany,
@@ -38,9 +40,12 @@ from backend.modules.career_jobs.schemas import (
     CareerJobRead,
     JobMarket,
     MarketJobDetail,
+    MarketJobLink,
     MarketJobPage,
     PlaceCount,
     ScoreBoost,
+    TrendMonth,
+    TrendReport,
     WorkModeCount,
 )
 from backend.modules.career_jobs.store import StoredCompany, StoredJob
@@ -55,10 +60,12 @@ logger = logging.getLogger(__name__)
 
 # A user's scored list, kept for the last few users who opened the page.
 _CACHE_SIZE = 32
-_cache: OrderedDict[tuple[uuid.UUID, int, int], list[CareerJobRead]] = OrderedDict()
-# The last finished list for a user and profile version, kept so a new
-# collection can be scored without hiding the jobs they already had.
-_previous: dict[tuple[uuid.UUID, int], list[CareerJobRead]] = {}
+_cache: OrderedDict[tuple[uuid.UUID, int, int], Scored] = OrderedDict()
+# The last finished list for a user, kept so a new collection or profile can be
+# scored without hiding the jobs they already had.
+_previous: dict[uuid.UUID, Scored] = {}
+# The day each user's visit was last noted, so it is written once a day at most.
+_opened: dict[uuid.UUID, date] = {}
 # Skills a posting must name, that we recognise, for its score to rank on its own.
 WELL_EVIDENCED = 3
 
@@ -70,7 +77,7 @@ class _Run:
     done: int
     total: int
     # Jobs scored so far, replaced as a whole so the page can read it safely.
-    shown: list[CareerJobRead] | None = None
+    shown: Scored | None = None
     task: asyncio.Task[None] | None = None
 
 
@@ -79,17 +86,14 @@ _runs: dict[tuple[uuid.UUID, int, int], _Run] = {}
 
 
 def invalidate_user_cache(user_id: uuid.UUID) -> None:
-    """Drop all cached scores for a user so the next page scores fresh.
+    """Drop a user's current scores so the next page scores against the new profile.
 
-    Called when the user's profile changes, so that fresh jobs are re-scored
-    against the new profile instead of serving stale results from the old one.
+    Called when the profile changes. The last list stays up (as `_previous`)
+    while the new one is scored, so the page is never empty meanwhile.
     """
     stale = [key for key in _cache if key[0] == user_id]
     for key in stale:
         del _cache[key]
-    stale_prev = [prev_key for prev_key in _previous if prev_key[0] == user_id]
-    for prev_key in stale_prev:
-        del _previous[prev_key]
     # Cancel any in-progress scoring too.
     stale_runs = [key for key in _runs if key[0] == user_id]
     for key in stale_runs:
@@ -289,9 +293,36 @@ def _ranked(jobs: list[CareerJobRead]) -> list[CareerJobRead]:
     )
 
 
-def _remember(key: tuple[uuid.UUID, int, int], jobs: list[CareerJobRead]) -> None:
-    _cache[key] = jobs
-    _previous[(key[0], key[1])] = jobs
+def score_all(
+    profile: ProfileRead,
+    jobs: list[StoredJob],
+    names: dict[str, str],
+    on_progress: Callable[[int, list[CareerJobRead]], None] | None = None,
+) -> Scored:
+    """Scores every job for one profile and ranks them. CPU work: run it in a thread."""
+    years = candidate_years_of(profile)
+    picked: list[CareerJobRead] = []
+    for index, job in enumerate(jobs, start=1):
+        scored = _score(profile, job, years)
+        if scored is not None:
+            picked.append(
+                scored.model_copy(update={"company": names.get(job.company_slug, job.company_slug)})
+            )
+        if on_progress is not None and (index == 1 or index % 20 == 0 or index == len(jobs)):
+            on_progress(index, picked)
+    return scored_of(_ranked(picked))
+
+
+async def names_of(db: AsyncSession, collection: store.Collection) -> dict[str, str]:
+    """Every company the collection knows, so one since dropped from the catalog keeps its name."""
+    return {c.slug: c.name for c in collection.companies} | {
+        c.slug: c.name for c in (await _companies(db)).values()
+    }
+
+
+def _remember(key: tuple[uuid.UUID, int, int], scored: Scored) -> None:
+    _cache[key] = scored
+    _previous[key[0]] = scored
     while len(_cache) > _CACHE_SIZE:
         _cache.popitem(last=False)
 
@@ -309,41 +340,28 @@ async def _begin(
     run = _Run(done=0, total=0)
     _runs[key] = run
     try:
-        # Every company the collection knows, so one since dropped from the catalog keeps its name.
-        names = {c.slug: c.name for c in collection.companies} | {
-            c.slug: c.name for c in (await _companies(db)).values()
-        }
+        names = await names_of(db, collection)
     except Exception:
         _runs.pop(key, None)
         raise
-    years = candidate_years_of(profile)
     jobs = list(collection.jobs)
     if not jobs:
-        _remember(key, [])
+        _remember(key, Scored([], {}))
         _runs.pop(key, None)
         return
     run.total = len(jobs)
 
-    def work() -> list[CareerJobRead]:
-        picked: list[CareerJobRead] = []
-        for index, job in enumerate(jobs, start=1):
-            scored = _score(profile, job, years)
-            if scored is not None:
-                picked.append(
-                    scored.model_copy(
-                        update={"company": names.get(job.company_slug, job.company_slug)}
-                    )
-                )
-            # The page reads this between jobs, so the percent and the list can move.
-            run.done = index
-            if index == 1 or index % 20 == 0 or index == len(jobs):
-                run.shown = _ranked(picked)
-        return _ranked(picked)
+    def progress(done: int, picked: list[CareerJobRead]) -> None:
+        # The page reads these between jobs, so the percent and the list can move.
+        run.done = done
+        run.shown = scored_of(_ranked(picked))
 
     async def finish() -> None:
         try:
             # Scoring thousands of jobs is CPU work; keep the event loop free meanwhile.
-            _remember(key, await asyncio.to_thread(work))
+            scored = await asyncio.to_thread(score_all, profile, jobs, names, progress)
+            _remember(key, scored)
+            await rankings.save(user_id, profile.version, collection.version, scored)
         except Exception:
             logger.exception("Scoring fresh jobs failed")
         finally:
@@ -352,17 +370,53 @@ async def _begin(
     run.task = asyncio.create_task(finish())
 
 
-def _progress(key: tuple[uuid.UUID, int, int]) -> tuple[list[CareerJobRead], int, bool]:
+async def _restore(db: AsyncSession, key: tuple[uuid.UUID, int, int]) -> None:
+    """Takes up the saved ranking: as current when it is for these versions, otherwise
+    as the list shown while the new one is scored."""
+    saved = await rankings.load(db, key[0])
+    if saved is None:
+        return
+    if (saved.profile_version, saved.collection_version) == (key[1], key[2]):
+        _remember(key, saved.scored)
+    elif key[0] not in _previous:
+        _previous[key[0]] = saved.scored
+
+
+async def _note_opened(db: AsyncSession, user_id: uuid.UUID) -> None:
+    """Notes the visit once a day, so `prescore` knows who uses the page."""
+    today = date.today()
+    if _opened.get(user_id) != today:
+        await rankings.mark_opened(db, user_id)
+        _opened[user_id] = today
+
+
+async def _details(
+    db: AsyncSession,
+    profile: ProfileRead,
+    collection: store.Collection,
+    scored: Scored,
+    jobs: list[StoredJob],
+) -> list[CareerJobRead]:
+    """The full results for the jobs on the page, scoring the few a saved ranking lacks."""
+    missing = [job for job in jobs if job.id not in scored.details]
+    if missing:
+        names = await names_of(db, collection)
+        found = await asyncio.to_thread(score_all, profile, missing, names)
+        scored.details.update(found.details)
+    return [scored.details[job.id] for job in jobs if job.id in scored.details]
+
+
+def _progress(key: tuple[uuid.UUID, int, int]) -> tuple[Scored, int, bool]:
     """The list to show, how much of the current scoring is done, and whether it is still going."""
     ready = _cache.get(key)
     if ready is not None:
         return ready, 100, False
-    previous = _previous.get((key[0], key[1]), [])
+    previous = _previous.get(key[0])
     run = _runs.get(key)
     # Stay under 100 until the finished list replaces this one.
     percent = 0 if run is None or run.total == 0 else min(99, run.done * 100 // run.total)
-    # A finished list for this profile stays up. Otherwise show whatever is already scored.
-    shown = previous or (run.shown if run is not None and run.shown else [])
+    # The last finished list stays up. Otherwise show whatever is already scored.
+    shown = previous or (run.shown if run is not None and run.shown else Scored([], {}))
     return shown, percent, True
 
 
@@ -390,34 +444,42 @@ async def list_jobs(
 ) -> CareerJobPage:
     profile = await get_profile(db, user_id=user_id)
     collection = await store.current(db)
+    key = (user_id, profile.version, collection.version)
+    if key not in _cache and key not in _runs:
+        # Scored already, by an earlier server or ahead of time after the collection?
+        await _restore(db, key)
     await _begin(db, profile, user_id, collection)
-    scored, percent, refreshing = _progress((user_id, profile.version, collection.version))
+    await _note_opened(db, user_id)
+    scored, percent, refreshing = _progress(key)
     since = date.today() - timedelta(days=collection.days or DAYS)
+    by_id = {job.id: job for job in collection.jobs}
 
     chosen = set(companies)
     # A job the user applied to (or tracks already) is done; it is not shown again.
     tracked = await tracked_urls(db, user_id)
+    # A saved ranking can name jobs collected since dropped; they are skipped.
     in_companies = [
-        job
-        for job in scored
-        if same_job(job.url) not in tracked
+        (ranked, job)
+        for ranked in scored.ranked
+        if (job := by_id.get(ranked.id)) is not None
+        and same_job(job.url) not in tracked
         and (not chosen or job.company_slug in chosen)
-        and (include_stretch or job.fit != "stretch")
+        and (include_stretch or ranked.fit != "stretch")
         and (job.posted_on or job.first_seen) >= since
     ]
     # Remote is a work mode, filtered on its own, so the city filter leaves it out.
-    counts = Counter(place for job in in_companies for place in job.places if place != REMOTE)
+    counts = Counter(place for _, job in in_companies for place in job.places if place != REMOTE)
     wanted = set(places)
-    in_places = [job for job in in_companies if not wanted or wanted & set(job.places)]
-    mode_counts = Counter(job.work_mode for job in in_places)
+    in_places = [pair for pair in in_companies if not wanted or wanted & set(pair[1].places)]
+    mode_counts = Counter(ranked.work_mode for ranked, _ in in_places)
     modes = set(work_modes)
-    matching = [job for job in in_places if not modes or job.work_mode in modes]
+    matching = [pair for pair in in_places if not modes or pair[0].work_mode in modes]
 
     start = _decode(cursor) if cursor else 0
     page = matching[start : start + limit]
     end = start + len(page)
     return CareerJobPage(
-        items=page,
+        items=await _details(db, profile, collection, scored, [job for _, job in page]),
         next_cursor=_encode(end) if end < len(matching) else None,
         total=len(matching),
         places=[PlaceCount(name=n, count=c) for n, c in counts.most_common()],
@@ -452,7 +514,27 @@ async def market_jobs(
     )
 
 
-async def market_job(db: AsyncSession, key: str) -> MarketJobDetail | None:
+async def market_job(db: AsyncSession, key: str) -> MarketJobDetail:
     collection = await store.current(db)
     _, entries = await asyncio.to_thread(market.market_for, collection)
-    return market.job_detail(entries, key, date.today())
+    job = market.job_detail(entries, key, date.today())
+    if job is None:
+        raise NotFoundError("This job is no longer listed.")
+    return job
+
+
+async def market_job_links(db: AsyncSession) -> list[MarketJobLink]:
+    collection = await store.current(db)
+    _, entries = await asyncio.to_thread(market.market_for, collection)
+    return market.job_links(entries, date.today())
+
+
+async def trend_months(db: AsyncSession) -> list[TrendMonth]:
+    return await trends.months(db, date.today())
+
+
+async def trend_report(db: AsyncSession, month: str) -> TrendReport:
+    report = await trends.month_report(db, month, date.today())
+    if report is None:
+        raise NotFoundError("There is no trend post for that month yet.")
+    return report

@@ -29,7 +29,7 @@ export function SettingsPage() {
       <AppearanceCard />
       <ExtensionCard />
       {/* Reads the address bar after the trip to Google, which needs a Suspense boundary. */}
-      <Suspense fallback={<Skeleton className="h-24 w-full rounded-3xl" />}>
+      <Suspense fallback={<Skeleton className="h-24 w-full rounded-lg" />}>
         <GmailCard />
       </Suspense>
       <DataCard />
@@ -101,7 +101,7 @@ function AppearanceCard() {
               aria-checked={active}
               onClick={() => setTheme(option.value)}
               className={cn(
-                'focus-visible:ring-ring/50 flex flex-col items-center gap-2 rounded-2xl border px-3 py-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3',
+                'focus-visible:ring-ring/50 flex flex-col items-center gap-2 rounded-lg border px-3 py-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3',
                 active
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'text-muted-foreground hover:text-foreground',

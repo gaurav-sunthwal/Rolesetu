@@ -43,7 +43,7 @@ export function TailorPreviewDialog({
 }) {
   return (
     <Dialog open={tailored !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex max-h-[94svh] flex-col gap-0 overflow-hidden rounded-3xl p-0 sm:max-w-3xl">
+      <DialogContent className="flex max-h-[94svh] flex-col gap-0 overflow-hidden rounded-lg p-0 sm:max-w-3xl">
         {tailored && request ? (
           // Keyed by the file so a re-made copy starts from a clean state.
           <Body
@@ -213,7 +213,7 @@ function Body({
           ) : null}
         </div>
 
-        <div className="bg-secondary relative mt-3 overflow-hidden rounded-2xl border">
+        <div className="bg-secondary relative mt-3 overflow-hidden rounded-lg border">
           {moving ? (
             <div className="bg-background/70 absolute inset-0 z-10 grid place-items-center">
               <Loader2 className="size-6 animate-spin motion-reduce:animate-none" />

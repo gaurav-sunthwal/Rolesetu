@@ -15,13 +15,15 @@ import re
 from dataclasses import dataclass, field
 
 from backend.ai.resume_assistant import AssistantAnswer
+from backend.modules.ats_check import service as ats_check
 from backend.modules.matches.local.catalog import find_skills
 from backend.modules.profiles.schemas import ProfileRead
 from backend.modules.resume_editor import pdf as engine
 from backend.modules.resume_editor.links import URL, href_for
-from backend.modules.resume_editor.schemas import AssistEdit, AssistRequest
+from backend.modules.resume_editor.schemas import AssistEdit, AssistQuestion, AssistRequest
 
 MAX_EDITS = 25
+MAX_QUESTIONS = 6
 _ADDRESS = re.compile(r"^(?:https?://\S+|mailto:\S+|tel:\S+)$")
 _NUMBER = re.compile(r"(?<![\w.])\d[\d,.]*[%+xkKmM]?")
 
@@ -86,12 +88,16 @@ def profile_text(profile: ProfileRead) -> str:
     return "\n".join(parts) or "(empty)"
 
 
+def _is_bullet(item: engine.EditableLine) -> bool:
+    return bool(item.prefix or item.bullet or item.marks)
+
+
 def _notes(item: engine.EditableLine, removed: bool) -> str:
     notes = [
         name
         for name, on in (
             ("heading", item.heading),
-            ("bullet", bool(item.prefix or item.bullet or item.marks)),
+            ("bullet", _is_bullet(item)),
             ("bold", "bold" in item.line.style[0].lower()),
             ("italic", "italic" in item.line.style[0].lower()),
             ("right-aligned", item.right_aligned),
@@ -119,8 +125,11 @@ def build_context(
     context.can_add_skills = skill_rows is not None
 
     out: list[str] = ["RESUME:"]
+    # The resume as it reads now, for the ATS check.
+    plain: list[str] = []
     for section in layout.sections:
         out.append(f"## {section.title}")
+        plain.append(section.title)
         for item in section.lines:
             draft = drafts.get(item.id)
             text = draft.text.strip() if draft and draft.text is not None else item.text
@@ -130,6 +139,8 @@ def build_context(
             if removed:
                 context.removed.add(item.id)
             out.append(f"{item.id}{_notes(item, removed)} {text}")
+            if not removed:
+                plain.append(f"• {text}" if _is_bullet(item) else text)
             for link in item.links:
                 uri = uris.get(link.id, link.uri)
                 context.links[link.id] = (item.id, uri)
@@ -139,6 +150,7 @@ def build_context(
                 context.new_lines[ref] = (item.id, added.key, added.text)
                 context.section_of[ref] = section.title
                 out.append(f"  {ref} [new line under {item.id}] {added.text}")
+                plain.append(f"• {added.text}" if _is_bullet(item) else added.text)
 
     if skill_rows is None:
         out.append("\nSKILLS SECTION: skills cannot be added automatically; change its lines.")
@@ -152,6 +164,8 @@ def build_context(
     if request.history:
         turns = "\n".join(f"{turn.role}: {turn.text}" for turn in request.history)
         out.append(f"\nCONVERSATION:\n<<<\n{turns}\n>>>")
+    if request.fix_ats:
+        out.append(f"\nATS ISSUES:\n<<<\n{ats_issues(chr(10).join(plain))}\n>>>")
     out.append(f"\nREQUEST:\n{request.message}")
     context.prompt = "\n".join(out)
 
@@ -164,6 +178,17 @@ def build_context(
         + [link.uri for item in lines.values() for link in item.links]
     )
     return context
+
+
+def ats_issues(text: str) -> str:
+    """What the ATS check finds, written out for the model."""
+    out: list[str] = []
+    for item in ats_check.score(text).checks:
+        if item.status == "pass":
+            continue
+        out.append(f"- {item.label} ({item.points}/{item.max_points}): {item.detail} {item.fix}")
+        out.extend(f'  line: "{example}"' for example in item.examples)
+    return "\n".join(out) or "None: every check passed."
 
 
 def unsupported(text: str, context: Context, already: str = "") -> list[str]:
@@ -276,3 +301,16 @@ def check_answer(answer: AssistantAnswer, context: Context) -> list[AssistEdit]:
             )
         )
     return edits
+
+
+def check_questions(answer: AssistantAnswer, context: Context) -> list[AssistQuestion]:
+    """The model's questions about lines that exist, one per line."""
+    questions: dict[str, AssistQuestion] = {}
+    for asked in answer.questions:
+        ref = asked.line.strip()
+        question = " ".join(asked.question.split())[:200]
+        if ref in context.lines and ref not in context.removed and question:
+            questions.setdefault(
+                ref, AssistQuestion(line_id=ref, line=context.current[ref], question=question)
+            )
+    return list(questions.values())[:MAX_QUESTIONS]

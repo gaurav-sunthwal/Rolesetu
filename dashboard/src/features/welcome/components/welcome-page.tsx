@@ -39,8 +39,8 @@ export function WelcomePage() {
   if (profile.isPending) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-        <Skeleton className="h-20 rounded-3xl" />
-        <Skeleton className="h-56 rounded-3xl" />
+        <Skeleton className="h-20 rounded-lg" />
+        <Skeleton className="h-56 rounded-lg" />
       </div>
     );
   }
@@ -77,7 +77,7 @@ function Steps({ profile, initial }: { profile: Profile; initial: Step }) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-medium tracking-[-0.03em] sm:text-3xl">Welcome to Rolesetu</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold">Welcome to Rolesetu</h1>
         <p className="text-muted-foreground mt-1">
           Three quick steps, and your match score shows up on every job page you open.
         </p>
@@ -218,10 +218,7 @@ function AllSet({ onFinish }: { onFinish: () => void }) {
   if (status.data?.connected !== true || browser.data?.connected !== true) return null;
 
   return (
-    <section
-      role="status"
-      className="border-success/30 bg-success/10 rounded-3xl border p-5 sm:p-6"
-    >
+    <section role="status" className="border-success/30 bg-success/10 rounded-lg border p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <PartyPopper className="text-success mt-0.5 size-5 shrink-0" />
         <div>

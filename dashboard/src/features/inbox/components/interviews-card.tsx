@@ -67,7 +67,7 @@ export function InterviewsCard({ hideWhenEmpty = false }: { hideWhenEmpty?: bool
   const [now] = useState(() => Date.now());
 
   if (interviews.isPending) {
-    return hideWhenEmpty ? null : <Skeleton className="h-40 w-full rounded-3xl" />;
+    return hideWhenEmpty ? null : <Skeleton className="h-40 w-full rounded-lg" />;
   }
   if (interviews.isError) {
     if (hideWhenEmpty) return null;
@@ -141,7 +141,7 @@ export function InterviewsCard({ hideWhenEmpty = false }: { hideWhenEmpty?: bool
       ) : null}
 
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="rounded-3xl p-6 sm:max-w-md">
+        <DialogContent className="rounded-lg p-6 sm:max-w-md">
           {editing ? (
             <EditForm key={editing.id} interview={editing} onDone={() => setEditing(null)} />
           ) : null}
@@ -198,7 +198,7 @@ function InterviewRow({
   }
 
   return (
-    <li className={cn('rounded-2xl border p-4', past && 'opacity-70')}>
+    <li className={cn('rounded-lg border p-4', past && 'opacity-70')}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
           <p className="font-semibold">{titleOf(interview).replace(/^Interview: /, '')}</p>

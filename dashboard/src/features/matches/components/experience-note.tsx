@@ -36,7 +36,7 @@ export function ExperienceNote({ match }: { match: Match }) {
   if (!experience) {
     // A check scored before experience was recorded: show its warning, if it had one.
     return match.seniority_note ? (
-      <p className="bg-warning/15 flex items-start gap-3 rounded-2xl px-4 py-3 text-sm">
+      <p className="bg-warning/15 flex items-start gap-3 rounded-lg px-4 py-3 text-sm">
         <CircleAlert className="mt-0.5 size-4 shrink-0" />
         {match.seniority_note}
       </p>
@@ -56,7 +56,7 @@ export function ExperienceNote({ match }: { match: Match }) {
 
   return (
     <section
-      className={cn('flex flex-col gap-3 rounded-3xl px-5 py-4 sm:flex-row sm:gap-5', look.box)}
+      className={cn('flex flex-col gap-3 rounded-lg px-5 py-4 sm:flex-row sm:gap-5', look.box)}
       aria-label="Experience"
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">

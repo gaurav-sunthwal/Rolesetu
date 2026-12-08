@@ -1,4 +1,5 @@
 import { AUTHOR, BLOG_PATH, postPath, publishedPosts } from '@/content/blog';
+import { listedPosts } from '@/features/trends/data';
 import { absoluteUrl, SITE } from '@/lib/site';
 
 const escape = (text: string) =>
@@ -7,14 +8,14 @@ const escape = (text: string) =>
 const rfc822 = (day: string) => new Date(`${day}T00:00:00Z`).toUTCString();
 
 /** RSS 2.0 feed of published posts. */
-export function GET() {
-  const posts = publishedPosts();
+export async function GET() {
+  const posts = await listedPosts(publishedPosts(), postPath);
   const items = posts.map((post) =>
     [
       '<item>',
       `<title>${escape(post.title)}</title>`,
-      `<link>${absoluteUrl(postPath(post.slug))}</link>`,
-      `<guid isPermaLink="true">${absoluteUrl(postPath(post.slug))}</guid>`,
+      `<link>${absoluteUrl(post.path)}</link>`,
+      `<guid isPermaLink="true">${absoluteUrl(post.path)}</guid>`,
       `<description>${escape(post.description)}</description>`,
       `<pubDate>${rfc822(post.published)}</pubDate>`,
       `<dc:creator>${escape(AUTHOR.name)}</dc:creator>`,
@@ -30,7 +31,7 @@ export function GET() {
     `<atom:link href="${absoluteUrl(`${BLOG_PATH}/rss.xml`)}" rel="self" type="application/rss+xml"/>`,
     '<description>What Indian tech jobs ask for, from the jobs Rolesetu reads every day.</description>',
     '<language>en</language>',
-    ...(posts.length ? [`<lastBuildDate>${rfc822(posts[0].updated)}</lastBuildDate>`] : []),
+    ...(posts.length ? [`<lastBuildDate>${rfc822(posts[0].published)}</lastBuildDate>`] : []),
     ...items,
     '</channel>',
     '</rss>',

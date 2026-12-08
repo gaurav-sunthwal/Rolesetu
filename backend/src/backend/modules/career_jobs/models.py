@@ -75,3 +75,44 @@ class CareerCollector(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class CareerJobRanking(Base):
+    """One user's Fresh jobs, scored and ranked, so the page shows them at once.
+
+    Kept in the database, not only in a server's memory, so a restart or a second
+    server never makes the person wait for their jobs to be scored again.
+    """
+
+    __tablename__ = "career_job_rankings"
+    __table_args__ = (Index("ix_career_job_rankings_opened_at", "opened_at"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    # What the ranking was scored from; a different version means it is out of date.
+    profile_version: Mapped[int] = mapped_column(Integer)
+    collection_version: Mapped[int] = mapped_column(Integer)
+    # Every job that fits, best first: [job id, fit, work mode].
+    ranked: Mapped[list[list[str]]] = mapped_column(JSONB)
+    # The full results (skills, evidence, boosts) of the first jobs in `ranked`.
+    top: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
+    # The last day the person opened Fresh jobs; recent ones are scored ahead of time.
+    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class MarketSnapshot(Base):
+    """One day's job counts, kept so monthly trend posts can compare months.
+
+    Jobs themselves are kept a week, so without this there is no history. Small on
+    purpose: totals, top skills, roles and cities, never the jobs.
+    """
+
+    __tablename__ = "market_snapshots"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    data: Mapped[dict[str, object]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

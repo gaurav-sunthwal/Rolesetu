@@ -28,7 +28,7 @@ export function UpdateProgress() {
           : 'Preparing the preview';
 
   return (
-    <div className="bg-secondary rounded-2xl px-4 py-3" aria-live="polite">
+    <div className="bg-secondary rounded-lg px-4 py-3" aria-live="polite">
       <p className="text-sm font-semibold">Updating your resume</p>
       <div
         role="progressbar"

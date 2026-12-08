@@ -27,11 +27,15 @@ from backend.modules.extension import models as extension_models  # noqa: F401
 from backend.modules.inbox import models as inbox_models  # noqa: F401
 from backend.modules.llm_keys import models as llm_keys_models  # noqa: F401
 from backend.modules.matches import models as matches_models  # noqa: F401
+
+# Parked with mock interviews: uncomment together with the router and its migration.
+# from backend.modules.mock_interviews import models as mock_interviews_models  # noqa: F401
 from backend.modules.previews import models as previews_models  # noqa: F401
 from backend.modules.profiles import models as profiles_models  # noqa: F401
 from backend.modules.referrals import models as referrals_models  # noqa: F401
 from backend.modules.resumes import models as resumes_models  # noqa: F401
 from backend.modules.saved_answers import models as saved_answers_models  # noqa: F401
+from backend.modules.search_indexing import models as search_indexing_models  # noqa: F401
 from backend.modules.shares import models as shares_models  # noqa: F401
 from backend.modules.social import models as social_models  # noqa: F401
 from backend.modules.throttle import models as throttle_models  # noqa: F401

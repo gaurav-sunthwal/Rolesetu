@@ -27,9 +27,11 @@ from backend.modules.career_jobs.schemas import (
     MarketCity,
     MarketCityRole,
     MarketCompany,
+    MarketCompanyCity,
     MarketCompanyRole,
     MarketJob,
     MarketJobDetail,
+    MarketJobLink,
     MarketJobPage,
     MarketRole,
     SkillCount,
@@ -42,6 +44,9 @@ from backend.modules.matches.local.catalog_data import CATALOG
 # Skills listed per role, and per company and role.
 ROLE_SKILLS = 20
 COMPANY_ROLE_SKILLS = 12
+COMPANY_SKILLS = 15
+# Skills shown on one job's page.
+JOB_SKILLS = 20
 OVERALL_SKILLS = 30
 # A company and role pair with fewer jobs than this says nothing worth a page.
 MIN_COMPANY_ROLE_JOBS = 2
@@ -148,13 +153,19 @@ def is_fresher_job(job: StoredJob) -> bool:
     return job.experience_source == "fresher" or (job.min_years is not None and job.min_years <= 1)
 
 
-def skills_in(description: str) -> frozenset[str]:
-    """The technical dictionary skills a posting names, each once."""
-    return frozenset(
-        m.skill.name
-        for m in find_skills(description)
-        if in_dictionary(m.skill) and m.skill.name in TECH_SKILLS
+def skills_named(description: str) -> list[str]:
+    """The technical dictionary skills a posting names, each once, in the order it names them."""
+    return list(
+        dict.fromkeys(
+            m.skill.name
+            for m in find_skills(description)
+            if in_dictionary(m.skill) and m.skill.name in TECH_SKILLS
+        )
     )
+
+
+def skills_in(description: str) -> frozenset[str]:
+    return frozenset(skills_named(description))
 
 
 def job_key(job_id: str) -> str:
@@ -174,6 +185,10 @@ _EMPLOYMENT: tuple[tuple[EmploymentType, re.Pattern[str]], ...] = (
 
 def employment_type_of(title: str) -> EmploymentType | None:
     return next((kind for kind, pattern in _EMPLOYMENT if pattern.search(title)), None)
+
+
+# A posting shorter than this is a stub: its page is shown but kept out of search.
+MIN_DESCRIPTION = 200
 
 
 def valid_through(job: StoredJob) -> date:
@@ -266,7 +281,19 @@ def summarise(collection: Collection, entries: list[Entry]) -> JobMarket:
             for (city, role), group in sorted(by_city_role.items(), key=lambda item: -len(item[1]))
         ],
         companies=[
-            MarketCompany(slug=slug, name=group[0].company, jobs=len(group))
+            MarketCompany(
+                slug=slug,
+                name=group[0].company,
+                jobs=len(group),
+                fresher_jobs=freshers(group),
+                cities=[
+                    MarketCompanyCity(slug=city, jobs=jobs)
+                    for city, jobs in Counter(
+                        city for entry in group for city in entry.city_slugs
+                    ).most_common()
+                ],
+                skills=_top(group, COMPANY_SKILLS),
+            )
             for slug, group in sorted(by_company.items(), key=lambda item: -len(item[1]))
         ],
         company_roles=[
@@ -312,7 +339,7 @@ def jobs_page(
 def _listed(entry: Entry) -> MarketJob:
     return MarketJob(
         key=entry.key,
-        slug=slug_of(f"{entry.job.title} {entry.company}")[:80].strip("-"),
+        slug=job_slug(entry),
         title=entry.job.title,
         company=entry.company,
         company_slug=entry.company_slug,
@@ -323,6 +350,32 @@ def _listed(entry: Entry) -> MarketJob:
         min_years=entry.job.min_years,
         max_years=entry.job.max_years,
     )
+
+
+def job_slug(entry: Entry) -> str:
+    return slug_of(f"{entry.job.title} {entry.company}")[:80].strip("-")
+
+
+def indexable_jobs(entries: list[Entry], today: date) -> list[Entry]:
+    """Jobs whose pages belong in search: still listed and with a real description. Newest first."""
+    chosen = [
+        entry
+        for entry in entries
+        if len(entry.job.description) >= MIN_DESCRIPTION and valid_through(entry.job) >= today
+    ]
+    chosen.sort(key=lambda entry: entry.job.posted_on or entry.job.first_seen, reverse=True)
+    return chosen
+
+
+def job_links(entries: list[Entry], today: date) -> list[MarketJobLink]:
+    return [
+        MarketJobLink(
+            key=entry.key,
+            slug=job_slug(entry),
+            posted_on=entry.job.posted_on or entry.job.first_seen,
+        )
+        for entry in indexable_jobs(entries, today)
+    ]
 
 
 def job_detail(entries: list[Entry], key: str, today: date) -> MarketJobDetail | None:
@@ -343,6 +396,8 @@ def job_detail(entries: list[Entry], key: str, today: date) -> MarketJobDetail |
         work_mode=work_mode_of(title=job.title, location=job.location, description=job.description),
         employment_type=employment_type_of(job.title),
         valid_through=valid_through(job),
+        indexable=len(job.description) >= MIN_DESCRIPTION,
+        skills=skills_named(job.description)[:JOB_SKILLS],
     )
 
 
@@ -354,6 +409,12 @@ _building = threading.Lock()
 
 def is_stale(collected_at: datetime | None, now: datetime) -> bool:
     return collected_at is None or now - collected_at > STALE_AFTER
+
+
+def built_for(collection: Collection) -> JobMarket | None:
+    """The summary if it is already built for this collection; never builds it."""
+    held = _built
+    return held[1] if held is not None and held[0] == collection.version else None
 
 
 def market_for(collection: Collection) -> tuple[JobMarket, list[Entry]]:

@@ -132,7 +132,7 @@ function ApplicationEditor({
 
       <div className="flex flex-col gap-8 p-6">
         {application.needs_follow_up ? (
-          <p className="bg-warning/15 rounded-2xl px-4 py-3 text-sm">
+          <p className="bg-warning/15 rounded-lg px-4 py-3 text-sm">
             No reply in over a week. It may be worth sending a short follow-up.
           </p>
         ) : null}

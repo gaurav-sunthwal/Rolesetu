@@ -46,6 +46,7 @@ import {
   updateLine,
   writeDraft,
 } from '@/features/resume-editor/draft';
+import { AtsBar } from '@/features/resume-editor/components/ats-bar';
 import { AssistantLauncher } from '@/features/resume-editor/components/resume-assistant';
 import type { AssistEdit } from '@/features/resume-editor/api';
 import {
@@ -96,8 +97,8 @@ export function ResumeEditorPage() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
         <Skeleton className="h-9 w-72 rounded-full" />
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(340px,420px)_minmax(0,1fr)]">
-          <Skeleton className="hidden h-[70svh] rounded-3xl lg:block" />
-          <Skeleton className="mx-auto aspect-[1/1.414] w-full max-w-[820px] rounded-3xl" />
+          <Skeleton className="hidden h-[70svh] rounded-lg lg:block" />
+          <Skeleton className="mx-auto aspect-[1/1.414] w-full max-w-[820px] rounded-lg" />
         </div>
       </div>
     );
@@ -105,8 +106,8 @@ export function ResumeEditorPage() {
   if (layout.isError) {
     const noResume = layout.error instanceof ApiError && layout.error.status === 404;
     return (
-      <div className="mx-auto w-full max-w-6xl">
-        <section className="bg-card rounded-3xl border p-5 sm:p-6">
+      <div className="mx-auto w-full max-w-[1200px]">
+        <section className="border-t pt-6 sm:pt-8">
           {noResume ? (
             <EmptyState
               icon={FileText}
@@ -169,6 +170,18 @@ function Editor({ layout }: { layout: ResumeLayout }) {
     setDraft(result.draft);
     return result.undo;
   }
+
+  // Each ask to fix the ATS issues; the assistant runs it when this goes up.
+  // Sent here from the ATS report (?fix=ats), it starts at 1: fixed straight away, once.
+  const [fixSignal, setFixSignal] = useState(() =>
+    new URLSearchParams(window.location.search).get('fix') === 'ats' ? 1 : 0,
+  );
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('fix')) return;
+    url.searchParams.delete('fix');
+    window.history.replaceState(null, '', url);
+  }, []);
 
   function undoFromAssistant(undo: AssistUndo) {
     const next = undoAssistEdits(latestDraft.current, undo);
@@ -330,6 +343,8 @@ function Editor({ layout }: { layout: ResumeLayout }) {
         </div>
       </div>
 
+      <AtsBar unsaved={changes > 0} onFixAll={() => setFixSignal((count) => count + 1)} />
+
       <div
         className={cn(
           'grid items-start gap-6',
@@ -339,7 +354,7 @@ function Editor({ layout }: { layout: ResumeLayout }) {
         {editorOpen ? (
           <aside
             aria-label="Edit lines"
-            className="bg-card flex flex-col rounded-3xl border lg:sticky lg:top-36 lg:max-h-[calc(100svh-10.5rem)]"
+            className="bg-card flex flex-col rounded-lg border lg:sticky lg:top-36 lg:max-h-[calc(100svh-10.5rem)]"
           >
             <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
               <div className="min-w-0">
@@ -415,6 +430,7 @@ function Editor({ layout }: { layout: ResumeLayout }) {
         draft={draft}
         onApply={applyFromAssistant}
         onUndo={undoFromAssistant}
+        fixSignal={fixSignal}
       />
 
       <ConfirmDialog

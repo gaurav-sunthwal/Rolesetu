@@ -70,7 +70,7 @@ function WorkModeTag({ job }: { job: CareerJob }) {
 function ScoreBadge({ score }: { score: number | null }) {
   if (score === null) {
     return (
-      <div className="bg-secondary text-muted-foreground flex size-12 shrink-0 items-center justify-center rounded-2xl text-center text-[10px] leading-tight">
+      <div className="bg-secondary text-muted-foreground flex size-12 shrink-0 items-center justify-center rounded-lg text-center text-[10px] leading-tight">
         No score
       </div>
     );
@@ -78,7 +78,7 @@ function ScoreBadge({ score }: { score: number | null }) {
   const band = bandOf(score);
   return (
     <div
-      className="bg-secondary flex size-12 shrink-0 flex-col items-center justify-center rounded-2xl"
+      className="bg-secondary flex size-12 shrink-0 flex-col items-center justify-center rounded-lg"
       role="img"
       aria-label={`Match score ${score} out of 100: ${band.label}`}
     >
@@ -179,7 +179,7 @@ export function JobCard({ job }: { job: CareerJob }) {
   if (applicationId) {
     return (
       <li
-        className="bg-card flex flex-col justify-center gap-3 rounded-3xl border border-dashed p-5"
+        className="flex flex-col justify-center gap-3 border-t border-dashed pt-5"
         aria-live="polite"
       >
         <p className="flex items-center gap-2 text-sm font-semibold">
@@ -209,7 +209,7 @@ export function JobCard({ job }: { job: CareerJob }) {
   }
 
   return (
-    <li className="bg-card flex flex-col rounded-3xl border p-5 transition-shadow hover:shadow-md motion-reduce:transition-none">
+    <li className="flex flex-col border-t pt-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{job.company}</p>

@@ -1,10 +1,10 @@
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { PublicPage } from '@/components/landing/public-page';
+import { MatchJobButton } from '@/features/job-market/match-job-button';
 import { buttonVariants } from '@/components/ui/button';
 import {
   experience,
@@ -19,12 +19,14 @@ import {
 import {
   cityPath,
   cityRolePath,
+  companyPath,
   companySkillsPath,
   formatDay,
   getJobMarket,
   getMarketJob,
   jobPath,
   marketMetadata,
+  MIN_JOBS,
   skillsPath,
 } from '@/features/job-market/data';
 import type { JobMarket, MarketJobDetail } from '@/lib/api/types';
@@ -32,15 +34,13 @@ import { SITE } from '@/lib/site';
 
 type Props = { params: Promise<{ job: string }> };
 
-// Shorter than this and the posting is a stub: shown, but kept out of search.
-const MIN_DESCRIPTION = 200;
 const REMOTE = 'Remote';
 
 const keyOf = (param: string) => param.slice(0, 12);
 
 /** Indexed, with JobPosting markup, only while the jobs are fresh and the posting says enough. */
 function indexable(market: JobMarket | null, job: MarketJobDetail): boolean {
-  return Boolean(market && !market.stale) && job.description.length >= MIN_DESCRIPTION;
+  return Boolean(market && !market.stale) && job.indexable;
 }
 
 function describe(job: MarketJobDetail) {
@@ -133,6 +133,14 @@ function related(market: JobMarket, job: MarketJobDetail): GridLink[] {
   const role = job.role_slug ? market.roles.find((item) => item.slug === job.role_slug) : null;
   const cityNames = new Map(market.cities.map((item) => [item.slug, item.name]));
   const links: GridLink[] = [];
+  const hub = market.companies.find((item) => item.slug === job.company_slug);
+  if (hub && hub.jobs >= MIN_JOBS) {
+    links.push({
+      href: companyPath(hub.slug),
+      label: `All ${hub.name} jobs`,
+      meta: `${hub.jobs} jobs in India`,
+    });
+  }
   for (const city of job.city_slugs) {
     const pair = market.city_roles.find((item) => item.city === city && item.role === role?.slug);
     if (role && pair) {
@@ -217,12 +225,33 @@ async function JobPage({ jobKey }: { jobKey: string }) {
             <ExternalLink aria-hidden className="size-4" />
             <span className="sr-only">(opens {job.company}’s careers site)</span>
           </a>
-          <Link href="/" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+          <MatchJobButton url={job.url} variant="outline">
             Check your fit
-            <ArrowRight aria-hidden className="size-4" />
-          </Link>
+          </MatchJobButton>
         </div>
       </Hero>
+
+      {job.skills.length ? (
+        <Section title="Skills this job asks for">
+          <ul className="flex max-w-3xl flex-wrap gap-2">
+            {job.skills.map((skill) => (
+              <li key={skill} className="bg-card rounded-full border px-3 py-1 text-sm font-medium">
+                {skill}
+              </li>
+            ))}
+          </ul>
+          <div className="bg-muted/40 mt-8 max-w-3xl rounded-2xl border p-5 sm:p-6">
+            <p className="font-medium">Which of these do you already have?</p>
+            <p className="text-muted-foreground mt-2 text-pretty">
+              Sign in free and add your resume. Each skill is marked strong, partial or missing,
+              with the line from your resume that proves it, and you get a match score for this job.
+            </p>
+            <div className="mt-5">
+              <MatchJobButton url={job.url}>See your match for this job</MatchJobButton>
+            </div>
+          </div>
+        </Section>
+      ) : null}
 
       <Section title="About this job">
         <dl className="grid max-w-3xl gap-x-8 gap-y-4 sm:grid-cols-2">

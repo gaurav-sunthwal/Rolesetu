@@ -36,8 +36,8 @@ export function ReferralPanel() {
     >
       {referrals.isPending ? (
         <div className="flex flex-col gap-3">
-          <Skeleton className="h-12 w-full rounded-2xl" />
-          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-12 w-full rounded-lg" />
+          <Skeleton className="h-24 w-full rounded-lg" />
         </div>
       ) : referrals.isError ? (
         <ErrorState
@@ -168,7 +168,7 @@ function ReferralDetails({ summary }: { summary: ReferralSummary }) {
       </dl>
 
       {summary.rewards_available > 0 ? (
-        <p className="bg-success/10 text-success rounded-2xl px-4 py-3 text-sm font-medium">
+        <p className="bg-success/10 text-success rounded-lg px-4 py-3 text-sm font-medium">
           Your first Pro month is {PRICE.currency}
           {PRICE.referral}. It is applied when you start autopay.
         </p>
@@ -177,7 +177,7 @@ function ReferralDetails({ summary }: { summary: ReferralSummary }) {
       {joined > 0 ? (
         <div>
           <h3 className="mb-2 text-sm font-medium">Friends</h3>
-          <ul className="divide-y rounded-2xl border text-sm">
+          <ul className="divide-y rounded-lg border text-sm">
             {summary.friends.map((friend, index) => {
               const status = STATUS[friend.status];
               return (
@@ -207,7 +207,7 @@ function ReferralDetails({ summary }: { summary: ReferralSummary }) {
           </p>
         </div>
       ) : (
-        <p className="text-muted-foreground rounded-2xl border border-dashed px-4 py-6 text-center text-sm">
+        <p className="text-muted-foreground rounded-lg border border-dashed px-4 py-6 text-center text-sm">
           No friends yet. Share your link with someone who is job hunting: they get Rolesetu free,
           and you get a cheaper month.
         </p>
@@ -228,7 +228,7 @@ function Stat({
   highlight?: boolean;
 }) {
   return (
-    <div className={cn('rounded-2xl border p-3', highlight && 'border-success/40 bg-success/5')}>
+    <div className={cn('rounded-lg border p-3', highlight && 'border-success/40 bg-success/5')}>
       <dt className="text-muted-foreground flex items-center justify-center gap-1.5 text-xs">
         {icon}
         {label}

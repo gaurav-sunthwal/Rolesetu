@@ -11,8 +11,9 @@ import logging
 from datetime import timedelta
 
 from backend.db.session import get_sessionmaker
-from backend.modules.career_jobs import store
+from backend.modules.career_jobs import store, trends
 from backend.modules.career_jobs.collect import collect, current_audience, everyone_to_read
+from backend.modules.search_indexing.service import notify_google
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +58,14 @@ async def run_if_due() -> bool:
         failed,
         sum(len(jobs) for jobs in result.jobs.values()),
     )
+    try:
+        await trends.record_today()
+    except Exception:  # A missed day only thins one month's averages.
+        logger.exception("saving the day's job counts failed")
+    try:
+        await notify_google()
+    except Exception:  # Google being down must not fail a good collection.
+        logger.exception("google indexing failed")
     return True
 
 

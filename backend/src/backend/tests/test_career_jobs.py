@@ -12,7 +12,7 @@ from datetime import UTC, date, datetime
 import pytest
 
 from backend.core.exceptions import ValidationFailedError
-from backend.modules.career_jobs import service, store
+from backend.modules.career_jobs import rankings, service, store
 from backend.modules.career_jobs.fit import fit_for
 from backend.modules.career_jobs.repository import same_job
 from backend.modules.career_jobs.schemas import CareerJobPage, CareerJobRead
@@ -124,14 +124,45 @@ class FakeStore:
         return counts
 
 
+class FakeRankings:
+    """Stands in for the saved rankings table, saving through the same columns."""
+
+    def __init__(self) -> None:
+        self.rows: dict[uuid.UUID, tuple[int, int, list[list[str]], list[dict[str, object]]]] = {}
+        self.opened: list[uuid.UUID] = []
+
+    async def load(self, _db: object, user_id: uuid.UUID) -> rankings.Saved | None:
+        row = self.rows.get(user_id)
+        if row is None:
+            return None
+        return rankings.Saved(row[0], row[1], rankings.from_columns(row[2], row[3]))
+
+    async def save(
+        self, user_id: uuid.UUID, profile: int, collection: int, scored: rankings.Scored
+    ) -> None:
+        self.rows[user_id] = (profile, collection, *rankings.to_columns(scored))
+
+    async def mark_opened(self, _db: object, user_id: uuid.UUID) -> None:
+        self.opened.append(user_id)
+
+
 @pytest.fixture
-def collection(monkeypatch: pytest.MonkeyPatch) -> FakeStore:
+def saved(monkeypatch: pytest.MonkeyPatch) -> FakeRankings:
+    fake = FakeRankings()
+    for name in ("load", "save", "mark_opened"):
+        monkeypatch.setattr(rankings, name, getattr(fake, name))
+    return fake
+
+
+@pytest.fixture
+def collection(monkeypatch: pytest.MonkeyPatch, saved: FakeRankings) -> FakeStore:
     fake = FakeStore()
     for name in ("current", "companies", "job_counts"):
         monkeypatch.setattr(store, name, getattr(fake, name))
     service._cache.clear()
     service._previous.clear()
     service._runs.clear()
+    service._opened.clear()
     companies = [
         StoredCompany(slug="acme", name="Acme", kind="lever", config={"token": "acme"}),
         StoredCompany(slug="globex", name="Globex", kind="lever", config={"token": "globex"}),
@@ -248,6 +279,84 @@ async def test_an_older_list_stays_up_while_new_jobs_are_scored(
     done = await _list(monkeypatch, user_id=user_id)
     assert done.scored_percent == 100
     assert "acme:9" in {job.id for job in done.items}
+
+
+def _forget_this_server() -> None:
+    """What a restart, or another server, looks like: nothing in memory."""
+    service._cache.clear()
+    service._previous.clear()
+    service._runs.clear()
+
+
+def _no_scoring(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(*_: object) -> CareerJobRead | None:
+        raise AssertionError("scored again")
+
+    monkeypatch.setattr(service, "_score", fail)
+
+
+@pytest.mark.usefixtures("collection")
+async def test_a_saved_ranking_shows_at_once_after_a_restart(
+    monkeypatch: pytest.MonkeyPatch, saved: FakeRankings
+) -> None:
+    user_id = uuid.uuid4()
+    first = await _list(monkeypatch, user_id=user_id)
+    assert user_id in saved.rows
+    _forget_this_server()
+    _no_scoring(monkeypatch)
+    again = await _list(monkeypatch, user_id=user_id, wait=False)
+    assert again.scored_percent == 100
+    assert not again.refreshing
+    assert again.items == first.items
+
+
+@pytest.mark.usefixtures("collection")
+async def test_a_saved_ranking_from_older_jobs_shows_while_the_new_one_is_scored(
+    monkeypatch: pytest.MonkeyPatch, collection: FakeStore, saved: FakeRankings
+) -> None:
+    user_id = uuid.uuid4()
+    first = await _list(monkeypatch, user_id=user_id)
+    _forget_this_server()
+    collection.set(
+        collection.collection.companies,
+        [*collection.collection.jobs, _job("acme", 9, min_years=1, place="Pune")],
+    )
+    real = service._score
+
+    def slow(profile: ProfileRead, job: StoredJob, candidate_years: float) -> CareerJobRead | None:
+        time.sleep(0.05)
+        return real(profile, job, candidate_years)
+
+    monkeypatch.setattr(service, "_score", slow)
+    early = await _list(monkeypatch, user_id=user_id, wait=False)
+    assert early.refreshing
+    assert {job.id for job in early.items} == {job.id for job in first.items}
+    done = await _list(monkeypatch, user_id=user_id)
+    assert "acme:9" in {job.id for job in done.items}
+    assert saved.rows[user_id][1] == collection.collection.version
+
+
+@pytest.mark.usefixtures("collection")
+async def test_jobs_past_the_saved_top_are_scored_when_shown(
+    monkeypatch: pytest.MonkeyPatch, saved: FakeRankings
+) -> None:
+    user_id = uuid.uuid4()
+    first = await _list(monkeypatch, user_id=user_id)
+    profile, version, ranked, _ = saved.rows[user_id]
+    saved.rows[user_id] = (profile, version, ranked, [])  # no full results kept
+    _forget_this_server()
+    again = await _list(monkeypatch, user_id=user_id, wait=False)
+    assert again.items == first.items
+
+
+@pytest.mark.usefixtures("collection")
+async def test_a_visit_is_noted_once_a_day(
+    monkeypatch: pytest.MonkeyPatch, saved: FakeRankings
+) -> None:
+    user_id = uuid.uuid4()
+    await _list(monkeypatch, user_id=user_id)
+    await _list(monkeypatch, user_id=user_id)
+    assert saved.opened == [user_id]
 
 
 @pytest.mark.usefixtures("collection")
@@ -378,3 +487,24 @@ async def test_each_job_says_which_skills_would_raise_its_score(
     points = [boost.points for boost in job.score_boosts]
     assert points == sorted(points, reverse=True)
     assert all(boost.points > 0 for boost in job.score_boosts)
+
+
+async def test_prescoring_scores_only_out_of_date_rankings(
+    monkeypatch: pytest.MonkeyPatch, collection: FakeStore, saved: FakeRankings
+) -> None:
+    from backend.modules.career_jobs import prescore
+
+    current, behind = uuid.uuid4(), uuid.uuid4()
+    version = collection.collection.version
+
+    async def recently_opened(_db: object, _since: object) -> list[tuple[uuid.UUID, int, int]]:
+        return [(current, 1, version), (behind, 1, version - 1)]
+
+    async def profile(_db: object, *, user_id: uuid.UUID) -> ProfileRead:
+        return _profile(1)
+
+    monkeypatch.setattr(rankings, "recently_opened", recently_opened)
+    monkeypatch.setattr(prescore, "get_profile", profile)
+    assert await prescore.prescore() == (1, 0)
+    assert set(saved.rows) == {behind}
+    assert saved.rows[behind][1] == version

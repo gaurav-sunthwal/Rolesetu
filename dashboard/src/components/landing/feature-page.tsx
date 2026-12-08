@@ -16,7 +16,13 @@ import {
   faqData,
   graph,
 } from '@/components/landing/structured-data';
-import { FEATURE_PAGES, FEATURES_PATH, featurePage, featurePath } from '@/content/marketing';
+import {
+  FEATURE_PAGES,
+  featureCards,
+  FEATURES_PATH,
+  featurePage,
+  featurePath,
+} from '@/content/marketing';
 import { absoluteUrl, SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
@@ -56,7 +62,7 @@ export function featureMetadata(slug: string): Metadata {
 export function FeaturePageView({ slug }: { slug: string }) {
   const page = featurePage(slug);
   const path = featurePath(slug);
-  const others = FEATURE_PAGES.filter((item) => item.slug !== slug);
+  const others = featureCards(slug);
   const trail = [
     { name: 'Home', path: '/' },
     { name: 'Features', path: FEATURES_PATH },
@@ -193,9 +199,9 @@ export function FeaturePageView({ slug }: { slug: string }) {
             <h2 className="text-xl font-medium tracking-tight">More from Rolesetu</h2>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((other) => (
-                <li key={other.slug}>
+                <li key={other.href}>
                   <Link
-                    href={featurePath(other.slug)}
+                    href={other.href}
                     className="group bg-card hover:border-foreground/30 focus-visible:ring-ring/60 flex h-full flex-col rounded-2xl border p-5 transition-colors outline-none focus-visible:ring-2"
                   >
                     <span className="flex items-center justify-between gap-3 font-medium">

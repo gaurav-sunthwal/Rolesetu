@@ -31,14 +31,17 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    # The collection stops itself after 115 minutes (the lease is 2 hours).
-    timeout-minutes: 125
+    # The collection stops itself after 115 minutes (the lease is 2 hours), and
+    # scoring ahead of time after 45.
+    timeout-minutes: 175
     defaults:
       run:
         working-directory: backend
     env:
       # Keeps SQL out of the log.
       DEBUG: "false"
+      # Tells Google about new and removed job pages after the run; skipped when unset.
+      GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
     steps:
       # The app needs postgresql+asyncpg://...?ssl=require; the backup secret is in
       # libpq's form (postgresql://...?sslmode=require&channel_binding=require).
@@ -81,3 +84,8 @@ jobs:
       # Exits non-zero when the run fails, so GitHub emails you about it.
       - name: Collect jobs
         run: uv run python -m backend.modules.career_jobs.run_once
+
+      # Ranks today's jobs for everyone who opened Fresh jobs in the last 14 days, so
+      # the page opens with their list ready. Runs even when the collection was not due.
+      - name: Score jobs ahead of time
+        run: uv run python -m backend.modules.career_jobs.prescore

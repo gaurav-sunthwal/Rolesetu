@@ -23,7 +23,7 @@ const KIND: Record<InboxEmail['kind'], string> = {
  */
 export function ApplicationEmails({ applicationId }: { applicationId: string }) {
   const emails = useApplicationEmails(applicationId);
-  if (emails.isPending) return <Skeleton className="h-16 w-full rounded-2xl" />;
+  if (emails.isPending) return <Skeleton className="h-16 w-full rounded-lg" />;
   if (emails.isError || emails.data.length === 0) return null;
 
   return (
@@ -34,7 +34,7 @@ export function ApplicationEmails({ applicationId }: { applicationId: string }) 
       </h3>
       <ul className="mt-3 flex flex-col gap-2">
         {emails.data.map((email) => (
-          <li key={email.id} className="bg-secondary/60 rounded-2xl px-3.5 py-3">
+          <li key={email.id} className="bg-secondary/60 rounded-lg px-3.5 py-3">
             <p className="text-sm font-medium">{email.subject}</p>
             <p className="text-muted-foreground mt-0.5 text-xs">
               {KIND[email.kind]} · {email.sender_name} · {formatDate(email.received_at)}

@@ -90,6 +90,15 @@ def test_counts_roles_cities_skills_and_leaves_out_added_companies() -> None:
     }
     [pair] = summary.company_roles
     assert (pair.company, pair.role, pair.jobs) == ("google", "frontend-engineer", 2)
+    # The company hub: every job of the company, tech role or not.
+    [company] = summary.companies
+    assert (company.slug, company.jobs, company.fresher_jobs) == ("google", 3, 1)
+    assert [(c.slug, c.jobs) for c in company.cities] == [
+        ("pune", 2),
+        ("bengaluru", 1),
+        ("mumbai", 1),
+    ]
+    assert [skill.name for skill in company.skills] == ["React", "TypeScript"]
 
 
 def test_jobs_page_filters_and_lists_newest_first() -> None:
@@ -132,6 +141,7 @@ def test_a_job_has_its_own_page_until_it_is_no_longer_collected() -> None:
     detail = market.job_detail(entries, intern.key, date(2026, 12, 8))
     assert detail is not None
     assert detail.description == "React"
+    assert detail.skills == ["React"]
     assert detail.role_slug == "frontend-engineer"
     assert detail.city_slugs == ["pune"]
     assert detail.fresher
@@ -158,3 +168,29 @@ def test_a_job_has_its_own_page_until_it_is_no_longer_collected() -> None:
 )
 def test_employment_type_comes_only_from_the_title(title: str, kind: str | None) -> None:
     assert market.employment_type_of(title) == kind
+
+
+def test_only_listed_jobs_with_a_real_description_go_in_the_sitemap() -> None:
+    long = "React " * 50
+    jobs = [
+        _job(1, "Frontend Engineer", description=long, posted=date(2026, 12, 2)),
+        _job(2, "Backend Engineer", description=long, posted=date(2026, 12, 6)),
+        _job(3, "Stub Engineer", description="React"),
+        _job(4, "Old Engineer", description=long, posted=date(2026, 11, 20)),
+    ]
+    entries = market.entries_of(Collection(version=1, jobs=jobs))
+    links = market.job_links(entries, date(2026, 12, 8))
+    assert [link.slug for link in links] == [
+        "backend-engineer-google",
+        "frontend-engineer-google",
+    ]
+    assert links[0].posted_on == date(2026, 12, 6)
+
+
+def test_a_jobs_skills_are_listed_once_in_the_order_it_names_them() -> None:
+    assert market.skills_named(
+        "TypeScript and React; React with TypeScript, account management"
+    ) == [
+        "TypeScript",
+        "React",
+    ]

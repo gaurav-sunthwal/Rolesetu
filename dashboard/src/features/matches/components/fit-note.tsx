@@ -28,7 +28,7 @@ export function FitNote({ match }: { match: Match }) {
   return (
     <section
       className={cn(
-        'flex flex-col gap-3 rounded-3xl px-5 py-4',
+        'flex flex-col gap-3 rounded-lg px-5 py-4',
         serious ? 'bg-destructive/10' : 'bg-warning/15',
       )}
       aria-label="Why this score is limited"

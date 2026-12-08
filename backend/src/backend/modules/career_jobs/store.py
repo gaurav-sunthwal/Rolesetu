@@ -148,6 +148,11 @@ async def jobs_of(db: AsyncSession, slugs: Iterable[str]) -> list[StoredJob]:
     return [_job(row) for row in rows]
 
 
+def held() -> Collection | None:
+    """The collection already in memory, however old; never reads the database."""
+    return _held
+
+
 async def current(db: AsyncSession) -> Collection:
     """The whole collection. Read from the database only when it has changed."""
     global _held, _checked_at

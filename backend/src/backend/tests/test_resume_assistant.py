@@ -9,7 +9,7 @@ import pymupdf
 import pytest
 
 from backend.ai import resume_assistant
-from backend.ai.resume_assistant import AssistantAnswer, ProposedEdit
+from backend.ai.resume_assistant import AssistantAnswer, ProposedEdit, ProposedQuestion
 from backend.core import storage
 from backend.modules.resume_editor import assistant
 from backend.modules.resume_editor import pdf as engine
@@ -144,6 +144,33 @@ def test_edits_to_lines_the_user_added_point_at_them() -> None:
     ]
 
 
+def test_fixing_ats_issues_shows_the_model_what_the_check_found_now() -> None:
+    mentored = line_id("Mentored")
+    ctx = context(
+        "Fix my ATS issues",
+        fix_ats=True,
+        lines=[DraftLine(line_id=mentored, text="Responsible for mentoring the interns")],
+    )
+    issues = ctx.prompt.split("ATS ISSUES:")[1].split("REQUEST:")[0]
+    # Checked on the draft, not on the saved file.
+    assert "Results, not duties" in issues
+    assert '"Responsible for mentoring the interns"' in issues
+    assert "ATS ISSUES" not in context("Fix my ATS issues").prompt
+
+
+def test_questions_about_lines_that_do_not_exist_are_dropped() -> None:
+    mentored = line_id("Mentored")
+    reply = answer()
+    reply.questions = [
+        ProposedQuestion(line=mentored, question="How many interns?"),
+        ProposedQuestion(line=mentored, question="For how long?"),
+        ProposedQuestion(line="7-7", question="Anything?"),
+    ]
+    asked = assistant.check_questions(reply, context())
+    assert [(q.line_id, q.question) for q in asked] == [(mentored, "How many interns?")]
+    assert asked[0].line.startswith("Mentored")
+
+
 @pytest.fixture
 def bucket(monkeypatch: pytest.MonkeyPatch) -> dict[str, bytes]:
     files: dict[str, bytes] = {}
@@ -192,6 +219,20 @@ async def test_the_endpoint_answers_with_checked_edits(
 
     # Another user cannot ask about this resume.
     assert (await second.post("/api/v1/resume-editor/assist", json=body)).status_code == 404
+
+
+async def test_the_saved_resume_gets_an_ats_check(
+    make_client: ClientFactory, bucket: dict[str, bytes]
+) -> None:
+    first, second = make_client(), make_client()
+    await first.post("/api/v1/resume", files={"file": ("resume.pdf", JAKE, "application/pdf")})
+
+    response = await first.get("/api/v1/resume-editor/ats")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["score"] == sum(check["points"] for check in body["checks"])
+    # Someone without a resume gets no one else's.
+    assert (await second.get("/api/v1/resume-editor/ats")).status_code == 404
 
 
 def test_the_model_sees_links_and_can_readdress_them() -> None:

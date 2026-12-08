@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { SITE } from '@/lib/site';
 
-import type { JobMarket, MarketJobDetail, MarketJobPage } from '@/lib/api/types';
+import type { JobMarket, MarketJobDetail, MarketJobLink, MarketJobPage } from '@/lib/api/types';
 
 const API = z.url().parse(process.env.NEXT_PUBLIC_API_BASE_URL).replace(/\/$/, '');
 
@@ -51,7 +51,16 @@ const marketSchema = z.object({
       fresher_jobs: z.number().int(),
     }),
   ),
-  companies: z.array(z.object({ slug: z.string(), name: z.string(), jobs: z.number().int() })),
+  companies: z.array(
+    z.object({
+      slug: z.string(),
+      name: z.string(),
+      jobs: z.number().int(),
+      fresher_jobs: z.number().int(),
+      cities: z.array(z.object({ slug: z.string(), jobs: z.number().int() })),
+      skills: z.array(skillCount),
+    }),
+  ),
   company_roles: z.array(
     z.object({
       company: z.string(),
@@ -92,7 +101,24 @@ const jobDetailSchema = jobSchema.extend({
   work_mode: z.enum(['remote', 'hybrid', 'onsite', 'not_stated']),
   employment_type: z.enum(['FULL_TIME', 'PART_TIME', 'CONTRACTOR', 'INTERN']).nullable(),
   valid_through: z.string(),
+  indexable: z.boolean(),
+  skills: z.array(z.string()),
 }) satisfies z.ZodType<MarketJobDetail>;
+
+const jobLinksSchema = z.array(
+  z.object({ key: z.string(), slug: z.string(), posted_on: z.string() }),
+) satisfies z.ZodType<MarketJobLink[]>;
+
+/** Every job page that belongs in search, newest first; empty while the API is down. */
+export async function getJobLinks(): Promise<MarketJobLink[]> {
+  'use cache';
+  const links = await fetchParsed('/job-links', jobLinksSchema);
+  cacheLife(links ? LIFETIME : FAILED);
+  return links ?? [];
+}
+
+/** Google reads at most 50,000 URLs from one sitemap file. */
+export const JOBS_PER_SITEMAP = 40_000;
 
 // A failure is cached briefly, never thrown: an error inside a cached function
 // fails the whole build, even when the caller catches it.
@@ -180,6 +206,7 @@ export const skillsPath = (role: string) => `/skills/${role}`;
 export const cityPath = (city: string) => `/jobs/${city}`;
 export const cityRolePath = (city: string, role: string) => `/jobs/${city}/${role}`;
 export const jobPath = (job: { key: string; slug: string }) => `/jobs/view/${job.key}-${job.slug}`;
+export const companyPath = (company: string) => `/companies/${company}`;
 export const companySkillsPath = (company: string, role: string) =>
   `/companies/${company}/${role}-skills`;
 
@@ -223,6 +250,10 @@ export function marketPages(market: JobMarket): { path: string; indexable: boole
       path: cityRolePath(pair.city, pair.role),
       indexable: indexable(pair.jobs),
     })),
+    ...market.companies.map((company) => ({
+      path: companyPath(company.slug),
+      indexable: indexable(company.jobs),
+    })),
     ...market.company_roles.map((pair) => ({
       path: companySkillsPath(pair.company, pair.role),
       indexable: indexable(pair.jobs),
@@ -249,7 +280,6 @@ export function marketMetadata(page: {
       url: page.path,
       title: page.title,
       description: page.description,
-      images: [{ url: '/opengraph-image.png', width: 1200, height: 630, alt: SITE.tagline }],
     },
     twitter: { card: 'summary_large_image', title: page.title, description: page.description },
   };

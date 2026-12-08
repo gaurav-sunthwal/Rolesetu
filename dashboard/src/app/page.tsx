@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ExtensionSection } from '@/components/landing/extension-section';
 import { FaqList } from '@/components/landing/faq';
 import { FeatureShowcase } from '@/components/landing/feature-showcase';
-import { HeroJobCheck } from '@/components/landing/hero-job-check';
+import { HeroAtsCheck } from '@/components/landing/hero-ats-check';
 import { JsonLd } from '@/components/landing/json-ld';
 import { LandingCta } from '@/components/landing/landing-cta';
 import { FreshJobsDemo } from '@/components/landing/fresh-jobs-demo';
@@ -28,7 +28,7 @@ import {
   organisationData,
   websiteData,
 } from '@/components/landing/structured-data';
-import { FEATURE_PAGES, featurePath, HOME_FAQS } from '@/content/marketing';
+import { ATS_TOOL, FEATURE_PAGES, featureCards, featurePath, HOME_FAQS } from '@/content/marketing';
 import { CREDITS, PRICE } from '@/content/pricing';
 import { cn } from '@/lib/utils';
 
@@ -113,7 +113,7 @@ export default function LandingPage() {
         data={graph(
           organisationData(),
           websiteData(),
-          applicationData(FEATURE_PAGES.map((page) => page.summary)),
+          applicationData([ATS_TOOL.summary, ...FEATURE_PAGES.map((page) => page.summary)]),
           faqData(HOME_FAQS),
         )}
       />
@@ -128,16 +128,15 @@ export default function LandingPage() {
           <LiquidTexture className="hero-drift -z-10 [mask-image:linear-gradient(to_bottom,transparent_50%,black_95%)] opacity-45" />
 
           <div className="mx-auto flex w-full max-w-6xl flex-col justify-center px-5 pt-12 pb-28 sm:pt-16 lg:min-h-[calc(100svh-4rem)] lg:py-12">
-            <HeroJobCheck>
-              <Eyebrow>Free job check · no sign-in</Eyebrow>
-              <Display as="h1" className="mt-6 sm:text-6xl lg:text-[4.25rem]">
-                Know your fit <span className="text-primary">before you apply</span>
+            <HeroAtsCheck>
+              <Display as="h1" className="sm:text-6xl lg:text-[4rem]">
+                See your resume the way an ATS reads it
               </Display>
               <p className="text-foreground/75 mx-auto mt-5 max-w-xl text-lg text-pretty lg:mx-0">
-                Paste a job link. We read the page and list every skill it asks for. Add your resume
-                to get an honest job match score, with the evidence behind each skill.
+                A free score out of 100, the exact lines to fix, and the skills recruiters&apos;
+                searches will find. Before you apply, not after the rejection.
               </p>
-            </HeroJobCheck>
+            </HeroAtsCheck>
           </div>
         </section>
 
@@ -166,10 +165,10 @@ export default function LandingPage() {
             </Reveal>
 
             <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURE_PAGES.map((page, index) => (
-                <Reveal as="li" key={page.slug} delay={(index % 3) * 80}>
+              {featureCards().map((page, index) => (
+                <Reveal as="li" key={page.href} delay={(index % 3) * 80}>
                   <Link
-                    href={featurePath(page.slug)}
+                    href={page.href}
                     className="group bg-card hover:border-foreground/30 focus-visible:ring-ring/60 flex h-full flex-col rounded-2xl border p-5 transition-[border-color,box-shadow,translate] duration-200 outline-none hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/5 focus-visible:ring-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                   >
                     <h3 className="flex items-center justify-between gap-3 font-medium">

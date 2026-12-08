@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.session import get_db
+from backend.modules.ats_check.schemas import AtsCheck
 from backend.modules.resume_editor import service
 from backend.modules.resume_editor.schemas import (
     AssistReply,
@@ -23,6 +24,14 @@ async def read_resume_layout(
 ) -> ResumeLayout:
     """The saved resume as sections of lines, with a picture of each page."""
     return await service.get_layout(db, user_id=user.id)
+
+
+@router.get("/ats", response_model=AtsCheck)
+async def read_resume_ats_check(
+    user: User = Depends(get_db_user), db: AsyncSession = Depends(get_db)
+) -> AtsCheck:
+    """The ATS check of the saved resume, the same one the public checker runs."""
+    return await service.ats(db, user_id=user.id)
 
 
 @router.post("/preview", response_model=EditedResume)

@@ -118,10 +118,19 @@ class MarketCityRole(BaseModel):
     fresher_jobs: int
 
 
+class MarketCompanyCity(BaseModel):
+    slug: str
+    jobs: int
+
+
 class MarketCompany(BaseModel):
     slug: str
     name: str
     jobs: int
+    fresher_jobs: int
+    # Cities with its jobs, most jobs first.
+    cities: list[MarketCompanyCity]
+    skills: list[SkillCount]
 
 
 class MarketCompanyRole(BaseModel):
@@ -183,9 +192,78 @@ class MarketJobDetail(MarketJob):
     employment_type: EmploymentType | None
     # The last day the job stays listed on the website.
     valid_through: date
+    # The description is long enough for the page to be in search.
+    indexable: bool
+    # The technical skills the posting names, in its order; read by code, no model call.
+    skills: list[str]
+
+
+class MarketJobLink(BaseModel):
+    """A job page for the sitemap."""
+
+    key: str
+    slug: str
+    # The job's text never changes after it is first read, so this is also when it last changed.
+    posted_on: date
 
 
 class MarketJobPage(BaseModel):
     # Jobs that pass the filters; `items` is the newest of them.
     total: int
     items: list[MarketJob]
+
+
+class SnapshotCount(BaseModel):
+    slug: str
+    name: str
+    jobs: int
+    fresher_jobs: int
+
+
+class DaySnapshot(BaseModel):
+    """One day's counts of the jobs open that day (posted in the last week)."""
+
+    total_jobs: int
+    skills: list[SkillCount]
+    roles: list[SnapshotCount]
+    cities: list[SnapshotCount]
+
+
+class TrendMonth(BaseModel):
+    # "2026-12"
+    month: str
+    days: int
+
+
+class TrendSkill(BaseModel):
+    name: str
+    # Share of open jobs naming it, 0 to 1, averaged over the month's days.
+    share: float
+    # Points of share gained since the month before (0.03 = 3 points); None without one.
+    change: float | None
+
+
+class TrendGroup(BaseModel):
+    """A role or city: jobs open on an average day of the month."""
+
+    slug: str
+    name: str
+    jobs: int
+    fresher_jobs: int
+    # The same averages for the month before; None without one.
+    previous_jobs: int | None
+    # Growth since the month before, 0.25 = +25%; None without one or when too small.
+    growth: float | None
+
+
+class TrendReport(BaseModel):
+    month: str
+    # Days of the month with counts; the report exists only with enough of them.
+    days: int
+    previous_month: str | None
+    # Jobs open on an average day, and the same for the month before.
+    jobs: int
+    previous_jobs: int | None
+    skills: list[TrendSkill]
+    roles: list[TrendGroup]
+    cities: list[TrendGroup]

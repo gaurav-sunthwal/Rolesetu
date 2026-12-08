@@ -26,7 +26,10 @@ export default function DashboardLayout({ children }: LayoutProps<'/app'>) {
           <SidebarInset>
             <Topbar />
             {/* Resumes, profiles and emails are shown here: kept out of Clarity recordings. */}
-            <main className="flex-1 px-4 pt-8 pb-12 sm:px-6" data-clarity-mask="true">
+            <main
+              className="min-w-0 flex-1 px-4 pt-8 pb-12 sm:px-6 lg:px-8"
+              data-clarity-mask="true"
+            >
               {children}
             </main>
           </SidebarInset>

@@ -16,7 +16,12 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { type AssistEdit, askAssistant, type ResumeLayout } from '@/features/resume-editor/api';
+import {
+  type AssistEdit,
+  type AssistQuestion,
+  askAssistant,
+  type ResumeLayout,
+} from '@/features/resume-editor/api';
 import {
   type AssistUndo,
   changedLinks,
@@ -37,10 +42,19 @@ type Message =
       applied: AssistEdit[];
       // Edits that mention something the user never gave: shown, not made.
       held: AssistEdit[];
+      // Facts only the user knows (a number for a bullet), asked line by line.
+      questions: AssistQuestion[];
       undo: AssistUndo | null;
       undone: boolean;
     }
-  | { id: string; role: 'error'; text: string; retry: string; outOfCredits: boolean };
+  | {
+      id: string;
+      role: 'error';
+      text: string;
+      retry: string;
+      retryFix: boolean;
+      outOfCredits: boolean;
+    };
 
 const SUGGESTIONS = [
   'Add my latest project from my profile',
@@ -49,6 +63,21 @@ const SUGGESTIONS = [
   'Remove my school education',
 ];
 const HISTORY_TURNS = 12;
+export const FIX_ATS_MESSAGE = 'Fix everything the ATS check found';
+const MAX_MESSAGE = 1000;
+
+/** The user's answers to the assistant's questions, as their next message. */
+function answersMessage(questions: AssistQuestion[], answers: string[]): string {
+  const lines = questions.flatMap((question, index) => {
+    const answer = answers[index]?.trim();
+    const line = question.line.length > 70 ? `${question.line.slice(0, 70)}…` : question.line;
+    return answer ? [`- On "${line}": ${answer}`] : [];
+  });
+  return `Here are the details. Add them to those lines:\n${lines.join('\n')}`.slice(
+    0,
+    MAX_MESSAGE,
+  );
+}
 
 export function ResumeAssistant({
   layout,
@@ -56,9 +85,12 @@ export function ResumeAssistant({
   onApply,
   onUndo,
   onClose,
+  fixSignal = 0,
 }: {
   layout: ResumeLayout;
   draft: Draft;
+  /** Goes up by one each time the user asks to fix what the ATS check found. */
+  fixSignal?: number;
   /** Makes the edits in the editor and returns how to take them back. */
   onApply: (edits: AssistEdit[]) => AssistUndo;
   onUndo: (undo: AssistUndo) => void;
@@ -73,7 +105,16 @@ export function ResumeAssistant({
     bottom.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [messages, ask.isPending]);
 
-  function send(text: string) {
+  const handledFix = useRef(0);
+  useEffect(() => {
+    if (fixSignal <= handledFix.current) return;
+    handledFix.current = fixSignal;
+    send(FIX_ATS_MESSAGE, true);
+    // Only a new ask runs it, not every change to the draft send() reads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fixSignal]);
+
+  function send(text: string, fixAts = false) {
     const message = text.trim();
     if (!message || ask.isPending) return;
     setInput('');
@@ -93,6 +134,7 @@ export function ResumeAssistant({
         lines: toAssistLines(draft),
         skills: draft.skills,
         links: changedLinks(layout, draft),
+        fix_ats: fixAts,
       },
       {
         onSuccess: (reply) => {
@@ -107,6 +149,7 @@ export function ResumeAssistant({
               text: reply.reply,
               applied,
               held,
+              questions: reply.questions ?? [],
               undo,
               undone: false,
             },
@@ -120,6 +163,7 @@ export function ResumeAssistant({
               role: 'error',
               text: errorMessage(error),
               retry: message,
+              retryFix: fixAts,
               outOfCredits: error instanceof ApiError && error.status === 402,
             },
           ]),
@@ -187,7 +231,7 @@ export function ResumeAssistant({
           message.role === 'user' ? (
             <p
               key={message.id}
-              className="bg-primary text-primary-foreground max-w-[85%] self-end rounded-2xl rounded-br-md px-3.5 py-2 text-sm"
+              className="bg-primary text-primary-foreground max-w-[85%] self-end rounded-lg rounded-br-md px-3.5 py-2 text-sm"
             >
               {message.text}
             </p>
@@ -195,7 +239,7 @@ export function ResumeAssistant({
             <div
               key={message.id}
               role="alert"
-              className="bg-destructive/5 text-destructive flex max-w-[90%] flex-col gap-2 rounded-2xl rounded-bl-md px-3.5 py-2 text-sm"
+              className="bg-destructive/5 text-destructive flex max-w-[90%] flex-col gap-2 rounded-lg rounded-bl-md px-3.5 py-2 text-sm"
             >
               <span className="flex items-start gap-2">
                 <CircleAlert className="mt-0.5 size-4 shrink-0" />
@@ -208,7 +252,7 @@ export function ResumeAssistant({
                   size="sm"
                   variant="outline"
                   className="self-start"
-                  onClick={() => send(message.retry)}
+                  onClick={() => send(message.retry, message.retryFix)}
                 >
                   Try again
                 </Button>
@@ -220,6 +264,9 @@ export function ResumeAssistant({
               text={message.text}
               applied={message.applied}
               held={message.held}
+              questions={message.questions}
+              busy={ask.isPending}
+              onAnswer={(answers) => send(answersMessage(message.questions, answers))}
               undone={message.undone}
               canUndo={!!message.undo && !message.undone}
               onUndo={() => undo(message.id)}
@@ -260,7 +307,7 @@ export function ResumeAssistant({
               send(input);
             }
           }}
-          className="border-input focus-visible:border-ring focus-visible:ring-ring/50 field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-2xl border bg-transparent px-3.5 py-2 text-sm outline-none focus-visible:ring-3"
+          className="border-input focus-visible:border-ring focus-visible:ring-ring/50 field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-lg border bg-transparent px-3.5 py-2 text-sm outline-none focus-visible:ring-3"
         />
         <Button
           type="submit"
@@ -307,6 +354,9 @@ function AssistantMessage({
   text,
   applied,
   held,
+  questions,
+  busy,
+  onAnswer,
   undone,
   canUndo,
   onUndo,
@@ -315,13 +365,16 @@ function AssistantMessage({
   text: string;
   applied: AssistEdit[];
   held: AssistEdit[];
+  questions: AssistQuestion[];
+  busy: boolean;
+  onAnswer: (answers: string[]) => void;
   undone: boolean;
   canUndo: boolean;
   onUndo: () => void;
   onAddAnyway: (edit: AssistEdit) => void;
 }) {
   return (
-    <div className="bg-secondary flex max-w-[92%] flex-col gap-2 self-start rounded-2xl rounded-bl-md px-3.5 py-2.5 text-sm">
+    <div className="bg-secondary flex max-w-[92%] flex-col gap-2 self-start rounded-lg rounded-bl-md px-3.5 py-2.5 text-sm">
       <p>{text}</p>
       {applied.length > 0 ? (
         <ul className={cn('flex flex-col gap-1 text-xs', undone && 'opacity-50')}>
@@ -354,6 +407,9 @@ function AssistantMessage({
           ))}
         </ul>
       ) : null}
+      {questions.length > 0 ? (
+        <Questions questions={questions} busy={busy} onAnswer={onAnswer} />
+      ) : null}
       {applied.length > 0 ? (
         <div className="flex flex-wrap gap-1.5 pt-0.5">
           {undone ? (
@@ -373,12 +429,73 @@ function AssistantMessage({
 }
 
 /**
+ * What only the user knows, asked line by line. Their answers go back to the
+ * assistant as a message, so the numbers are theirs and are not held back.
+ */
+function Questions({
+  questions,
+  busy,
+  onAnswer,
+}: {
+  questions: AssistQuestion[];
+  busy: boolean;
+  onAnswer: (answers: string[]) => void;
+}) {
+  const [answers, setAnswers] = useState<string[]>(() => questions.map(() => ''));
+  const [sent, setSent] = useState(false);
+  const filled = answers.some((answer) => answer.trim());
+
+  if (sent) return <p className="text-muted-foreground text-xs">Answers sent.</p>;
+
+  return (
+    <form
+      className="bg-background flex flex-col gap-3 rounded-xl p-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!filled || busy) return;
+        setSent(true);
+        onAnswer(answers);
+      }}
+    >
+      <p className="text-xs font-medium">A few numbers would make these lines stronger</p>
+      {questions.map((question, index) => (
+        <label key={question.line_id} className="flex flex-col gap-1 text-xs">
+          <span className="text-muted-foreground line-clamp-2">“{question.line}”</span>
+          <span>{question.question}</span>
+          <input
+            value={answers[index] ?? ''}
+            maxLength={120}
+            placeholder="Leave blank to skip"
+            onChange={(event) =>
+              setAnswers((previous) =>
+                previous.map((answer, other) => (other === index ? event.target.value : answer)),
+              )
+            }
+            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-lg border bg-transparent px-2.5 text-sm outline-none focus-visible:ring-3"
+          />
+        </label>
+      ))}
+      <Button size="xs" type="submit" className="self-start" disabled={!filled || busy}>
+        Add to my resume
+      </Button>
+    </form>
+  );
+}
+
+/**
  * A round button in the corner that opens the assistant in a floating window.
  * The window stays mounted when closed, so the conversation is kept.
  */
 export function AssistantLauncher(props: Omit<Parameters<typeof ResumeAssistant>[0], 'onClose'>) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const fixSignal = props.fixSignal ?? 0;
+  const [shownFix, setShownFix] = useState(fixSignal);
+  // A fix asked for from outside opens the window, to show it working.
+  if (fixSignal !== shownFix) {
+    setShownFix(fixSignal);
+    setOpen(true);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -400,7 +517,7 @@ export function AssistantLauncher(props: Omit<Parameters<typeof ResumeAssistant>
         aria-hidden={!open}
         inert={!open}
         className={cn(
-          'bg-popover text-popover-foreground fixed z-40 flex flex-col overflow-hidden rounded-3xl border shadow-2xl',
+          'bg-popover text-popover-foreground fixed z-40 flex flex-col overflow-hidden rounded-lg border shadow-2xl',
           'inset-x-3 top-20 bottom-24 sm:inset-x-auto sm:top-auto sm:right-6 sm:bottom-24 sm:h-[min(600px,calc(100svh-9rem))] sm:w-[400px]',
           'origin-bottom-right motion-safe:transition-[opacity,transform] motion-safe:duration-200',
           open ? 'opacity-100' : 'pointer-events-none translate-y-2 scale-95 opacity-0',

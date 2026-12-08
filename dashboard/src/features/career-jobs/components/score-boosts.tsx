@@ -37,7 +37,7 @@ export function ScoreBoosts({ job }: { job: CareerJob }) {
   if (job.score_boosts.length === 0) {
     if (!short || job.score_cap === null) return null;
     return (
-      <p className="bg-secondary rounded-2xl p-4 text-sm">
+      <p className="bg-secondary rounded-lg p-4 text-sm">
         Your experience caps this job at {job.score_cap}, so adding skills won&apos;t raise it
         further. More years of experience would.
       </p>
@@ -71,7 +71,7 @@ export function ScoreBoosts({ job }: { job: CareerJob }) {
   }
 
   return (
-    <section aria-labelledby={`boosts-${job.id}`} className="bg-success/5 rounded-2xl border p-4">
+    <section aria-labelledby={`boosts-${job.id}`} className="bg-success/5 rounded-lg border p-4">
       <h4 id={`boosts-${job.id}`} className="flex items-center gap-1.5 text-sm font-semibold">
         <TrendingUp className="text-success size-4" />
         How to raise this score

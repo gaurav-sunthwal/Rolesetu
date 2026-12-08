@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from backend.modules.activity.router import router as activity_router
 from backend.modules.admin.router import router as admin_router
 from backend.modules.applications.router import router as applications_router
+from backend.modules.ats_check.router import router as ats_check_router
 from backend.modules.billing.router import router as billing_router
 from backend.modules.career_jobs.router import public_router as job_market_router
 from backend.modules.career_jobs.router import router as career_jobs_router
@@ -13,6 +14,9 @@ from backend.modules.extension.router import router as extension_router
 from backend.modules.inbox.router import router as inbox_router
 from backend.modules.llm_keys.router import router as llm_keys_router
 from backend.modules.matches.router import router as matches_router
+
+# Mock interviews are parked until launch; the module stays in the repo, untracked.
+# from backend.modules.mock_interviews.router import router as mock_interviews_router
 from backend.modules.previews.router import router as previews_router
 from backend.modules.profiles.router import router as profiles_router
 from backend.modules.referrals.router import router as referrals_router
@@ -45,11 +49,13 @@ api_router.include_router(credits_router)
 api_router.include_router(referrals_router)
 api_router.include_router(resumes_router)
 api_router.include_router(resumes_public_router)
+api_router.include_router(ats_check_router)
 api_router.include_router(resume_editor_router)
 api_router.include_router(extension_router)
 api_router.include_router(ext_installs_router)
 api_router.include_router(tailoring_router)
 api_router.include_router(inbox_router)
+# api_router.include_router(mock_interviews_router)
 api_router.include_router(previews_router)
 api_router.include_router(waitlist_router)
 api_router.include_router(visits_router)

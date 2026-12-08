@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, Path, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.session import get_db
@@ -12,7 +12,10 @@ from backend.modules.career_jobs.schemas import (
     CareerJobPage,
     JobMarket,
     MarketJobDetail,
+    MarketJobLink,
     MarketJobPage,
+    TrendMonth,
+    TrendReport,
 )
 from backend.modules.career_jobs.work_mode import WorkMode
 from backend.modules.users.dependencies import get_db_user
@@ -85,13 +88,30 @@ async def list_market_jobs(
     )
 
 
+@public_router.get("/job-links", response_model=list[MarketJobLink])
+async def list_market_job_links(db: AsyncSession = Depends(get_db)) -> list[MarketJobLink]:
+    """Every job page that belongs in search, newest first, for the sitemap."""
+    return await service.market_job_links(db)
+
+
 @public_router.get("/jobs/{key}", response_model=MarketJobDetail)
 async def read_market_job(
     key: Annotated[str, Path(pattern=r"^[0-9a-f]{12}$")],
     db: AsyncSession = Depends(get_db),
 ) -> MarketJobDetail:
     """404 once the job is no longer collected, so its page drops out of search."""
-    job = await service.market_job(db, key)
-    if job is None:
-        raise HTTPException(status_code=404, detail="This job is no longer listed.")
-    return job
+    return await service.market_job(db, key)
+
+
+@public_router.get("/trends", response_model=list[TrendMonth])
+async def list_trend_months(db: AsyncSession = Depends(get_db)) -> list[TrendMonth]:
+    """Months with a trend post, newest first."""
+    return await service.trend_months(db)
+
+
+@public_router.get("/trends/{month}", response_model=TrendReport)
+async def read_trend_report(
+    month: Annotated[str, Path(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")],
+    db: AsyncSession = Depends(get_db),
+) -> TrendReport:
+    return await service.trend_report(db, month)

@@ -37,8 +37,21 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-async def count_write(scope: str, subject: str, limit: int) -> None:
-    """Counts one change for the caller and refuses it once the minute's limit is passed.
+def window_start(now: datetime, per: timedelta) -> datetime:
+    """The start of the fixed window (minute, hour, day) that `now` falls in."""
+    seconds = per.total_seconds()
+    return datetime.fromtimestamp(now.timestamp() // seconds * seconds, UTC)
+
+
+async def count_write(
+    scope: str,
+    subject: str,
+    limit: int,
+    *,
+    per: timedelta = timedelta(minutes=1),
+    message: str = SLOW_DOWN,
+) -> None:
+    """Counts one change for the caller and refuses it once the window's limit is passed.
 
     Uses its own short transaction: a count held inside the request's
     transaction would lock the row until the request finished (seconds, for
@@ -46,14 +59,14 @@ async def count_write(scope: str, subject: str, limit: int) -> None:
     rolled back whenever the request failed.
     """
     now = _now()
-    window = now.replace(second=0, microsecond=0)
+    window = window_start(now, per)
     async with get_sessionmaker()() as session:
         count = await repository.increment(session, scope, subject, window)
         if random.random() < PRUNE_CHANCE:
             await repository.prune(session, now - KEEP_FOR)
         await session.commit()
     if count > limit:
-        raise RateLimitedError(SLOW_DOWN)
+        raise RateLimitedError(message)
 
 
 # Routes that never ask who is calling. A change sent to them always counts against

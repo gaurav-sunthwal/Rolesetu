@@ -15,6 +15,7 @@ import {
   SkillTable,
 } from '@/features/job-market/components';
 import {
+  companyPath,
   companySkillsPath,
   enough,
   getJobMarket,
@@ -99,6 +100,7 @@ async function CompanyRoleSkills({ company, roleSkills }: { company: string; rol
     (item) => item.company === company && item.role !== role.slug && item.jobs >= MIN_JOBS,
   );
   const roleNames = new Map(market.roles.map((item) => [item.slug, item.name]));
+  const hub = market.companies.find((item) => item.slug === company);
   // Skills this company asks for more often than the role does across India.
   const national = new Map(role.skills.map((skill) => [skill.name, skill.jobs / role.jobs]));
   const distinctive = pair.skills
@@ -143,6 +145,15 @@ async function CompanyRoleSkills({ company, roleSkills }: { company: string; rol
       <Section title="Related">
         <LinkGrid
           links={[
+            ...(hub && hub.jobs >= MIN_JOBS
+              ? [
+                  {
+                    href: companyPath(company),
+                    label: `All ${pair.company_name} jobs in India`,
+                    meta: `${hub.jobs} jobs`,
+                  },
+                ]
+              : []),
             {
               href: skillsPath(role.slug),
               label: `${role.name} skills across India`,

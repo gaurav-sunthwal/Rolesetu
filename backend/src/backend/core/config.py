@@ -159,6 +159,13 @@ class Settings(BaseSettings):
     # Added to every post's text, so people can click through. Its own setting, so a
     # laptop posting from a local API still links to the real site.
     social_link_url: str = "https://rolesetu.tech"
+    # The public site's address. Job page URLs sent to Google's Indexing API are built from it.
+    site_url: str = "https://rolesetu.tech"
+    # Google Indexing API: a service account's key (the JSON file's contents). The account
+    # must be an Owner of the site in Search Console. Unset: Google is not told.
+    google_indexing_key: str | None = None
+    # Google's default quota for publish calls per day.
+    indexing_daily_limit: int = 200
     social_timeout_seconds: float = 20.0
     # Sending a reel's file to YouTube takes longer than an ordinary request.
     social_upload_timeout_seconds: float = 180.0

@@ -145,7 +145,7 @@ export function ResumeCard({ profile, onApplied }: { profile: Profile; onApplied
     />
   );
 
-  if (resume.isPending) return <Skeleton className="h-36 rounded-3xl" />;
+  if (resume.isPending) return <Skeleton className="h-36 rounded-lg" />;
 
   const busy = upload.isPending || apply.isPending || fill.isPending;
   if (busy) {
@@ -163,7 +163,7 @@ export function ResumeCard({ profile, onApplied }: { profile: Profile; onApplied
     const parsed = current.parsed;
     const applied = current.applied_at !== null;
     return (
-      <section className="bg-card rounded-3xl border p-5 sm:p-6">
+      <section className="border-t pt-6 sm:pt-8">
         {picker}
         <div className="flex flex-wrap items-center gap-4">
           <span className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-full">
@@ -199,7 +199,7 @@ export function ResumeCard({ profile, onApplied }: { profile: Profile; onApplied
         </div>
 
         {applied ? null : (
-          <div className="bg-secondary/60 mt-4 rounded-2xl p-4">
+          <div className="bg-secondary/60 mt-4 rounded-lg p-4">
             <p className="text-sm font-medium">
               Your profile already has details. What should happen?
             </p>
@@ -263,7 +263,7 @@ export function ResumeCard({ profile, onApplied }: { profile: Profile; onApplied
         choose(event.dataTransfer.files[0]);
       }}
       className={cn(
-        'bg-card rounded-3xl border border-dashed p-6 text-center transition-colors sm:p-8',
+        'bg-card rounded-lg border border-dashed p-6 text-center transition-colors sm:p-8',
         dragging && 'border-primary bg-primary/5',
       )}
     >
@@ -290,7 +290,7 @@ function Problem({ children }: { children: React.ReactNode }) {
   return (
     <p
       role="alert"
-      className="bg-destructive/10 text-destructive mt-4 flex items-start gap-2 rounded-2xl px-4 py-3 text-left text-sm"
+      className="bg-destructive/10 text-destructive mt-4 flex items-start gap-2 rounded-lg px-4 py-3 text-left text-sm"
     >
       <CircleAlert className="mt-0.5 size-4 shrink-0" />
       {children}

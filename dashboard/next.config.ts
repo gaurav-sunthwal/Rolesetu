@@ -29,8 +29,9 @@ const enforcedPolicy =
 const reportedPolicy = [
   "default-src 'self'",
   // Next.js inlines its own boot scripts; nonces would need every page rendered per request.
-  "script-src 'self' 'unsafe-inline' https://apis.google.com https://checkout.razorpay.com https://www.clarity.ms https://*.clarity.ms https://va.vercel-scripts.com",
-  `connect-src 'self' ${apiOrigin} https://*.googleapis.com https://*.firebaseapp.com https://*.razorpay.com https://*.clarity.ms https://c.bing.com`,
+  // jsdelivr and wasm: the practice interview's face tracker (MediaPipe), run on the device.
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com https://checkout.razorpay.com https://www.clarity.ms https://*.clarity.ms https://va.vercel-scripts.com",
+  `connect-src 'self' ${apiOrigin} https://*.googleapis.com https://cdn.jsdelivr.net https://*.firebaseapp.com https://*.razorpay.com https://*.clarity.ms https://c.bing.com`,
   'frame-src https://*.firebaseapp.com https://accounts.google.com https://api.razorpay.com https://checkout.razorpay.com https://www.youtube-nocookie.com',
   "img-src 'self' data: blob: https:",
   "style-src 'self' 'unsafe-inline'",
@@ -48,7 +49,8 @@ const securityHeaders = [
   // The Google sign-in and Razorpay popups need to report back to this window.
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  // Camera and microphone only for this site's own pages: the practice interview.
+  { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=()' },
 ];
 
 const nextConfig: NextConfig = {

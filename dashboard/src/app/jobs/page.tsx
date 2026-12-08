@@ -12,6 +12,7 @@ import {
 import {
   cityPath,
   cityRolePath,
+  companyPath,
   FRESHERS,
   getJobMarket,
   marketMetadata,
@@ -41,6 +42,7 @@ export default async function Page() {
   const cities = market?.cities.filter((city) => city.jobs >= MIN_JOBS) ?? [];
   const fresherCities = cities.filter((city) => city.fresher_jobs >= MIN_JOBS);
   const roles = market?.roles.filter((role) => role.jobs >= MIN_JOBS) ?? [];
+  const companies = market?.companies.filter((company) => company.jobs >= MIN_JOBS) ?? [];
 
   return (
     <PublicPage
@@ -93,6 +95,17 @@ export default async function Page() {
                   href: skillsPath(role.slug),
                   label: `${role.name} skills`,
                   meta: `From ${role.jobs} jobs`,
+                }))}
+              />
+            </Section>
+          ) : null}
+          {companies.length ? (
+            <Section title="Companies hiring">
+              <LinkGrid
+                links={companies.map((company) => ({
+                  href: companyPath(company.slug),
+                  label: `${company.name} jobs`,
+                  meta: `${company.jobs} jobs`,
                 }))}
               />
             </Section>

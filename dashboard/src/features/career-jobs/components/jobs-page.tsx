@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, Inbox, SearchX, SlidersHorizontal, UserRound } from 'lucide-react';
+import { Building2, Inbox, Loader2, SearchX, SlidersHorizontal, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
@@ -18,8 +18,9 @@ import { timeAgo } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 // One card per row on phones, two on tablets, three on wide screens.
-const GRID = 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3';
-const PANEL = 'bg-card rounded-3xl border';
+// An index, not a wall of cards: each job sits under a hairline in open columns.
+const GRID = 'grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-3';
+const PANEL = 'bg-card rounded-lg border';
 
 function yearsLabel(years: number): string {
   if (years <= 0) return 'a fresher';
@@ -81,11 +82,11 @@ export function JobsPage() {
     : `${picks.slugs.length} ${picks.slugs.length === 1 ? 'company' : 'companies'}`;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-bold tracking-tight">Fresh jobs</h2>
+            <h2 className="text-[1.75rem] leading-tight font-semibold">Fresh jobs</h2>
             <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs font-semibold">
               Beta
             </span>
@@ -267,8 +268,17 @@ function ScoreProgress({
   showingPrevious: boolean;
 }) {
   const shown = Math.max(0, Math.min(100, Math.round(percent)));
+  // A list is already up: say quietly that it is being refreshed, no progress bar.
+  if (showingPrevious) {
+    return (
+      <p className="text-muted-foreground flex items-center gap-2 text-sm" aria-live="polite">
+        <Loader2 aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
+        Updating your matches with the newest jobs. You can use the list below meanwhile.
+      </p>
+    );
+  }
   return (
-    <div className="bg-card rounded-3xl border px-4 py-3" aria-live="polite">
+    <div className="bg-card rounded-lg border px-4 py-3" aria-live="polite">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-semibold">Matching jobs to your profile</p>
         <p className="text-sm font-semibold tabular-nums">{shown}%</p>
@@ -286,12 +296,9 @@ function ScoreProgress({
           style={{ width: `${shown}%` }}
         />
       </div>
-      {showingPrevious ? (
-        <p className="text-muted-foreground mt-2 text-xs">
-          Open any job below. This list is what is already matched for your profile, and it keeps
-          filling in.
-        </p>
-      ) : null}
+      <p className="text-muted-foreground mt-2 text-xs">
+        Your first match takes a few minutes. After this, your list opens straight away.
+      </p>
     </div>
   );
 }

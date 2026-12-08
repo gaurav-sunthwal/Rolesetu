@@ -40,29 +40,33 @@ function levelOf(value: number, max: number): number {
   return Math.min(4, Math.ceil((value / max) * 4));
 }
 
+const SECTION_LABEL = 'text-muted-foreground text-xs font-medium tracking-wider uppercase';
+
 const jobs = (count: number) => `${count} ${count === 1 ? 'job' : 'jobs'}`;
 
-async function getActivity(): Promise<ActivityYear> {
+export const activityQueryKey = ['activity', 'year'] as const;
+
+export async function getActivity(): Promise<ActivityYear> {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const { data } = await api.get<ActivityYear>('/activity/me', { params: { tz } });
   return data;
 }
 
-/** Jobs applied to each day over the last year: one square per day, like GitHub's. */
-export function ActivityHeatmap() {
-  const activity = useQuery({ queryKey: ['activity', 'year'], queryFn: getActivity });
+/** Jobs applied to each day, one square per day like GitHub's: the last `weeks` weeks. */
+export function ActivityHeatmap({ weeks = 53, className }: { weeks?: number; className?: string }) {
+  const activity = useQuery({ queryKey: activityQueryKey, queryFn: getActivity });
 
   return (
-    <section aria-labelledby="activity-title" className="bg-card rounded-2xl border p-5 sm:p-6">
+    <section aria-labelledby="activity-title" className={className}>
       {activity.isPending ? (
         <div className="flex flex-col gap-5" aria-hidden>
-          <div className="bg-muted h-12 w-72 animate-pulse rounded-lg motion-reduce:animate-none" />
-          <div className="bg-muted h-40 animate-pulse rounded-xl motion-reduce:animate-none" />
+          <div className="bg-muted h-5 w-48 animate-pulse rounded motion-reduce:animate-none" />
+          <div className="bg-muted h-36 animate-pulse rounded-lg motion-reduce:animate-none" />
         </div>
       ) : activity.isError ? (
         <>
-          <h3 id="activity-title" className="text-lg font-medium tracking-tight">
-            Jobs applied this year
+          <h3 id="activity-title" className={SECTION_LABEL}>
+            Activity
           </h3>
           <p role="alert" className="text-destructive mt-3 text-sm">
             {errorMessage(activity.error)}{' '}
@@ -76,10 +80,18 @@ export function ActivityHeatmap() {
           </p>
         </>
       ) : (
-        <Year data={activity.data} />
+        <Year data={lastWeeks(activity.data, weeks)} />
       )}
     </section>
   );
+}
+
+/** Only the last `weeks` weeks, starting on a Sunday so the columns stay whole. */
+function lastWeeks(data: ActivityYear, weeks: number): ActivityYear {
+  const count = (weeks - 1) * 7 + asDate(data.end).getDay() + 1;
+  if (count >= data.days.length) return data;
+  const days = data.days.slice(-count);
+  return { ...data, start: days[0]?.date ?? data.start, days };
 }
 
 function Year({ data }: { data: ActivityYear }) {
@@ -135,61 +147,39 @@ function Year({ data }: { data: ActivityYear }) {
     if (element) element.scrollLeft = element.scrollWidth;
   }, [weeks]);
 
-  const total = data.totals.applications;
+  const total = data.days.reduce((sum, day) => sum + day.applications, 0);
   const { current, longest } = data.streaks;
   const today = data.end;
+  const wide = weeks > 26;
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-        <div>
-          <h3 id="activity-title" className="text-muted-foreground text-sm font-medium">
-            Your job hunt this year
-          </h3>
-          <dl className="mt-1 flex items-end gap-8">
-            <div className="flex flex-col-reverse">
-              <dt className="text-muted-foreground mt-1 flex items-center gap-1.5 text-sm">
-                <span className="bg-primary size-2.5 rounded-full" aria-hidden />
-                Applied
-              </dt>
-              <dd className="text-4xl font-semibold tracking-[-0.03em] tabular-nums">
-                {total.toLocaleString()}
-              </dd>
-            </div>
-            <div className="flex flex-col-reverse">
-              <dt className="text-muted-foreground mt-1 text-sm">Checked</dt>
-              <dd className="text-4xl font-semibold tracking-[-0.03em] tabular-nums">
-                {data.totals.job_checks.toLocaleString()}
-              </dd>
-            </div>
-          </dl>
-        </div>
-        <dl className="flex gap-8">
-          <div>
-            <dt className="text-muted-foreground text-sm">Current streak</dt>
-            <dd className="mt-1 flex items-center gap-1.5 text-2xl font-semibold tabular-nums">
-              <Flame
-                className={cn(
-                  'size-5',
-                  current > 0 ? 'text-orange-500' : 'text-muted-foreground/50',
-                )}
-                aria-hidden
-              />
-              {current} {current === 1 ? 'day' : 'days'}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h3 id="activity-title" className={SECTION_LABEL}>
+          Activity, last {weeks} weeks
+        </h3>
+        <dl className="text-muted-foreground flex items-center gap-4 text-sm">
+          <div className="flex items-center gap-1.5">
+            <dt className="sr-only">Current streak</dt>
+            <Flame
+              className={cn('size-4', current > 0 ? 'text-orange-500' : 'text-muted-foreground/50')}
+              aria-hidden
+            />
+            <dd>
+              <span className="text-foreground font-mono tabular-nums">{current}</span>-day streak
             </dd>
           </div>
-          <div>
-            <dt className="text-muted-foreground text-sm">Best streak</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums">
-              {longest} {longest === 1 ? 'day' : 'days'}
-            </dd>
+          <div className="flex items-center gap-1.5">
+            <dt>Best</dt>
+            <dd className="text-foreground font-mono tabular-nums">{longest}</dd>
           </div>
         </dl>
       </div>
 
-      <figure className="mt-6">
+      <figure className="mt-5">
         <figcaption className="sr-only">
-          {jobs(total)} applied in the last year. Current streak {current} days, best {longest}.
+          {jobs(total)} applied in the last {weeks} weeks. Current streak {current} days, best{' '}
+          {longest}.
         </figcaption>
         <div
           ref={scroller}
@@ -198,7 +188,7 @@ function Year({ data }: { data: ActivityYear }) {
         >
           <div
             aria-hidden
-            className="grid min-w-[760px] gap-[4px]"
+            className={cn('grid gap-[4px]', wide ? 'min-w-[760px]' : 'max-w-xl')}
             style={{
               gridTemplateColumns: `2rem repeat(${weeks}, minmax(0, 1fr))`,
               gridTemplateRows: `auto repeat(7, auto)`,
@@ -275,7 +265,7 @@ function Year({ data }: { data: ActivityYear }) {
           <span>
             {total === 0
               ? 'No applications yet. Every job you apply to fills in a day.'
-              : 'Hover a day to see how many jobs you applied to and checked.'}
+              : 'Hover a day for its count.'}
           </span>
           <span className="flex items-center gap-1.5" aria-hidden>
             Less

@@ -84,7 +84,7 @@ export function CheckPage() {
   if (profile.isPending) {
     return (
       <Shell>
-        <Skeleton className="h-80 w-full rounded-4xl" />
+        <Skeleton className="h-80 w-full rounded-lg" />
       </Shell>
     );
   }
@@ -174,7 +174,7 @@ export function CheckPage() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">{children}</div>;
+  return <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5">{children}</div>;
 }
 
 function JobForm({
@@ -192,8 +192,8 @@ function JobForm({
   const [mode, setMode] = useState<'link' | 'paste'>(defaults?.jd_text ? 'paste' : 'link');
 
   return (
-    <section className="bg-card rounded-4xl border p-6 sm:p-8">
-      <h2 className="text-2xl font-bold tracking-tight">How well do you fit this job?</h2>
+    <section className="bg-card rounded-lg border p-6 sm:p-8">
+      <h2 className="text-[1.75rem] leading-tight font-semibold">How well do you fit this job?</h2>
       <p className="text-muted-foreground mt-1 text-sm">
         {mode === 'link'
           ? 'Paste the link to the job. We read the listing and score it against your profile.'
@@ -209,7 +209,7 @@ function JobForm({
       {error ? (
         <div
           role="alert"
-          className="bg-destructive/10 text-destructive mt-4 flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm"
+          className="bg-destructive/10 text-destructive mt-4 flex flex-wrap items-center gap-3 rounded-lg px-4 py-3 text-sm"
         >
           <span className="min-w-0 flex-1">{error}</span>
           {mode === 'link' ? (
@@ -255,7 +255,7 @@ function LinkForm({
       className="mt-6"
       onSubmit={handleSubmit((values) => onSubmit({ url: values.url.trim() }))}
     >
-      <div className="bg-background focus-within:ring-ring/50 focus-within:border-ring flex flex-col gap-2 rounded-3xl border p-2 transition-shadow focus-within:ring-3 sm:flex-row sm:items-center sm:rounded-full sm:pl-5">
+      <div className="bg-background focus-within:ring-ring/50 focus-within:border-ring flex flex-col gap-2 rounded-lg border p-2 transition-shadow focus-within:ring-3 sm:flex-row sm:items-center sm:rounded-full sm:pl-5">
         <Link2 className="text-muted-foreground ml-3 hidden size-5 shrink-0 sm:ml-0 sm:block" />
         <input
           type="url"
@@ -403,7 +403,7 @@ function Scoring({ startedAt }: { startedAt: string | null }) {
   return (
     <section
       aria-live="polite"
-      className="bg-card flex flex-col items-center rounded-4xl border px-6 py-16 text-center"
+      className="bg-card flex flex-col items-center rounded-lg border px-6 py-16 text-center"
     >
       <div className="border-secondary border-t-primary size-12 animate-spin rounded-full border-4 motion-reduce:animate-none" />
       <p className="mt-6 text-lg font-semibold">Scoring this job</p>
@@ -427,7 +427,7 @@ function RecentChecks({ onOpen }: { onOpen: (id: string) => void }) {
             <button
               type="button"
               onClick={() => onOpen(item.id)}
-              className="hover:bg-secondary/50 focus-visible:ring-ring/50 -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-2xl px-2 py-3 text-left transition-colors outline-none focus-visible:ring-3"
+              className="hover:bg-secondary/50 focus-visible:ring-ring/50 -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-lg px-2 py-3 text-left transition-colors outline-none focus-visible:ring-3"
             >
               <span className="bg-secondary text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-full">
                 <History className="size-4" />

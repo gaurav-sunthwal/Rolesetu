@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { Display } from '@/components/brand/primitives';
 import { GUTTER, PublicPage } from '@/components/landing/public-page';
-import { FEATURE_PAGES, FEATURES_PATH, featurePath } from '@/content/marketing';
+import { featureCards, FEATURES_PATH } from '@/content/marketing';
 import { absoluteUrl, SITE } from '@/lib/site';
 
 const TITLE = 'Rolesetu features: job match score, resume tools and tracker';
@@ -46,10 +46,10 @@ export default function Page() {
           back.
         </p>
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURE_PAGES.map((page) => (
-            <li key={page.slug}>
+          {featureCards().map((page) => (
+            <li key={page.href}>
               <Link
-                href={featurePath(page.slug)}
+                href={page.href}
                 className="group bg-card hover:border-foreground/30 focus-visible:ring-ring/60 flex h-full flex-col rounded-2xl border p-5 transition-colors outline-none focus-visible:ring-2"
               >
                 <h2 className="flex items-center justify-between gap-3 font-medium">

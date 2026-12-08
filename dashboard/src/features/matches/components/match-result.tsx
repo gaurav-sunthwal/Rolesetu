@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { AddApplicationDialog } from '@/features/applications/components/add-application-dialog';
 import { ExperienceNote } from '@/features/matches/components/experience-note';
 import { FitNote } from '@/features/matches/components/fit-note';
-import { ScoreRing } from '@/features/matches/components/score-ring';
+import { ScoreArch } from '@/features/matches/components/score-arch';
 import { bandOf, projectedScore, VERDICT_META } from '@/features/matches/score';
 import { ShareDialog } from '@/features/share/components/share-dialog';
 import { GapsCard } from '@/features/tailoring/components/gaps-card';
@@ -39,8 +39,8 @@ export function MatchResult({
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="bg-card flex flex-col items-center gap-6 rounded-4xl border p-6 text-center sm:flex-row sm:p-8 sm:text-left">
-        <ScoreRing score={score} />
+      <section className="bg-card flex flex-col items-center gap-6 rounded-lg border p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+        <ScoreArch score={score} />
         <div className="min-w-0 flex-1">
           <p className={cn('text-sm font-semibold', band.text)}>{band.label}</p>
           {score > current ? (

@@ -171,6 +171,9 @@ class AssistRequest(BaseModel):
         default_factory=list, max_length=12
     )
     links: list[LinkEdit] = Field(default_factory=list, max_length=40)
+    # Fix what the ATS check finds on the resume as it is now. The issues are
+    # worked out on the server, so the request carries only the ask.
+    fix_ats: bool = False
 
 
 class AssistEdit(BaseModel):
@@ -195,6 +198,16 @@ class AssistEdit(BaseModel):
     unsupported: list[str]
 
 
+class AssistQuestion(BaseModel):
+    """A fact only the user knows, asked about one line (a number for a bullet)."""
+
+    line_id: str
+    # The line's words now, so the user knows which one is meant.
+    line: str
+    question: str
+
+
 class AssistReply(BaseModel):
     reply: str
     edits: list[AssistEdit]
+    questions: list[AssistQuestion] = Field(default_factory=list)

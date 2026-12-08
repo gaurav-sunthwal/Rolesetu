@@ -69,7 +69,7 @@ export function ResumePreview({
     <section
       id="resume-preview"
       aria-label="Resume preview"
-      className="bg-secondary/60 flex min-w-0 flex-col gap-4 rounded-3xl p-3 sm:p-6"
+      className="bg-secondary/60 flex min-w-0 flex-col gap-4 rounded-lg p-3 sm:p-6"
     >
       <div className="mx-auto flex w-full max-w-[820px] flex-wrap items-center justify-between gap-2">
         <div
@@ -125,7 +125,7 @@ export function ResumePreview({
       {error && view === 'edited' ? (
         <div
           role="alert"
-          className="bg-background text-destructive mx-auto flex w-full max-w-[820px] flex-wrap items-center gap-2 rounded-2xl px-3 py-2 text-sm"
+          className="bg-background text-destructive mx-auto flex w-full max-w-[820px] flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-sm"
         >
           <CircleAlert className="size-4 shrink-0" />
           <span className="min-w-0 flex-1">{error}</span>

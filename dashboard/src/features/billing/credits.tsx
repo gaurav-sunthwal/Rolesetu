@@ -22,14 +22,14 @@ export function useCredits() {
 export function CreditsMeter() {
   const credits = useCredits();
   if (credits.isPending) {
-    return <div className="bg-muted h-12 animate-pulse rounded-2xl" aria-hidden />;
+    return <div className="bg-muted h-12 animate-pulse rounded-lg" aria-hidden />;
   }
   if (credits.isError) return null; // the plan card still says what matters
   const { left, limit, resets_at: resetsAt, plan, pro_limit: proLimit } = credits.data;
   const share = limit > 0 ? Math.round((left / limit) * 100) : 0;
 
   return (
-    <div className="rounded-2xl border p-4">
+    <div className="rounded-lg border p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
         <span className="flex items-center gap-2 font-medium">
           <Sparkles className="text-primary size-4" aria-hidden />
@@ -53,7 +53,8 @@ export function CreditsMeter() {
         />
       </div>
       <p className="text-muted-foreground mt-2 text-xs">
-        An AI answer on a form or a resume assistant message uses 1 credit.
+        An AI answer on a form or a resume assistant message uses 1 credit; a practice interview
+        uses 10.
         {plan === 'free' ? ` Pro gives ${proLimit} a month.` : ''} Everything without AI is
         unlimited.
       </p>

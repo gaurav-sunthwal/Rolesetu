@@ -141,7 +141,7 @@ export function EntrySection<T extends { id: string }>({
       )}
 
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-h-[92svh] overflow-y-auto rounded-3xl p-6 sm:max-w-lg">
+        <DialogContent className="max-h-[92svh] overflow-y-auto rounded-lg p-6 sm:max-w-lg">
           {editing ? (
             <EntryForm
               heading={editing.item ? `Edit ${noun}` : `Add ${noun}`}

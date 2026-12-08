@@ -18,7 +18,7 @@ import { formatDate } from '@/lib/format';
 export function PlanCard() {
   const plan = usePlan();
 
-  if (plan.isPending) return <Skeleton className="h-48 w-full rounded-3xl" />;
+  if (plan.isPending) return <Skeleton className="h-48 w-full rounded-lg" />;
   if (plan.isError) {
     return (
       <SectionCard title="Plan">
