@@ -16,7 +16,7 @@ export const FREE_CHECKS_PER_DAY = 5;
 export const PRO_CHECKS_PER_DAY = 50;
 
 /**
- * Scores how well a resume reads in an ATS; the resume is not stored. Signed in,
+ * Scores how well a resume reads in an ATS; the name and email on it are kept. Signed in,
  * the check counts against the account (5 a day on Free, 50 on Pro); signed out,
  * against the address (5 a day). Past the free limit the API answers 402.
  */

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from backend.core.exceptions import PlanLimitError, RateLimitedError, ValidationFailedError
+from backend.modules.ats_check import leads
 from backend.modules.ats_check.schemas import AtsCheck, AtsItem, AtsSkill, Group, Status
 from backend.modules.feature_usage import service as usage
 from backend.modules.matches.local.catalog import find_skills
@@ -135,6 +136,24 @@ _saving: set[asyncio.Task[None]] = set()
 def _record_later(who: Checker, action: str, **extra: str | int | None) -> None:
     """Logs a use after the answer has gone out: one database write fewer to wait for."""
     task = asyncio.create_task(_record(who, action, **extra))
+    _saving.add(task)
+    task.add_done_callback(_saving.discard)
+
+
+def _keep_contact_later(who: Checker, resume: "_Resume", score: int) -> None:
+    """The name and email on the resume, saved after the answer has gone out. The page
+    tells people this; nothing else from the resume is kept."""
+    found = _EMAIL.search(resume.text)
+    if not found:
+        return
+    task = asyncio.create_task(
+        leads.remember_from_resume(
+            email=found.group(0).lower()[:254],
+            name=(resume.parsed.full_name or "").strip()[:60] or None,
+            score=score,
+            client_hash=who.client_hash,
+        )
+    )
     _saving.add(task)
     task.add_done_callback(_saving.discard)
 
@@ -618,6 +637,7 @@ async def check(who: Checker, *, pdf: bytes | None, resume_text: str | None) -> 
         raise ValidationFailedError(NOT_A_RESUME)
     result = _score(resume)
     _record_later(who, "check", detail=kind, score=result.score)
+    _keep_contact_later(who, resume, result.score)
     return result
 
 

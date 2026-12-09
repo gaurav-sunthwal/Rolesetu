@@ -105,11 +105,6 @@ const FAQS: Faq[] = [
       'No, this checker scores your resume on its own, so you can run it before you have a job in mind. To see how well your resume matches a specific job, with the keywords it is missing, use the Rolesetu job match score: it is free with an account.',
   },
   {
-    question: 'Is my resume stored?',
-    answer:
-      'No. Your resume is read in memory to calculate the score and then discarded, and no AI model sees it. If you ask us to email your report, we keep only the email address (and name) you type.',
-  },
-  {
     question: 'Is it free?',
     answer:
       'Yes, with no sign-in: 5 checks a day, and 5 a day with a free account. Pro (₹199 for 30 days) gives 50 a day. A free Rolesetu account adds a match score for every job you open, a resume tailored to each one, and fresh jobs matched to your resume daily.',

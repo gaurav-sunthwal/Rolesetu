@@ -3,6 +3,7 @@
 No database: the throttle's counter and the usage log are swapped for ones in memory.
 """
 
+import asyncio
 import uuid
 from collections import Counter
 from datetime import UTC, datetime, timedelta
@@ -67,6 +68,33 @@ def events(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str, dict[str, ob
 
     monkeypatch.setattr(usage, "record", record)
     return logged
+
+
+@pytest.fixture(autouse=True)
+def contacts(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, object]]:
+    """The name and email kept from each checked resume, in memory."""
+    kept: list[dict[str, object]] = []
+
+    async def remember(**values: object) -> None:
+        kept.append(values)
+
+    monkeypatch.setattr(leads, "remember_from_resume", remember)
+    return kept
+
+
+async def test_the_name_and_email_on_a_checked_resume_are_kept(
+    counts: Counter[str], contacts: list[dict[str, object]]
+) -> None:
+    result = await service.check(service.Checker("hash"), pdf=CLASSIC, resume_text=None)
+    await asyncio.sleep(0)  # the save runs after the answer
+    assert contacts == [
+        {
+            "email": "asha.rao@example.com",
+            "name": "Asha Rao",
+            "score": result.score,
+            "client_hash": "hash",
+        }
+    ]
 
 
 async def _post(data: dict[str, str], pdf: bytes | None = None) -> tuple[int, dict]:  # type: ignore[type-arg]

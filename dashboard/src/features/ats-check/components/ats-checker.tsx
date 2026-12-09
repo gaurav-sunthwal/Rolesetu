@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, Check, ShieldCheck, TriangleAlert, X } from 'lucide-react';
+import { ArrowRight, Check, Mail, TriangleAlert, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { type DragEvent, type ReactNode, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -54,7 +54,8 @@ export function Pill({ item }: { item: AtsItem }) {
   );
 }
 
-const PRIVACY = 'Free, no sign-in. Never stored, never shown to an AI model';
+// Notice, not a promise: the name and email on the resume are kept (ats_check.leads).
+const PRIVACY = 'Free, no sign-in. We keep the name and email on your resume to email you';
 
 /**
  * Choosing or dropping a PDF starts the check; pasting text is the fallback.
@@ -233,7 +234,7 @@ export function AtsForm({
               </div>
               {fileErrorText}
               <p className="text-muted-foreground mt-4 flex items-center justify-center gap-2 text-sm lg:justify-start">
-                <ShieldCheck className="size-4 shrink-0" />
+                <Mail className="size-4 shrink-0" />
                 {PRIVACY}
               </p>
             </>
@@ -268,7 +269,7 @@ export function AtsForm({
         </div>
       )}
       <p className="text-muted-foreground flex items-center justify-center gap-2 px-3 py-3 text-xs">
-        <ShieldCheck className="size-4 shrink-0" />
+        <Mail className="size-4 shrink-0" />
         {PRIVACY}
       </p>
     </div>

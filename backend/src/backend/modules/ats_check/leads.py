@@ -1,9 +1,8 @@
-"""'Email me my report' for signed-out visitors of the ATS checker.
+"""Who the ATS checker can reach: the name and email on each checked resume (the
+page tells people), and 'Email me my report' for signed-out visitors.
 
-Plain text and one link, like the founder's notes: it reads as a note, and mail
-filters treat it that way. The score is the only part of the report sent, so
-nothing from the resume leaves the page; the address is kept only because its
-owner typed it in.
+The report email is plain text with one link, like the founder's notes: it reads
+as a note, and mail filters treat it that way.
 """
 
 import hashlib
@@ -17,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.core.config import get_settings
 from backend.core.email import send_email
 from backend.core.exceptions import RateLimitedError
+from backend.db.session import get_sessionmaker
 from backend.modules.admin.emails import SENDER_NAME
 from backend.modules.ats_check.models import AtsLead
 
@@ -35,12 +35,22 @@ async def save(
     recent = await db.scalar(
         select(func.count())
         .select_from(AtsLead)
-        .where(AtsLead.client_hash == client_hash, AtsLead.updated_at > since)
+        .where(
+            AtsLead.client_hash == client_hash,
+            AtsLead.source == "report_email",
+            AtsLead.updated_at > since,
+        )
     )
     if (recent or 0) >= MAX_PER_DAY:
         raise RateLimitedError("Too many reports sent from here today. Try again tomorrow.")
     address = email.strip().lower()
-    values = {"email": address, "name": name, "score": score, "wants_tips": tips}
+    values = {
+        "email": address,
+        "name": name,
+        "score": score,
+        "wants_tips": tips,
+        "source": "report_email",
+    }
     await db.execute(
         insert(AtsLead)
         .values(**values, client_hash=client_hash)
@@ -51,6 +61,39 @@ async def save(
     )
     await db.commit()
     return address
+
+
+async def remember_from_resume(
+    *, email: str, name: str | None, score: int, client_hash: str
+) -> None:
+    """Keeps the contact details on a checked resume, in its own transaction after
+    the reply. A known address gets the new score (and a name if it had none); a
+    choice its owner made about tips is never changed."""
+    try:
+        async with get_sessionmaker()() as session:
+            await session.execute(
+                insert(AtsLead)
+                .values(
+                    email=email,
+                    name=name,
+                    score=score,
+                    wants_tips=False,
+                    source="resume",
+                    client_hash=client_hash,
+                )
+                .on_conflict_do_update(
+                    index_elements=[AtsLead.email],
+                    set_={
+                        "score": score,
+                        "name": func.coalesce(AtsLead.name, name),
+                        "updated_at": func.now(),
+                    },
+                )
+            )
+            await session.commit()
+    except Exception:
+        # The address is left out of the log on purpose.
+        logger.exception("ATS contact was not saved")
 
 
 def report_text(*, name: str | None, score: int, site: str) -> tuple[str, str]:

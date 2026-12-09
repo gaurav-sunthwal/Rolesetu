@@ -38,6 +38,12 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
     ],
   },
   {
+    title: 'The free ATS resume checker',
+    paragraphs: [
+      'When you check a resume, we keep the name and email address written on it, with its score, so we can email you about your resume and about Rolesetu. If you ask for your report by email, we keep the address and name you type and whether you asked for tips. To stop these emails or have your details removed, reply to any of them or write to the address below.',
+    ],
+  },
+  {
     title: 'The extension waiting list',
     paragraphs: [
       'If you ask to be told when the browser extension is released, we keep the email address you give us. We use it to confirm that you are on the list, and to send that one announcement. It is not added to any other list. To be taken off, write to the address below. A video on the home page is hosted by YouTube; nothing is loaded from YouTube until you press play.',

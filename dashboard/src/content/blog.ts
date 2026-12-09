@@ -350,7 +350,7 @@ const POSTS: BlogPost[] = [
         text:
           'The [free ATS score checker](' +
           ATS_CHECKER_PATH +
-          ') scores your resume out of 100 on 14 checks, shows the points behind each one, and underlines the exact lines that cost you. No sign-in, and your resume is never stored. If you want the fixes made for you, the [Rolesetu resume editor](/features/resume-editor) rewrites the weak lines in your own PDF and asks you for the numbers instead of making them up.',
+          ') scores your resume out of 100 on 14 checks, shows the points behind each one, and underlines the exact lines that cost you. No sign-in. If you want the fixes made for you, the [Rolesetu resume editor](/features/resume-editor) rewrites the weak lines in your own PDF and asks you for the numbers instead of making them up.',
       },
     ],
   },

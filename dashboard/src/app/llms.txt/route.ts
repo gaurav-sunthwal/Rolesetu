@@ -37,7 +37,7 @@ function body(): string {
     `- Official Website: ${SITE.url}`,
     `- FAQ: ${absoluteUrl('/faq')}`,
     `- All features: ${absoluteUrl('/features')}`,
-    `- Free ATS resume checker, no sign-in (score out of 100 from 14 rule-based checks, resume never stored): ${absoluteUrl(ATS_CHECKER_PATH)}`,
+    `- Free ATS resume checker, no sign-in (score out of 100 from 14 rule-based checks): ${absoluteUrl(ATS_CHECKER_PATH)}`,
     `- Fresh tech jobs in India by city and role, updated daily: ${absoluteUrl('/jobs')}`,
     `- Skills in demand in Indian tech jobs by role, updated daily: ${absoluteUrl('/skills')}`,
     `- Chrome Web Store: ${SITE.chromeExtensionUrl}`,

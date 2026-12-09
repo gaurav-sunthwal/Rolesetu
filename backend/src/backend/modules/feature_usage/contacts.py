@@ -1,5 +1,6 @@
 """People who used the ATS checker and can be reached: signed-in users (their account's
-name and email) and signed-out visitors who asked for their report by email."""
+name and email), the name and email on each checked resume, and visitors who asked for
+their report by email."""
 
 from datetime import UTC, datetime
 from typing import Literal
@@ -18,14 +19,14 @@ MAX_CONTACTS = 2000
 
 
 class AtsContact(BaseModel):
-    kind: Literal["account", "report_email"]
+    kind: Literal["account", "resume", "report_email"]
     name: str | None
     email: str
     pro: bool = False
     checks: int
     last_score: int | None
     last_at: datetime
-    # Accounts agreed to product emails at sign-up; report emails only if they ticked tips.
+    # True for accounts; for everyone else, only if they ticked "send me tips".
     wants_tips: bool
 
 
@@ -75,7 +76,7 @@ async def ats_contacts(db: AsyncSession) -> list[AtsContact]:
     )
     rows += [
         AtsContact(
-            kind="report_email",
+            kind="resume" if lead.source == "resume" else "report_email",
             name=lead.name,
             email=lead.email,
             checks=1,

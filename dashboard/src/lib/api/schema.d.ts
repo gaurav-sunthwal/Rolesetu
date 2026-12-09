@@ -3699,7 +3699,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: 'account' | 'report_email';
+      kind: 'account' | 'resume' | 'report_email';
       /** Name */
       name: string | null;
       /** Email */

@@ -284,6 +284,12 @@ function JobPages({ report }: { report: FeatureReport }) {
   );
 }
 
+const FROM: Record<AtsContact['kind'], string> = {
+  account: 'Account',
+  resume: 'From resume',
+  report_email: 'Report email',
+};
+
 const csvCell = (value: string | number | boolean | null) => {
   const text = value === null ? '' : String(value);
   // Quoted, and a leading = + - @ defused, so a name can't run as a spreadsheet formula.
@@ -305,7 +311,7 @@ function downloadCsv(rows: AtsContact[]) {
     [
       row.name,
       row.email,
-      row.kind === 'account' ? 'Account' : 'Report email',
+      FROM[row.kind],
       row.pro,
       row.checks,
       row.last_score ?? null,
@@ -334,7 +340,7 @@ function AtsContacts() {
   return (
     <Section
       title="People who checked their resume"
-      note={`Signed-in users, and visitors who asked for their report by email. Email only the ${n(tips)} who can be emailed (Wants tips); the rest asked for one report.`}
+      note={`Signed-in users, the name and email on every checked resume, and visitors who asked for their report by email. ${n(tips)} ticked "send me tips" or have an account; put an unsubscribe line in every email.`}
     >
       {contacts.isPending ? (
         <Skeleton className="h-40 w-full" />
@@ -371,9 +377,7 @@ function AtsContacts() {
                       {row.pro && <span className="text-accent"> · Pro</span>}
                     </td>
                     <td className={`${td} text-ink-2`}>{row.email}</td>
-                    <td className={`${td} text-ink-2`}>
-                      {row.kind === 'account' ? 'Account' : 'Report email'}
-                    </td>
+                    <td className={`${td} text-ink-2`}>{FROM[row.kind]}</td>
                     <td className={`${td} text-right tabular-nums`}>{n(row.checks)}</td>
                     <td className={`${td} text-right tabular-nums`}>{row.last_score ?? '–'}</td>
                     <td className={`${td} text-ink-2 whitespace-nowrap`}>

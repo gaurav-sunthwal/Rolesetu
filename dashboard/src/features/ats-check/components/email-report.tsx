@@ -57,8 +57,7 @@ export function EmailReport({ score }: { score: number }) {
     <section className="bg-card rounded-2xl border p-6">
       <h2 className="font-medium">Email me my report</h2>
       <p className="text-muted-foreground mt-1 text-sm">
-        Your score and a link back here, to fix it later. We keep only the address you type, never
-        your resume.
+        Your score and a link back here, to fix it later.
       </p>
       <form
         noValidate
