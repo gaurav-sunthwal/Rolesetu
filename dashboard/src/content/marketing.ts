@@ -36,9 +36,9 @@ export const FEATURE_PAGES: FeaturePage[] = [
     slug: 'job-match-score',
     name: 'Job match score',
     summary: 'Check your resume against any job description and see your fit skill by skill.',
-    title: 'Job match score: compare your resume to any job',
+    title: 'AI resume matcher: match your resume to any job description',
     description:
-      'Paste a job link and get a match score out of 100. Each skill is marked strong, partial or missing, with the resume line that proves it.',
+      'A free AI resume matcher: paste a job link and get a match score out of 100. Each skill is marked strong, partial or missing, with the resume line that proves it.',
     heading: 'A job match score you can check line by line',
     intro:
       'Rolesetu compares a job description with your resume and gives you a score out of 100. It is not a black box: every skill the job asks for is listed with a verdict and the exact part of your profile it came from, so you know whether a job is worth applying to before you spend an hour on it.',
@@ -159,9 +159,9 @@ export const FEATURE_PAGES: FeaturePage[] = [
     slug: 'resume-keyword-match',
     name: 'Resume keyword match',
     summary: 'Put the job’s wording into your own resume PDF. Fonts and layout stay as they were.',
-    title: 'Resume keyword match: tailor your resume to a job',
+    title: 'Resume tailoring: match your resume keywords to any job',
     description:
-      'See which job keywords your resume is missing. Tick the ones that are true and Rolesetu edits your own PDF in place, in the same fonts and layout.',
+      'Resume tailoring without rewriting: see which job keywords your resume is missing. Tick the ones that are true and Rolesetu edits your own PDF in place, in the same fonts and layout.',
     heading: 'Match your resume keywords to the job, and keep it your resume',
     intro:
       'Recruiters and keyword filters look for the job’s own words. Rolesetu’s resume keyword match compares a job description with your resume, shows what is missing or spelled differently, and adds what you confirm to the PDF you uploaded. Nothing is rebuilt from a template, so the result looks exactly like the resume you made.',
@@ -403,9 +403,9 @@ export const FEATURE_PAGES: FeaturePage[] = [
     slug: 'fresh-jobs',
     name: 'Fresh jobs',
     summary: 'Jobs in India posted this week on top companies’ own careers sites, picked for you.',
-    title: 'Fresh jobs in India from company career pages',
+    title: 'AI job search in India: fresh jobs matched to your resume',
     description:
-      'Jobs in India posted in the last 7 days on careers sites like Google, Microsoft and Atlassian, matched to your experience and scored against your resume.',
+      'AI job search for India: jobs posted in the last 7 days on careers sites like Google, Microsoft and Atlassian, matched to your experience and scored against your resume.',
     heading: 'Fresh jobs in India, straight from company careers sites',
     intro:
       'Job boards are full of reposts and listings that closed weeks ago. Rolesetu reads companies’ own careers sites every morning and shows fresh jobs in India posted in the last 7 days: only the ones that fit your experience, each with a match score.',
@@ -525,9 +525,9 @@ export const FEATURE_PAGES: FeaturePage[] = [
     slug: 'autofill-job-applications',
     name: 'Autofill applications',
     summary: 'Fill application forms from your profile and saved answers. You press submit.',
-    title: 'Autofill job applications from your resume profile',
+    title: 'Job application autofill: fill job forms from your resume',
     description:
-      'The Rolesetu extension fills job application forms with your details, work history and saved answers. It only fills empty fields and never submits.',
+      'Job application autofill in your browser: the Rolesetu extension fills application forms with your details, work history and saved answers. It only fills empty fields and never submits.',
     heading: 'Autofill job applications, and stay in control of them',
     intro:
       'Most application forms ask for the same things your resume already says. Rolesetu autofills job applications for you: the extension recognises an application form, offers to fill it from your profile, and outlines every field it filled so you can check the form before you send it yourself.',

@@ -12,6 +12,7 @@ const LINK = 'text-foreground/70 hover:text-foreground inline-block py-2 transit
 const EXPLORE = [
   { href: FEATURES_PATH, label: 'All features' },
   { href: '/jobs', label: 'Fresh jobs by city' },
+  { href: '/jobs-for-freshers', label: 'Jobs for freshers' },
   { href: '/skills', label: 'Skills in demand' },
   ...(publishedPosts().length ? [{ href: '/blog', label: 'Blog' }] : []),
 ];

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { connection } from 'next/server';
 
 import { getJobLinks, getJobMarket, jobPath, JOBS_PER_SITEMAP } from '@/features/job-market/data';
 import { absoluteUrl } from '@/lib/site';
@@ -19,6 +20,8 @@ export default async function sitemap(props: {
   id: Promise<string>;
 }): Promise<MetadataRoute.Sitemap> {
   const id = Number(await props.id);
+  // Per request, like /sitemap.xml: a static file would keep a failed build's empty list.
+  await connection();
   const [market, links] = await Promise.all([getJobMarket(), getJobLinks()]);
   if (!market || market.stale) return [];
   return links.slice(id * JOBS_PER_SITEMAP, (id + 1) * JOBS_PER_SITEMAP).map((link) => ({

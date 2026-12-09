@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { connection } from 'next/server';
 
 import { publishedPosts, postPath } from '@/content/blog';
 import { ATS_CHECKER_PATH, FEATURE_PAGES, FEATURES_PATH, featurePath } from '@/content/marketing';
@@ -8,6 +9,10 @@ import { absoluteUrl, SITE } from '@/lib/site';
 
 // One file is enough well past 10,000 pages (the limit is 50,000); split with generateSitemaps beyond that.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Built per request, not once at deploy: a sitemap is static by default, so one
+  // failed API call during the build left every job page out until the next deploy.
+  // The data underneath stays cached (getJobMarket), so this is cheap.
+  await connection();
   const market = await getJobMarket();
   const marketUpdated = market?.collected_at ?? SITE.updated;
   const posts = publishedPosts();
@@ -37,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
-    ...(market && !market.stale ? ['/jobs', '/skills'] : []).map((path) => ({
+    ...(market && !market.stale ? ['/jobs', '/jobs-for-freshers', '/skills'] : []).map((path) => ({
       url: absoluteUrl(path),
       lastModified: marketUpdated,
       changeFrequency: 'daily' as const,

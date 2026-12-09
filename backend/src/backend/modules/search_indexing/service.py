@@ -59,8 +59,11 @@ SITE_PAGES = {
     "/tools/ats-resume-checker": "2026-12-09",
     "/features": "2026-12-09",
     "/features/resume-editor": "2026-12-09",
-    "/features/resume-keyword-match": "2026-12-09",
-    "/features/job-match-score": "2026-12-09",
+    "/features/resume-keyword-match": "2026-12-09.2",
+    "/features/job-match-score": "2026-12-09.2",
+    "/features/fresh-jobs": "2026-12-09.2",
+    "/features/autofill-job-applications": "2026-12-09.2",
+    "/jobs-for-freshers": "2026-12-09",
     "/faq": "2026-12-09",
 }
 
