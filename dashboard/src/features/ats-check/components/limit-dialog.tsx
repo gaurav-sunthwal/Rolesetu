@@ -29,10 +29,13 @@ export function AtsLimitDialog({
   open,
   onOpenChange,
   signedIn,
+  message,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   signedIn: boolean;
+  /** The API's reason, when it gave one: a resume's own limit isn't reset by signing up. */
+  message?: string;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -40,9 +43,10 @@ export function AtsLimitDialog({
         <DialogHeader>
           <DialogTitle>You&apos;ve used today&apos;s {FREE_CHECKS_PER_DAY} free checks</DialogTitle>
           <DialogDescription>
-            {signedIn
-              ? `Go Pro to keep checking today, or come back tomorrow for ${FREE_CHECKS_PER_DAY} more.`
-              : `Sign up free for ${FREE_CHECKS_PER_DAY} more checks every day, or go Pro for ${PRO_CHECKS_PER_DAY} a day.`}
+            {message ??
+              (signedIn
+                ? `Go Pro to keep checking today, or come back tomorrow for ${FREE_CHECKS_PER_DAY} more.`
+                : `Sign up free for ${FREE_CHECKS_PER_DAY} more checks every day, or go Pro for ${PRO_CHECKS_PER_DAY} a day.`)}
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm">

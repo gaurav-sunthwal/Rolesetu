@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.core.client_ip import client_ip, hash_ip
+from backend.core.client_ip import client_ip, hash_ip, network_of
 from backend.db.session import get_db
 from backend.modules.ats_check import leads, service
 from backend.modules.ats_check.schemas import AtsCheck, AtsReportEmail, AtsReportSent
@@ -28,7 +28,8 @@ async def ats_check(
     """
     # One byte over the limit is enough to know it is too big.
     pdf = await file.read(service.MAX_PDF_BYTES + 1) if file else None
-    who = service.Checker(client_hash=hash_ip(client_ip(request)))
+    # The network, not the address: an IPv6 visitor has many addresses to hop between.
+    who = service.Checker(client_hash=hash_ip(network_of(client_ip(request))))
     return await service.check(who, pdf=pdf, resume_text=resume_text)
 
 
@@ -48,7 +49,7 @@ async def email_report(
         name=name,
         score=payload.score,
         tips=payload.tips,
-        client_hash=hash_ip(client_ip(request)),
+        client_hash=hash_ip(network_of(client_ip(request))),
     )
     background_tasks.add_task(leads.send_report, address, name, payload.score)
     return AtsReportSent()
@@ -65,7 +66,7 @@ async def ats_check_signed_in(
     """The same check for a signed-in user: 5 a day on Free (then 402, go Pro), 50 on Pro."""
     pdf = await file.read(service.MAX_PDF_BYTES + 1) if file else None
     who = service.Checker(
-        client_hash=hash_ip(client_ip(request)),
+        client_hash=hash_ip(network_of(client_ip(request))),
         user_id=user.id,
         pro=await is_pro(db, user_id=user.id),
     )

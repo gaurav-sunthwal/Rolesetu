@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import ipaddress
 
 from fastapi import Request
 
@@ -39,6 +40,22 @@ def client_ip(request: Request) -> str:
     if forwarded:
         return forwarded.split(",")[-1].strip()
     return request.client.host if request.client else "unknown"
+
+
+def network_of(ip: str) -> str:
+    """The network an address belongs to, for limits a person shouldn't dodge by
+    changing address. An IPv6 connection gets a whole /64 block and devices hop
+    between its addresses (a new "temporary" one every few hours, one per browser
+    profile), so the block is the visitor; an IPv4 address is kept as it is."""
+    try:
+        address = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if isinstance(address, ipaddress.IPv6Address):
+        if address.ipv4_mapped:
+            return str(address.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{address}/64", strict=False))
+    return ip
 
 
 def hash_ip(ip: str) -> str:

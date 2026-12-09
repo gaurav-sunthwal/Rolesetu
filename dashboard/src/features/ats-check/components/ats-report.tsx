@@ -101,7 +101,12 @@ export function AtsReportPage() {
         </p>
       )}
       <AtsForm idPrefix="report" onPick={(input) => check.mutate(input)} />
-      <AtsLimitDialog open={limitOpen} onOpenChange={setLimitOpen} signedIn={Boolean(user)} />
+      <AtsLimitDialog
+        open={limitOpen}
+        onOpenChange={setLimitOpen}
+        signedIn={Boolean(user)}
+        message={check.isError ? errorMessage(check.error) : undefined}
+      />
     </div>
   );
 }

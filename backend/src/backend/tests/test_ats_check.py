@@ -13,6 +13,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from backend.core import storage
+from backend.core.client_ip import network_of
 from backend.core.exceptions import PlanLimitError, RateLimitedError
 from backend.main import app
 from backend.modules.ats_check import leads, service
@@ -50,8 +51,8 @@ def counts(monkeypatch: pytest.MonkeyPatch) -> Counter[str]:
         # The router-wide per-minute limit on every write isn't under test here.
         if scope == "ip":
             return
-        seen[scope] += 1
-        if seen[scope] > limit:
+        seen[f"{scope}:{subject}"] += 1
+        if seen[f"{scope}:{subject}"] > limit:
             raise RateLimitedError(message)
 
     monkeypatch.setattr(throttle, "count_write", count_write)
@@ -127,7 +128,9 @@ async def test_a_pasted_resume_gets_an_explained_score(counts: Counter[str]) -> 
     assert not next(skill for skill in body["skills"] if skill["name"] == "Docker")["proven"]
     assert 1 <= len(body["tips"]) <= 5
     assert len(set(body["tips"])) == len(body["tips"])
-    assert counts == {"ats-out": 1}
+    # Counted once for the network and once for the email on the resume.
+    assert sorted(key.split(":")[0] for key in counts) == ["ats-email", "ats-out"]
+    assert set(counts.values()) == {1}
 
 
 async def test_an_uploaded_pdf_is_checked_and_not_stored(
@@ -300,3 +303,40 @@ def test_the_report_email_gives_the_score_a_link_and_a_way_out() -> None:
     assert body.startswith("Hi Asha,")
     assert "https://rolesetu.tech/tools/ats-resume-checker" in body
     assert 'Reply "stop"' in body
+
+
+def test_one_ipv6_block_is_one_network() -> None:
+    # The two addresses one Mac had at once: a "secured" and a "temporary" one.
+    first = network_of("2401:4900:1c44:7299:1c10:a1e0:fd46:8f50")
+    assert first == network_of("2401:4900:1c44:7299:5819:eb25:90b5:f559")
+    assert first != network_of("2401:4900:1c44:7300::1")
+    assert network_of("223.233.83.187") == "223.233.83.187"
+    assert network_of("::ffff:223.233.83.187") == "223.233.83.187"
+    assert network_of("unproxied") == "unproxied"
+
+
+async def test_one_resume_gets_five_checks_whatever_network_or_account_sends_it(
+    counts: Counter[str],
+) -> None:
+    senders = [service.Checker(f"network-{i}") for i in range(3)] + [
+        service.Checker("network-0", user_id=uuid.uuid4()) for _ in range(3)
+    ]
+    done = 0
+    with pytest.raises(PlanLimitError) as refused:
+        for who in senders:
+            await service.check(who, pdf=None, resume_text=RESUME)
+            done += 1
+    assert done == service.FREE_CHECKS_PER_DAY
+    # Signing up doesn't reset a resume's count, so the message offers Pro.
+    assert refused.value.detail == service.RESUME_LIMIT
+
+
+async def test_a_different_resume_on_the_same_network_still_stops_at_five(
+    counts: Counter[str],
+) -> None:
+    network = service.Checker("one-network")
+    for i in range(service.FREE_CHECKS_PER_DAY):
+        other = RESUME.replace("asha.rao@example.com", f"someone{i}@example.com")
+        await service.check(network, pdf=None, resume_text=other)
+    with pytest.raises(PlanLimitError):
+        await service.check(network, pdf=None, resume_text=RESUME)

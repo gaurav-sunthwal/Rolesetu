@@ -12,6 +12,7 @@ Everything happens in memory: the resume is never stored.
 """
 
 import asyncio
+import hashlib
 import re
 import uuid
 from collections import Counter
@@ -46,6 +47,11 @@ SIGNED_OUT_LIMIT = (
 )
 FREE_LIMIT = (
     f"You've used today's {FREE_CHECKS_PER_DAY} free ATS checks. Go Pro to check "
+    f"{PRO_CHECKS_PER_DAY} times a day, or come back tomorrow."
+)
+# Signing up doesn't reset a resume's count, so this one offers Pro, not sign-up.
+RESUME_LIMIT = (
+    f"This resume has been checked {FREE_CHECKS_PER_DAY} times today. Go Pro to check it "
     f"{PRO_CHECKS_PER_DAY} times a day, or come back tomorrow."
 )
 PRO_LIMIT = (
@@ -143,12 +149,12 @@ def _record_later(who: Checker, action: str, **extra: str | int | None) -> None:
 def _keep_contact_later(who: Checker, resume: "_Resume", score: int) -> None:
     """The name and email on the resume, saved after the answer has gone out. The page
     tells people this; nothing else from the resume is kept."""
-    found = _EMAIL.search(resume.text)
-    if not found:
+    email = _email_on(resume.text)
+    if not email:
         return
     task = asyncio.create_task(
         leads.remember_from_resume(
-            email=found.group(0).lower()[:254],
+            email=email,
             name=(resume.parsed.full_name or "").strip()[:60] or None,
             score=score,
             client_hash=who.client_hash,
@@ -158,25 +164,30 @@ def _keep_contact_later(who: Checker, resume: "_Resume", score: int) -> None:
     task.add_done_callback(_saving.discard)
 
 
-async def _limit(who: Checker) -> None:
-    """5 a day signed out (per address) or on Free (per account), 50 on Pro.
+def _email_on(text: str) -> str | None:
+    found = _EMAIL.search(text)
+    return found.group(0).lower()[:254] if found else None
+
+
+async def _limit(who: Checker, email: str | None = None) -> None:
+    """5 a day, 50 on Pro, counted three ways so a new tab, browser profile or account
+    doesn't start over: per network signed out, per account signed in, and (once the
+    resume is read, with `email`) per email address on the resume, whoever checks it.
     Past the free limit the API answers 402, so the site offers sign-up or Pro."""
-    if who.user_id is None:
-        scope, subject, limit, message = (
-            "ats-out",
-            who.client_hash,
-            FREE_CHECKS_PER_DAY,
-            SIGNED_OUT_LIMIT,
-        )
-    elif who.pro:
-        scope, subject, limit, message = "ats-user", str(who.user_id), PRO_CHECKS_PER_DAY, PRO_LIMIT
+    if email is not None:
+        scope, subject = "ats-email", hashlib.sha256(email.encode()).hexdigest()
+    elif who.user_id is None:
+        scope, subject = "ats-out", who.client_hash
     else:
-        scope, subject, limit, message = (
-            "ats-user",
-            str(who.user_id),
-            FREE_CHECKS_PER_DAY,
-            FREE_LIMIT,
-        )
+        scope, subject = "ats-user", str(who.user_id)
+    if who.pro:
+        limit, message = PRO_CHECKS_PER_DAY, PRO_LIMIT
+    else:
+        limit = FREE_CHECKS_PER_DAY
+        if email is not None:
+            message = RESUME_LIMIT
+        else:
+            message = FREE_LIMIT if who.user_id else SIGNED_OUT_LIMIT
     try:
         await throttle.count_write(scope, subject, limit, per=timedelta(days=1), message=message)
     except RateLimitedError:
@@ -635,6 +646,9 @@ async def check(who: Checker, *, pdf: bytes | None, resume_text: str | None) -> 
     if not looks_like_resume(resume):
         await _record(who, "failed", detail="not_a_resume")
         raise ValidationFailedError(NOT_A_RESUME)
+    email = _email_on(resume.text)
+    if email:
+        await _limit(who, email)
     result = _score(resume)
     _record_later(who, "check", detail=kind, score=result.score)
     _keep_contact_later(who, resume, result.score)
