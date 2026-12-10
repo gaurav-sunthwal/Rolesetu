@@ -1,6 +1,6 @@
 """ats_uploads: every resume sent to the ATS checker, its R2 key and outcome
 
-Revision ID: e7a9c1d3f5b8
+Revision ID: 1a11d6ae6573
 Revises: b2d4f6a8c0e1
 Create Date: 2026-12-10 12:00:00.000000
 
@@ -12,7 +12,7 @@ from collections.abc import Sequence
 
 from alembic import op
 
-revision: str = "e7a9c1d3f5b8"
+revision: str = "1a11d6ae6573"
 down_revision: str | Sequence[str] | None = "b2d4f6a8c0e1"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
