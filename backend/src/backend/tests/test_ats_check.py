@@ -12,14 +12,14 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from backend.core import storage
 from backend.core.client_ip import network_of
 from backend.core.exceptions import PlanLimitError, RateLimitedError
 from backend.main import app
-from backend.modules.ats_check import leads, service
+from backend.modules.ats_check import leads, service, uploads
 from backend.modules.feature_usage import service as usage
 from backend.modules.resumes import service as resumes
 from backend.modules.throttle import service as throttle
+from backend.modules.throttle.models import WriteCounter
 
 URL = "/api/v1/public/ats-check"
 CLASSIC = (Path(__file__).parent / "fixtures" / "resumes" / "classic.pdf").read_bytes()
@@ -51,6 +51,8 @@ def counts(monkeypatch: pytest.MonkeyPatch) -> Counter[str]:
         # The router-wide per-minute limit on every write isn't under test here.
         if scope == "ip":
             return
+        # The real column is short: a longer scope fails in Postgres with a 500.
+        assert len(scope) <= WriteCounter.scope.type.length, scope
         seen[f"{scope}:{subject}"] += 1
         if seen[f"{scope}:{subject}"] > limit:
             raise RateLimitedError(message)
@@ -69,6 +71,18 @@ def events(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str, dict[str, ob
 
     monkeypatch.setattr(usage, "record", record)
     return logged
+
+
+@pytest.fixture(autouse=True)
+def kept_uploads(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, object]]:
+    """Each upload's copy for the admin, in memory instead of R2 and the database."""
+    kept: list[dict[str, object]] = []
+
+    async def keep(**values: object) -> None:
+        kept.append(values)
+
+    monkeypatch.setattr(uploads, "keep", keep)
+    return kept
 
 
 @pytest.fixture(autouse=True)
@@ -129,20 +143,21 @@ async def test_a_pasted_resume_gets_an_explained_score(counts: Counter[str]) -> 
     assert 1 <= len(body["tips"]) <= 5
     assert len(set(body["tips"])) == len(body["tips"])
     # Counted once for the network and once for the email on the resume.
-    assert sorted(key.split(":")[0] for key in counts) == ["ats-email", "ats-out"]
+    assert sorted(key.split(":")[0] for key in counts) == ["ats-mail", "ats-out"]
     assert set(counts.values()) == {1}
 
 
-async def test_an_uploaded_pdf_is_checked_and_not_stored(
-    counts: Counter[str], monkeypatch: pytest.MonkeyPatch
+async def test_an_uploaded_pdf_is_checked_and_a_copy_kept_for_admins(
+    counts: Counter[str], kept_uploads: list[dict[str, object]]
 ) -> None:
-    async def refuse(*_: object, **__: object) -> None:
-        raise AssertionError("the resume must not be stored")
-
-    monkeypatch.setattr(storage, "put_file", refuse)
     status, body = await _post({}, pdf=CLASSIC)
     assert status == 200, body
     assert 0 < body["score"] <= 100
+    await asyncio.sleep(0)  # the copy is saved after the answer
+    [upload] = kept_uploads
+    assert upload["data"] == CLASSIC
+    assert (upload["kind"], upload["outcome"], upload["score"]) == ("pdf", "scored", body["score"])
+    assert (upload["email"], upload["name"]) == ("asha.rao@example.com", "Asha Rao")
 
 
 @pytest.mark.parametrize(
@@ -252,6 +267,23 @@ async def test_a_document_that_is_not_a_resume_is_turned_away(
     assert [(action, extra["detail"]) for _, action, extra in events] == [
         ("failed", "not_a_resume")
     ]
+
+
+async def test_a_turned_away_document_is_still_kept_for_admins(
+    counts: Counter[str], kept_uploads: list[dict[str, object]]
+) -> None:
+    await _post({"resume_text": INVOICE})
+    await asyncio.sleep(0)
+    assert [(u["kind"], u["outcome"], u["data"]) for u in kept_uploads] == [
+        ("text", "not_a_resume", INVOICE.encode())
+    ]
+
+
+def test_a_resume_with_one_known_heading_or_none_is_still_checked() -> None:
+    one_heading = "Ravi Kumar\nWork History\nData Analyst at XYZ 2021-2024\nMade sales reports"
+    no_headings = "Ravi Kumar\nravi.k@gmail.com\nData analyst: Python, SQL, Excel, Power BI"
+    assert service.looks_like_resume(service._read(one_heading))
+    assert service.looks_like_resume(service._read(no_headings))
 
 
 @pytest.mark.parametrize(

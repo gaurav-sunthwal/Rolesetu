@@ -1,9 +1,10 @@
 """Deleting an account: the person's own "Delete my account" and the admin's.
 
 Removes everything stored about the person: the user row takes every table
-linked to it, and what lives elsewhere (resume files, the Gmail grant at Google,
-the waitlist entry, the Firebase sign-in) is removed here. Payment records are
-the one exception: kept for tax, with the link to the person emptied.
+linked to it, and what lives elsewhere (resume files, ATS checker uploads, the
+Gmail grant at Google, the waitlist entry, the Firebase sign-in) is removed here.
+Payment records are the one exception: kept for tax, with the link to the person
+emptied.
 """
 
 import logging
@@ -13,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.core import firebase_accounts, storage
 from backend.core.exceptions import AppError
+from backend.modules.ats_check.models import AtsUpload
 from backend.modules.billing import subscriptions as billing_subscriptions
 from backend.modules.inbox import service as inbox_service
 from backend.modules.resumes.models import ResumeFile
@@ -35,7 +37,10 @@ async def delete_account(db: AsyncSession, user: User) -> str:
     except Exception:
         # The connection row still goes with the user; only Google's side is left.
         logger.exception("account delete: could not revoke Gmail user=%s", user.id)
-    keys = await db.scalars(select(ResumeFile.storage_key).where(ResumeFile.user_id == user.id))
+    keys = list(
+        await db.scalars(select(ResumeFile.storage_key).where(ResumeFile.user_id == user.id))
+    )
+    keys += await db.scalars(select(AtsUpload.storage_key).where(AtsUpload.user_id == user.id))
     for key in keys:
         try:
             await storage.delete_file(key)

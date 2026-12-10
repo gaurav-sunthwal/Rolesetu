@@ -22,7 +22,7 @@ async def ats_check(
     file: UploadFile | None = None,
 ) -> AtsCheck:
     """No sign-in: scores how well a resume (PDF or pasted text) reads in an ATS,
-    with code alone. The resume is not stored and no model is called; 5 checks a day
+    with code alone. A copy is kept in R2 for admins; no model is called. 5 checks a day
     per address, then 402 (sign up for more). If bots start using it, verify a
     Cloudflare Turnstile token here, before any work.
     """

@@ -85,6 +85,7 @@ const GROUPS: NavGroup[] = [
     title: 'Product',
     links: [
       { href: '/job-checks', label: 'Job checks', icon: 'search' },
+      { href: '/ats-uploads', label: 'ATS uploads', icon: 'book' },
       { href: '/applications', label: 'Applications', icon: 'briefcase' },
       { href: '/previews', label: 'Landing previews', icon: 'eye' },
       { href: '/paid-reads', label: 'Paid page reads', icon: 'coin' },

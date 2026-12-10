@@ -8,7 +8,7 @@ resume only scores high when most of its lines are strong, not when it merely
 has the right headings. A check earns points in proportion to how much of the
 resume passes it, and says which lines cost them.
 
-Everything happens in memory: the resume is never stored.
+Scored in memory; a copy of what was sent is kept in R2 for admins (uploads.py).
 """
 
 import asyncio
@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from backend.core.exceptions import PlanLimitError, RateLimitedError, ValidationFailedError
-from backend.modules.ats_check import leads
+from backend.modules.ats_check import leads, uploads
 from backend.modules.ats_check.schemas import AtsCheck, AtsItem, AtsSkill, Group, Status
 from backend.modules.feature_usage import service as usage
 from backend.modules.matches.local.catalog import find_skills
@@ -164,6 +164,28 @@ def _keep_contact_later(who: Checker, resume: "_Resume", score: int) -> None:
     task.add_done_callback(_saving.discard)
 
 
+def _keep_upload_later(
+    who: Checker,
+    data: bytes,
+    kind: str,
+    outcome: str,
+    text: str,
+    resume: "_Resume | None" = None,
+    score: int | None = None,
+) -> None:
+    """A copy of what was sent, in R2, for the admin's ATS uploads page."""
+    uploads.keep_later(
+        data=data,
+        kind=kind,
+        outcome=outcome,
+        client_hash=who.client_hash,
+        user_id=who.user_id,
+        score=score,
+        email=_email_on(text),
+        name=((resume.parsed.full_name or "").strip()[:60] or None) if resume else None,
+    )
+
+
 def _email_on(text: str) -> str | None:
     found = _EMAIL.search(text)
     return found.group(0).lower()[:254] if found else None
@@ -175,7 +197,8 @@ async def _limit(who: Checker, email: str | None = None) -> None:
     resume is read, with `email`) per email address on the resume, whoever checks it.
     Past the free limit the API answers 402, so the site offers sign-up or Pro."""
     if email is not None:
-        scope, subject = "ats-email", hashlib.sha256(email.encode()).hexdigest()
+        # write_counters.scope is varchar(8): "ats-email" broke every check with an email.
+        scope, subject = "ats-mail", hashlib.sha256(email.encode()).hexdigest()
     elif who.user_id is None:
         scope, subject = "ats-out", who.client_hash
     else:
@@ -634,7 +657,9 @@ async def check(who: Checker, *, pdf: bytes | None, resume_text: str | None) -> 
     else:
         await _limit(who)
         text = resume_text or ""
+    upload = pdf if pdf is not None else text.encode()
     if len(text.strip()) < MIN_TEXT_CHARACTERS:
+        _keep_upload_later(who, upload, kind, "too_little_text", text)
         await _record(who, "failed", detail="too_little_text")
         raise ValidationFailedError(
             "There is too little text to check. If you uploaded a PDF, it may be a scan or a "
@@ -644,6 +669,7 @@ async def check(who: Checker, *, pdf: bytes | None, resume_text: str | None) -> 
 
     resume = _read(text)
     if not looks_like_resume(resume):
+        _keep_upload_later(who, upload, kind, "not_a_resume", text, resume)
         await _record(who, "failed", detail="not_a_resume")
         raise ValidationFailedError(NOT_A_RESUME)
     email = _email_on(resume.text)
@@ -652,6 +678,7 @@ async def check(who: Checker, *, pdf: bytes | None, resume_text: str | None) -> 
     result = _score(resume)
     _record_later(who, "check", detail=kind, score=result.score)
     _keep_contact_later(who, resume, result.score)
+    _keep_upload_later(who, upload, kind, "scored", text, resume, result.score)
     return result
 
 
@@ -664,13 +691,19 @@ NOT_A_RESUME = (
 )
 
 
+# Skills named in a document that has contact details but no headings we know.
+_SKILLS_WITHOUT_HEADINGS = 3
+
+
 def looks_like_resume(resume: _Resume) -> bool:
-    """Two core sections, or one beside an email or phone number. Measured on real
-    resumes (three or more core sections) against code, invoices and articles (none);
-    the contact rule keeps an oddly laid-out resume from being turned away."""
-    core = len(resume.headings & CORE_SECTIONS)
+    """Lenient on purpose: turning away a real resume costs more than scoring an odd
+    document. One core section is enough; without one, an email or phone number beside
+    a few known skills is. Code, invoices and articles still have neither."""
+    if resume.headings & CORE_SECTIONS:
+        return True
     contact = bool(_EMAIL.search(resume.text) or resume.parsed.phone)
-    return core >= 2 or (core == 1 and contact)
+    skills = {mention.skill.name for mention in find_skills(resume.text)}
+    return contact and len(skills) >= _SKILLS_WITHOUT_HEADINGS
 
 
 def score(text: str) -> AtsCheck:

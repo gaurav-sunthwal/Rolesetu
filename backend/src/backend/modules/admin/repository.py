@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.modules.admin.models import OutreachEmail
 from backend.modules.applications.models import Application
+from backend.modules.ats_check.models import AtsUpload
 from backend.modules.errors.models import ErrorEvent
 from backend.modules.ext_events.models import ExtEvent
 from backend.modules.ext_installs.models import ExtInstall
@@ -429,6 +430,25 @@ async def all_job_checks(
         query = query.where(_after(Match, after))
     result = await db.execute(query.order_by(Match.created_at.desc(), Match.id.desc()).limit(limit))
     return [tuple(row) for row in result]
+
+
+async def all_ats_uploads(
+    db: AsyncSession, *, outcome: str | None, after: Cursor, limit: int
+) -> list[Fields]:
+    """Everyone's ATS checker uploads, newest first: (upload, account email or None)."""
+    query = select(AtsUpload, User.email).outerjoin(User, User.id == AtsUpload.user_id)
+    if outcome:
+        query = query.where(AtsUpload.outcome == outcome)
+    if after:
+        query = query.where(_after(AtsUpload, after))
+    result = await db.execute(
+        query.order_by(AtsUpload.created_at.desc(), AtsUpload.id.desc()).limit(limit)
+    )
+    return [tuple(row) for row in result]
+
+
+async def ats_upload(db: AsyncSession, upload_id: uuid.UUID) -> AtsUpload | None:
+    return await db.get(AtsUpload, upload_id)
 
 
 def _read_by_paid_reader() -> Any:

@@ -124,7 +124,13 @@ function ResumeFiles({ userId, resumes }: { userId: string; resumes: UserDetail[
       <p className="border-t border-zinc-200 px-4 py-2.5 text-xs text-zinc-500">
         Open a resume only to help this person.
       </p>
-      {open && <ResumeModal userId={userId} resume={open} onClose={() => setOpen(null)} />}
+      {open && (
+        <ResumeModal
+          filePath={`/admin/users/${userId}/resumes/${open.id}/file`}
+          filename={open.filename}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </Section>
   );
 }

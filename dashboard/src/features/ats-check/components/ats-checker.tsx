@@ -54,8 +54,10 @@ export function Pill({ item }: { item: AtsItem }) {
   );
 }
 
-// Notice, not a promise: the name and email on the resume are kept (ats_check.leads).
-const PRIVACY = 'Free, no sign-in. We keep the name and email on your resume to email you';
+// Notice, not a promise: a copy of the resume (ats_check.uploads) and its name and email
+// (ats_check.leads) are kept.
+const PRIVACY =
+  'Free, no sign-in. We keep a copy of your resume to improve the checker, and its name and email to email you';
 
 /**
  * Choosing or dropping a PDF starts the check; pasting text is the fallback.

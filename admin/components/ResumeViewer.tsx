@@ -34,21 +34,19 @@ function useWidth() {
 }
 
 /**
- * A user's resume PDF, drawn in the page. Fetched only when an admin opens it
- * (the API records each opening) and never kept after the viewer closes.
+ * A resume PDF (or pasted resume text) drawn in the page. Fetched only when an
+ * admin opens it and never kept after the viewer closes.
  */
 export default function ResumeViewer({
-  userId,
-  resumeId,
+  filePath,
   filename,
 }: {
-  userId: string;
-  resumeId: string;
+  filePath: string;
   filename: string;
 }) {
   const file = useQuery({
-    queryKey: ['admin', 'user', userId, 'resume-file', resumeId],
-    queryFn: () => apiFile(`/admin/users/${userId}/resumes/${resumeId}/file`),
+    queryKey: ['admin', 'file', filePath],
+    queryFn: () => apiFile(filePath),
     staleTime: Infinity,
     gcTime: 0,
     retry: false,
@@ -112,6 +110,8 @@ export default function ResumeViewer({
           <p role="alert" className="py-10 text-center text-sm text-red-700">
             The resume could not be opened. {errorMessage(file.error)}
           </p>
+        ) : file.data.type.startsWith('text/') ? (
+          <PlainText blob={file.data} />
         ) : renderError ? (
           <p role="alert" className="py-10 text-center text-sm text-red-700">
             {renderError} Use Download to open it in another app.
@@ -138,5 +138,15 @@ export default function ResumeViewer({
         )}
       </div>
     </div>
+  );
+}
+
+/** Resume text pasted into the ATS checker, shown as it was sent. */
+function PlainText({ blob }: { blob: Blob }) {
+  const text = useQuery({ queryKey: ['blob-text', blob], queryFn: () => blob.text() });
+  return (
+    <pre className="mx-auto max-w-[820px] rounded bg-white p-6 text-sm whitespace-pre-wrap shadow-sm">
+      {text.data ?? ''}
+    </pre>
   );
 }

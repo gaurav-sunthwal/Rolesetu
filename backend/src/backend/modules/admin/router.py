@@ -16,6 +16,7 @@ from backend.modules.admin.repository import UserFilter
 from backend.modules.admin.schemas import (
     AccountDeleted,
     AdminApplicationRow,
+    AdminAtsUploadRow,
     AdminJobCheckRow,
     AdminPreviewRow,
     AdminRead,
@@ -192,6 +193,36 @@ async def list_job_checks(
     """
     return await service.list_job_checks(
         db, hours=hours, day=day, paid=paid, cursor=cursor, limit=limit
+    )
+
+
+@router.get("/ats-uploads", response_model=Page[AdminAtsUploadRow])
+async def list_ats_uploads(
+    outcome: Literal["scored", "not_a_resume", "too_little_text"] | None = None,
+    cursor: str | None = None,
+    limit: Limit = 50,
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> Page[AdminAtsUploadRow]:
+    """Every resume sent to the ATS checker, newest first; `outcome` keeps one kind."""
+    return await service.list_ats_uploads(db, outcome=outcome, cursor=cursor, limit=limit)
+
+
+@router.get(
+    "/ats-uploads/{upload_id}/file",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}, "text/plain": {}}}},
+)
+async def read_ats_upload_file(
+    upload_id: uuid.UUID,
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    """The uploaded PDF or pasted text, through the API so the panel can show it."""
+    data, content_type = await service.ats_upload_file(db, upload_id=upload_id)
+    # A resume must not be kept in any shared cache.
+    return Response(
+        content=data, media_type=content_type, headers={"Cache-Control": "private, no-store"}
     )
 
 

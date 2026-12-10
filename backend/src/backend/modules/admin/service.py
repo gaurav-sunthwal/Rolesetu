@@ -25,6 +25,7 @@ from backend.modules.admin.schemas import (
     AccountDeleted,
     AdminApplication,
     AdminApplicationRow,
+    AdminAtsUploadRow,
     AdminJobCheck,
     AdminJobCheckRow,
     AdminPreviewRow,
@@ -58,6 +59,7 @@ from backend.modules.admin.schemas import (
     WaitlistRow,
 )
 from backend.modules.ai_calls import repository as ai_calls_repository
+from backend.modules.ats_check import uploads as ats_uploads
 from backend.modules.errors import repository as errors_repository
 from backend.modules.profiles import service as profiles_service
 from backend.modules.users import deletion
@@ -231,6 +233,44 @@ async def list_job_checks(
             encode_cursor(rows[-1][0].created_at, rows[-1][0].id) if has_more and rows else None
         ),
     )
+
+
+async def list_ats_uploads(
+    db: AsyncSession, *, outcome: str | None, cursor: str | None, limit: int
+) -> Page[AdminAtsUploadRow]:
+    rows = await repository.all_ats_uploads(
+        db, outcome=outcome, after=decode_cursor(cursor) if cursor else None, limit=limit + 1
+    )
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    return Page(
+        items=[
+            AdminAtsUploadRow(
+                id=upload.id,
+                created_at=upload.created_at,
+                user_id=upload.user_id,
+                user_email=email,
+                name=upload.name,
+                email=upload.email,
+                kind=upload.kind,
+                size_bytes=upload.size_bytes,
+                outcome=upload.outcome,
+                score=upload.score,
+            )
+            for upload, email in rows
+        ],
+        next_cursor=(
+            encode_cursor(rows[-1][0].created_at, rows[-1][0].id) if has_more and rows else None
+        ),
+    )
+
+
+async def ats_upload_file(db: AsyncSession, *, upload_id: uuid.UUID) -> tuple[bytes, str]:
+    """One ATS checker upload, for the admin to read. Returns (the file, its type)."""
+    upload = await repository.ats_upload(db, upload_id)
+    if upload is None:
+        raise NotFoundError("That upload was not found.")
+    return await storage.get_file(upload.storage_key), ats_uploads.CONTENT_TYPES[upload.kind]
 
 
 async def list_applications(

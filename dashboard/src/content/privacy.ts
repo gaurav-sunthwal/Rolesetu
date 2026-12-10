@@ -40,7 +40,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
   {
     title: 'The free ATS resume checker',
     paragraphs: [
-      'When you check a resume, we keep the name and email address written on it, with its score, so we can email you about your resume and about Rolesetu. If you ask for your report by email, we keep the address and name you type and whether you asked for tips. To stop these emails or have your details removed, reply to any of them or write to the address below.',
+      'When you check a resume, we keep a private copy of the file or text you sent, so we can see how the checker reads real resumes and improve it; only Rolesetu staff can open it, and deleting your account deletes the copies made while you were signed in. We also keep the name and email address written on it, with its score, so we can email you about your resume and about Rolesetu. If you ask for your report by email, we keep the address and name you type and whether you asked for tips. To stop these emails or have your details removed, reply to any of them or write to the address below.',
     ],
   },
   {

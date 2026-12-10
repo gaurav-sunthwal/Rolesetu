@@ -216,6 +216,23 @@ class AdminJobCheck(BaseModel):
     created_at: datetime
 
 
+class AdminAtsUploadRow(BaseModel):
+    """A resume sent to the ATS checker, in the list of everyone's uploads."""
+
+    id: uuid.UUID
+    created_at: datetime
+    # Set when a signed-in user sent it.
+    user_id: uuid.UUID | None
+    user_email: str | None
+    # The name and email read from the resume, when it had them.
+    name: str | None
+    email: str | None
+    kind: str
+    size_bytes: int
+    outcome: str
+    score: int | None
+
+
 class AdminJobCheckRow(BaseModel):
     """A job check in the list of everyone's checks."""
 

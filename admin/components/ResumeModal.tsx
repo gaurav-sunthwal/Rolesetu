@@ -13,12 +13,12 @@ const ResumeViewer = dynamic(() => import('@/components/ResumeViewer'), { ssr: f
  * <dialog>, which keeps keyboard focus inside and closes on Escape.
  */
 export function ResumeModal({
-  userId,
-  resume,
+  filePath,
+  filename,
   onClose,
 }: {
-  userId: string;
-  resume: { id: string; filename: string };
+  filePath: string;
+  filename: string;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -45,13 +45,13 @@ export function ResumeModal({
     >
       <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3">
         <h2 id="resume-modal-title" className="min-w-0 flex-1 truncate font-semibold">
-          {resume.filename}
+          {filename}
         </h2>
         <button onClick={onClose} className={button} autoFocus>
           Close
         </button>
       </div>
-      <ResumeViewer userId={userId} resumeId={resume.id} filename={resume.filename} />
+      <ResumeViewer filePath={filePath} filename={filename} />
     </dialog>
   );
 }

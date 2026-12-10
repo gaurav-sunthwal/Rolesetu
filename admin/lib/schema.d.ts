@@ -855,7 +855,7 @@ export interface paths {
     /**
      * Ats Check
      * @description No sign-in: scores how well a resume (PDF or pasted text) reads in an ATS,
-     *     with code alone. The resume is not stored and no model is called; 5 checks a day
+     *     with code alone. A copy is kept in R2 for admins; no model is called. 5 checks a day
      *     per address, then 402 (sign up for more). If bots start using it, verify a
      *     Cloudflare Turnstile token here, before any work.
      */
@@ -1883,6 +1883,46 @@ export interface paths {
      *     `paid` keeps those read through the paid reader.
      */
     get: operations['list_job_checks_api_v1_admin_job_checks_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ats-uploads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Ats Uploads
+     * @description Every resume sent to the ATS checker, newest first; `outcome` keeps one kind.
+     */
+    get: operations['list_ats_uploads_api_v1_admin_ats_uploads_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/ats-uploads/{upload_id}/file': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Ats Upload File
+     * @description The uploaded PDF or pasted text, through the API so the panel can show it.
+     */
+    get: operations['read_ats_upload_file_api_v1_admin_ats_uploads__upload_id__file_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -3093,6 +3133,38 @@ export interface components {
       match_score: number | null;
       /** Applied At */
       applied_at: string | null;
+    };
+    /**
+     * AdminAtsUploadRow
+     * @description A resume sent to the ATS checker, in the list of everyone's uploads.
+     */
+    AdminAtsUploadRow: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** User Id */
+      user_id: string | null;
+      /** User Email */
+      user_email: string | null;
+      /** Name */
+      name: string | null;
+      /** Email */
+      email: string | null;
+      /** Kind */
+      kind: string;
+      /** Size Bytes */
+      size_bytes: number;
+      /** Outcome */
+      outcome: string;
+      /** Score */
+      score: number | null;
     };
     /** AdminJobCheck */
     AdminJobCheck: {
@@ -6037,6 +6109,13 @@ export interface components {
     Page_AdminApplicationRow_: {
       /** Items */
       items: components['schemas']['AdminApplicationRow'][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[AdminAtsUploadRow] */
+    Page_AdminAtsUploadRow_: {
+      /** Items */
+      items: components['schemas']['AdminAtsUploadRow'][];
       /** Next Cursor */
       next_cursor: string | null;
     };
@@ -10732,6 +10811,71 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Page_AdminJobCheckRow_'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_ats_uploads_api_v1_admin_ats_uploads_get: {
+    parameters: {
+      query?: {
+        outcome?: ('scored' | 'not_a_resume' | 'too_little_text') | null;
+        cursor?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Page_AdminAtsUploadRow_'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_ats_upload_file_api_v1_admin_ats_uploads__upload_id__file_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        upload_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/pdf': unknown;
+          'text/plain': unknown;
         };
       };
       /** @description Validation Error */
