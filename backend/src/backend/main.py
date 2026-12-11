@@ -13,6 +13,7 @@ from backend.db.session import get_engine
 from backend.modules.billing import razorpay
 from backend.modules.billing import reminders as payment_reminders
 from backend.modules.career_jobs import schedule as career_jobs_schedule
+from backend.modules.career_jobs import service as career_jobs_service
 from backend.modules.feedback import service as feedback
 from backend.modules.matches.local import semantic
 from backend.modules.social import publisher as social_publisher
@@ -23,6 +24,8 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     # Load the embedding model in the background, so startup is not held up and
     # the first job check does not pay for it.
     warm = asyncio.create_task(asyncio.to_thread(semantic.warm_up))
+    # The job pages and sitemaps read this summary; built on demand it outlasts their wait.
+    market = asyncio.create_task(career_jobs_service.keep_market_warm())
     collector = (
         asyncio.create_task(career_jobs_schedule.keep_collecting())
         if get_settings().collects_career_jobs
@@ -41,6 +44,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     if social_posts is not None:
         social_posts.cancel()
     warm.cancel()
+    market.cancel()
     if collector is not None:
         collector.cancel()
     feedback_emails.cancel()

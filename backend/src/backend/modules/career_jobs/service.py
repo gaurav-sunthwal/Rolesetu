@@ -31,6 +31,7 @@ from backend.core.exceptions import (
     RateLimitedError,
     ValidationFailedError,
 )
+from backend.db.session import get_sessionmaker
 from backend.modules.career_jobs import market, rankings, store, trends
 from backend.modules.career_jobs.collect import DAYS, catalog_companies, collect
 from backend.modules.career_jobs.detect import detect_source
@@ -509,6 +510,32 @@ async def job_market(db: AsyncSession) -> JobMarket:
     # Reading skills from every description is CPU work; keep it off the event loop.
     summary, _ = await asyncio.to_thread(market.market_for, collection)
     return summary
+
+
+MARKET_WARM_SECONDS = 300
+
+
+async def keep_market_warm() -> None:
+    """Builds the job market summary before anyone asks for it: at startup, and
+    within minutes of each new collection. Built on demand it took about a minute,
+    longer than the website waits, so the job pages and sitemaps came up empty
+    after every restart. A check with nothing new costs one small query.
+    """
+    sessions = get_sessionmaker()
+    while True:
+        try:
+            async with sessions() as db:
+                collection = await store.current(db)
+            if market.built_for(collection) is None:
+                await asyncio.to_thread(market.market_for, collection)
+                logger.info(
+                    "job market built ahead of requests", extra={"jobs": len(collection.jobs)}
+                )
+        except Exception:
+            logger.exception(
+                "Building the job market ahead of time failed; pages build it on demand"
+            )
+        await asyncio.sleep(MARKET_WARM_SECONDS)
 
 
 async def market_jobs(

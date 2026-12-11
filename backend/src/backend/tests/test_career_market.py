@@ -1,5 +1,6 @@
 """Counting this week's jobs for the public jobs and skills pages. No database."""
 
+import asyncio
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -194,3 +195,25 @@ def test_a_jobs_skills_are_listed_once_in_the_order_it_names_them() -> None:
         "TypeScript",
         "React",
     ]
+
+
+async def test_the_market_is_built_before_anyone_asks(monkeypatch: pytest.MonkeyPatch) -> None:
+    from backend.modules.career_jobs import service, store
+
+    collection = Collection(version=987654, jobs=[])
+
+    async def current(_db: object) -> Collection:
+        return collection
+
+    class Stop(Exception):
+        pass
+
+    async def stop(_seconds: float) -> None:
+        raise Stop
+
+    monkeypatch.setattr(store, "current", current)
+    monkeypatch.setattr(asyncio, "sleep", stop)
+    assert market.built_for(collection) is None
+    with pytest.raises(Stop):
+        await service.keep_market_warm()
+    assert market.built_for(collection) is not None
