@@ -30,7 +30,7 @@ const pasteSchema = z.object({
     .max(MAX_TEXT_CHARS, 'Keep the resume under 20,000 characters.'),
 });
 
-function fileProblem(file: File): string | null {
+export function fileProblem(file: File): string | null {
   if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
     return 'That is not a PDF. Export your resume as a PDF, or paste its text.';
   }

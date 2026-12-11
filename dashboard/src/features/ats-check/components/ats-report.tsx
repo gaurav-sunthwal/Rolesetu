@@ -1,9 +1,11 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { ArrowRight, CircleAlert, Sparkles } from 'lucide-react';
+import { ArrowRight, CircleAlert, FileUp, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { type DragEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ATS_CHECKER_PATH } from '@/content/marketing';
@@ -14,7 +16,7 @@ import {
   runAtsCheck,
   verdictOf,
 } from '@/features/ats-check/api';
-import { AtsForm, Pill, STATUS } from '@/features/ats-check/components/ats-checker';
+import { AtsForm, fileProblem, Pill, STATUS } from '@/features/ats-check/components/ats-checker';
 import {
   clearPendingResume,
   FIX_ATS_PATH,
@@ -25,6 +27,7 @@ import { AtsLimitDialog } from '@/features/ats-check/components/limit-dialog';
 import { AtsLoading } from '@/features/ats-check/components/ats-loading';
 import { EmailReport } from '@/features/ats-check/components/email-report';
 import { rememberSignupVia, trackEvent } from '@/features/feature-usage/track';
+import { useSaveResumeInBackground } from '@/features/resume/hooks';
 import { ScoreArch } from '@/features/matches/components/score-arch';
 import { bandOf } from '@/features/matches/score';
 import { ApiError, errorMessage } from '@/lib/api/client';
@@ -47,9 +50,10 @@ function nameOf(input: AtsInput | undefined): string {
 /**
  * The report page: checks the resume handed over from the upload, then shows
  * the score beside the selected check. Opened directly (or reloaded, which
- * forgets the file), it asks for a resume.
+ * forgets the file), it asks for a resume. `inApp` is the dashboard's own ATS
+ * page: any resume can be checked there without touching the profile.
  */
-export function AtsReportPage() {
+export function AtsReportPage({ inApp = false }: { inApp?: boolean }) {
   const { user, loading } = useAuth();
   const [limitOpen, setLimitOpen] = useState(false);
   const check = useMutation({
@@ -82,7 +86,24 @@ export function AtsReportPage() {
     const input = check.variables;
     const file = input && 'file' in input ? input.file : null;
     // Keyed by the check, so a new resume's report starts with nothing selected.
-    return <Report key={check.submittedAt} result={check.data} name={name} file={file} />;
+    const report = (
+      <Report
+        key={check.submittedAt}
+        result={check.data}
+        name={name}
+        file={file}
+        // In the dashboard, "Check another" starts over here instead of on the public page.
+        onAgain={inApp ? () => check.reset() : undefined}
+      />
+    );
+    // In the dashboard the report stays a drop target, so the next resume needs no clicks.
+    return inApp ? (
+      <DropAnotherResume onFile={(dropped) => check.mutate({ file: dropped })}>
+        {report}
+      </DropAnotherResume>
+    ) : (
+      report
+    );
   }
 
   return (
@@ -97,7 +118,9 @@ export function AtsReportPage() {
         </div>
       ) : (
         <p className="text-muted-foreground mb-6 text-center text-sm">
-          Upload your resume to see its ATS score.
+          {inApp
+            ? 'Upload any resume to see its ATS score. It is not added to your profile unless you choose to.'
+            : 'Upload your resume to see its ATS score.'}
         </p>
       )}
       <AtsForm idPrefix="report" onPick={(input) => check.mutate(input)} />
@@ -111,8 +134,26 @@ export function AtsReportPage() {
   );
 }
 
-function Report({ result, name, file }: { result: AtsCheck; name: string; file: File | null }) {
+function Report({
+  result,
+  name,
+  file,
+  onAgain,
+}: {
+  result: AtsCheck;
+  name: string;
+  file: File | null;
+  onAgain?: () => void;
+}) {
   const { user } = useAuth();
+  const router = useRouter();
+  const saveResume = useSaveResumeInBackground();
+  // Profile opens at once; the save carries on behind it, with a notice until it's done.
+  const addToProfile = () => {
+    if (!file) return;
+    saveResume(file);
+    router.push('/app/profile');
+  };
   // Signed in: the editor fixes the saved resume. Otherwise sign-up keeps this
   // file as their resume and then opens the editor on it.
   const fixHref = user ? FIX_ATS_PATH : '/login';
@@ -143,9 +184,27 @@ function Report({ result, name, file }: { result: AtsCheck; name: string; file: 
     <div className="animate-in fade-in duration-300 motion-reduce:animate-none">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground min-w-0 truncate text-sm">{name}</p>
-        <Button variant="outline" nativeButton={false} render={<Link href={ATS_CHECKER_PATH} />}>
-          Check another resume
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {onAgain && user && file ? (
+            <Button variant="outline" onClick={addToProfile}>
+              <FileUp />
+              Use as my profile resume
+            </Button>
+          ) : null}
+          {onAgain ? (
+            <Button variant="outline" onClick={onAgain}>
+              Check another resume
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link href={ATS_CHECKER_PATH} />}
+            >
+              Check another resume
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
@@ -332,6 +391,51 @@ function Report({ result, name, file }: { result: AtsCheck; name: string; file: 
           ) : null}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Wraps the report so a PDF dropped anywhere on it is checked straight away. */
+function DropAnotherResume({
+  onFile,
+  children,
+}: {
+  onFile: (file: File) => void;
+  children: ReactNode;
+}) {
+  const [dragging, setDragging] = useState(false);
+
+  function take(file: File | undefined) {
+    if (!file) return;
+    const problem = fileProblem(file);
+    if (problem) toast.error(problem);
+    else onFile(file);
+  }
+
+  return (
+    <div
+      onDragOver={(event: DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(event: DragEvent<HTMLDivElement>) => {
+        // Leaving for a child element is not leaving the area.
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={(event: DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        setDragging(false);
+        take(event.dataTransfer.files[0]);
+      }}
+      className={cn(
+        '-m-3 rounded-2xl p-3 outline-2 outline-offset-0 outline-transparent transition-[outline-color,background-color] outline-dashed',
+        dragging && 'bg-primary/5 outline-primary/60',
+      )}
+    >
+      <p className="text-muted-foreground mb-3 text-xs">
+        {dragging ? 'Drop to check this resume' : 'Drop another PDF anywhere here to check it.'}
+      </p>
+      {children}
     </div>
   );
 }

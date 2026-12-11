@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { profileKeys } from '@/features/profile/hooks';
 import {
@@ -11,6 +12,7 @@ import {
   type Resume,
   uploadResume,
 } from '@/features/resume/api';
+import { errorMessage } from '@/lib/api/client';
 
 const latestKey = ['resume', 'latest'] as const;
 
@@ -34,6 +36,30 @@ export function useUploadResume() {
     onSuccess: (resume) => queryClient.setQueryData<Resume | null>(latestKey, resume),
   });
   return { ...mutation, progress };
+}
+
+/**
+ * Saves a resume without making anyone wait: returns at once, and the upload carries
+ * on across pages. A notice stays up until it lands; if it fails, the notice says why
+ * and offers Retry, so a file is never dropped silently.
+ */
+export function useSaveResumeInBackground() {
+  const queryClient = useQueryClient();
+  return function save(file: File) {
+    const notice = toast.loading(`Saving ${file.name} as your resume…`);
+    uploadResume(file, () => {}).then(
+      (resume) => {
+        queryClient.setQueryData<Resume | null>(latestKey, resume);
+        toast.success('Resume saved. On Profile, choose how to add it.', { id: notice });
+      },
+      (error: unknown) =>
+        toast.error(`Your resume was not saved: ${errorMessage(error)}`, {
+          id: notice,
+          duration: Infinity,
+          action: { label: 'Retry', onClick: () => save(file) },
+        }),
+    );
+  };
 }
 
 /** Upload and fill the profile in one go: for an empty profile, nothing to ask. */

@@ -4,6 +4,7 @@ import {
   CircleAlert,
   CircleCheck,
   Download,
+  FileCheck2,
   FileText,
   Loader2,
   PanelLeftClose,
@@ -114,9 +115,14 @@ export function ResumeEditorPage() {
               title="No resume to edit yet"
               body="Upload your resume on the Profile page. You can then change any line of it here, and it keeps its own fonts and layout."
               action={
-                <Button nativeButton={false} render={<Link href="/app/profile" />}>
-                  Upload your resume
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button nativeButton={false} render={<Link href="/app/profile" />}>
+                    Upload your resume
+                  </Button>
+                  <Button variant="outline" nativeButton={false} render={<Link href="/app/ats" />}>
+                    Check a resume&apos;s ATS score
+                  </Button>
+                </div>
               }
             />
           ) : (
@@ -311,6 +317,17 @@ function Editor({ layout }: { layout: ResumeLayout }) {
           </span>
         ) : null}
         <div className="ml-auto flex items-center gap-1.5">
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/app/ats" />}
+            title="Upload any resume to check its ATS score, without changing your profile"
+          >
+            <FileCheck2 />
+            <span className="hidden sm:inline">ATS check</span>
+            <span className="sr-only sm:hidden">ATS check</span>
+          </Button>
           <Button
             variant="ghost"
             size="sm"

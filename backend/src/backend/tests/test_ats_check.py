@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from backend.core import storage
 from backend.core.client_ip import network_of
 from backend.core.exceptions import PlanLimitError, RateLimitedError
 from backend.main import app
@@ -22,6 +23,8 @@ from backend.modules.throttle import service as throttle
 from backend.modules.throttle.models import WriteCounter
 
 URL = "/api/v1/public/ats-check"
+# The real saver: the autouse fixture below swaps the module's for one in memory.
+REAL_KEEP = uploads.keep
 CLASSIC = (Path(__file__).parent / "fixtures" / "resumes" / "classic.pdf").read_bytes()
 
 RESUME = """Asha Rao
@@ -372,3 +375,35 @@ async def test_a_different_resume_on_the_same_network_still_stops_at_five(
         await service.check(network, pdf=None, resume_text=other)
     with pytest.raises(PlanLimitError):
         await service.check(network, pdf=None, resume_text=RESUME)
+
+
+async def test_a_failed_r2_upload_is_retried_until_it_lands(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+
+    async def flaky_put(key: str, data: bytes, *, content_type: str) -> None:
+        calls.append(key)
+        if len(calls) < 3:
+            raise storage.StorageUnavailableError()
+
+    saved: list[dict[str, object]] = []
+
+    async def save_row(values: dict[str, object]) -> None:
+        saved.append(values)
+
+    monkeypatch.setattr(storage, "put_file", flaky_put)
+    monkeypatch.setattr(uploads._put.retry, "sleep", lambda _: asyncio.sleep(0))  # type: ignore[attr-defined]
+    monkeypatch.setattr(uploads, "_save_row", save_row)
+    await REAL_KEEP(
+        data=b"%PDF-",
+        kind="pdf",
+        outcome="scored",
+        client_hash="hash",
+        user_id=None,
+        score=70,
+        email=None,
+        name=None,
+    )
+    assert len(calls) == 3 and len(set(calls)) == 1
+    assert [row["storage_key"] for row in saved] == calls[:1]

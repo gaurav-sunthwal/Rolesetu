@@ -1,6 +1,7 @@
 import {
   Briefcase,
   Crown,
+  FileCheck2,
   FilePenLine,
   LayoutDashboard,
   Newspaper,
@@ -17,6 +18,7 @@ export const NAV_ITEMS = [
   // Parked until mock interviews launch:
   // { label: 'Practice interview', href: '/app/interview', icon: Mic },
   { label: 'Resume editor', href: '/app/resume', icon: FilePenLine },
+  { label: 'ATS check', href: '/app/ats', icon: FileCheck2 },
   { label: 'Profile', href: '/app/profile', icon: User },
   { label: 'Plan & invites', href: '/app/plan', icon: Crown },
   { label: 'Settings', href: '/app/settings', icon: Settings },
