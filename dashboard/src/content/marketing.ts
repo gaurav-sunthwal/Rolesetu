@@ -1069,6 +1069,7 @@ export function featurePage(slug: string): FeaturePage {
 export const FEATURES_PATH = '/features';
 export const ATS_CHECKER_PATH = '/tools/ats-resume-checker';
 export const ATS_REPORT_PATH = '/tools/ats-resume-checker/result';
+export const atsRolePath = (role: string) => `${ATS_CHECKER_PATH}/${role}`;
 
 /** The free tool, listed beside the features wherever they are. */
 export const ATS_TOOL = {

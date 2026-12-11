@@ -26,6 +26,7 @@ import {
   MIN_JOBS,
   period,
   webPage,
+  unavailableMetadata,
 } from '@/features/job-market/data';
 
 const PATH = '/jobs-for-freshers';
@@ -65,7 +66,7 @@ async function describe() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await describe();
-  if (!page) return { title: TITLE, robots: { index: false, follow: true } };
+  if (!page) return unavailableMetadata(TITLE);
   return marketMetadata({
     title: TITLE,
     description: page.description,

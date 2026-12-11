@@ -20,6 +20,7 @@ import {
   MIN_JOBS,
   skillsPath,
   webPage,
+  unavailableMetadata,
 } from '@/features/job-market/data';
 
 const PATH = '/jobs';
@@ -29,11 +30,12 @@ const DESCRIPTION =
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getJobMarket();
+  if (!market) return unavailableMetadata(TITLE);
   return marketMetadata({
     title: TITLE,
     description: DESCRIPTION,
     path: PATH,
-    indexable: market !== null && !market.stale,
+    indexable: !market.stale,
   });
 }
 

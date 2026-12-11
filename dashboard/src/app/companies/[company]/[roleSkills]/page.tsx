@@ -26,6 +26,7 @@ import {
   MIN_JOBS,
   skillsPath,
   webPage,
+  unavailableMetadata,
 } from '@/features/job-market/data';
 import type { JobMarket } from '@/lib/api/types';
 
@@ -63,7 +64,7 @@ function describe(market: JobMarket, company: string, roleSkills: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { company, roleSkills } = await params;
   const market = await getJobMarket();
-  if (!market) return { title: 'Company skills', robots: { index: false, follow: true } };
+  if (!market) return unavailableMetadata('Company skills');
   const page = describe(market, company, roleSkills);
   if (!page) notFound();
   return marketMetadata(page);

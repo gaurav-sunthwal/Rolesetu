@@ -24,7 +24,7 @@ export const SITE = {
   description:
     'Paste a job link to see the skills it asks for, free. Rolesetu scores it against your resume, tailors your resume PDF, autofills forms and tracks applications.',
   // The day the public pages last changed. Bump it when their content does.
-  updated: '2026-12-05',
+  updated: '2026-12-11',
 } as const;
 
 // The home page keeps its trailing slash so the sitemap, breadcrumbs and the

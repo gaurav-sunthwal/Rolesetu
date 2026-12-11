@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { GUTTER, PublicPage } from '@/components/landing/public-page';
+import { atsRolePath } from '@/content/marketing';
 import {
   ApplyButton,
   JobFitBreakdown,
@@ -32,6 +33,7 @@ import {
   marketMetadata,
   MIN_JOBS,
   skillsPath,
+  unavailableMetadata,
 } from '@/features/job-market/data';
 import type { JobMarket, MarketJobDetail } from '@/lib/api/types';
 import { SITE } from '@/lib/site';
@@ -92,9 +94,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { job: param } = await params;
   const lookup = await getMarketJob(keyOf(param));
   if (lookup.state === 'missing') notFound();
-  if (lookup.state === 'unavailable') {
-    return { title: 'Job', robots: { index: false, follow: true } };
-  }
+  if (lookup.state === 'unavailable') return unavailableMetadata('Job');
   const { job } = lookup;
   // One address per job: an old or mistyped slug moves to the right one.
   if (param !== jobPath(job).split('/').pop()) permanentRedirect(jobPath(job));
@@ -205,6 +205,11 @@ function related(market: JobMarket, job: MarketJobDetail): GridLink[] {
       href: skillsPath(role.slug),
       label: `${role.name} skills`,
       meta: `Counted from ${role.jobs} jobs`,
+    });
+    links.push({
+      href: atsRolePath(role.slug),
+      label: `${role.name} resume ATS checker`,
+      meta: 'Free, no sign-in',
     });
   }
   return links;

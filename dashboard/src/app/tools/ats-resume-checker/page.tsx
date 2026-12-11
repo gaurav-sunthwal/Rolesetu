@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 import { Display } from '@/components/brand/primitives';
 import { FaqList } from '@/components/landing/faq';
 import { GUTTER, PublicPage } from '@/components/landing/public-page';
 import { faqData } from '@/components/landing/structured-data';
-import { ATS_CHECKER_PATH, type Faq, featurePath } from '@/content/marketing';
+import { ATS_CHECKER_PATH, atsRolePath, type Faq, featurePath } from '@/content/marketing';
 import { AnnotatedResume } from '@/features/ats-check/components/annotated-resume';
 import { AtsForm } from '@/features/ats-check/components/ats-checker';
+import { LinkGrid } from '@/features/job-market/components';
+import { getJobMarket, MIN_JOBS } from '@/features/job-market/data';
 import { absoluteUrl, SITE } from '@/lib/site';
 
 const TITLE = 'Free ATS score checker: check your resume’s ATS score in seconds';
@@ -261,6 +264,10 @@ export default function Page() {
         </p>
       </section>
 
+      <Suspense>
+        <RoleCheckers />
+      </Suspense>
+
       <section
         className={`${GUTTER} border-t border-dashed pt-16 pb-20 sm:pb-24`}
         aria-labelledby="ats-faq-title"
@@ -271,5 +278,28 @@ export default function Page() {
         <FaqList faqs={FAQS} />
       </section>
     </PublicPage>
+  );
+}
+
+/** Links to the role checkers: long-tail searches a new domain can rank for. */
+async function RoleCheckers() {
+  const roles = (await getJobMarket())?.roles.filter((role) => role.jobs >= MIN_JOBS) ?? [];
+  if (!roles.length) return null;
+  return (
+    <section className={`${GUTTER} border-t border-dashed py-16`} aria-labelledby="ats-roles-title">
+      <h2 id="ats-roles-title" className="text-2xl font-medium tracking-tight">
+        ATS resume checker by role
+      </h2>
+      <p className="text-muted-foreground mt-3 mb-8 max-w-2xl text-pretty">
+        The same check, with the keywords real jobs in your role ask for.
+      </p>
+      <LinkGrid
+        links={roles.map((role) => ({
+          href: atsRolePath(role.slug),
+          label: `${role.name} resume ATS checker`,
+          meta: `Keywords from ${role.jobs} jobs`,
+        }))}
+      />
+    </section>
   );
 }

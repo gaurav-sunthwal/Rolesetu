@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { PublicPage } from '@/components/landing/public-page';
+import { atsRolePath } from '@/content/marketing';
 import {
   FitCheckCta,
   Hero,
@@ -25,6 +27,7 @@ import {
   MIN_JOBS,
   skillsPath,
   webPage,
+  unavailableMetadata,
 } from '@/features/job-market/data';
 import type { JobMarket } from '@/lib/api/types';
 
@@ -56,7 +59,7 @@ function describe(market: JobMarket, slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { role } = await params;
   const market = await getJobMarket();
-  if (!market) return { title: 'Skills in demand', robots: { index: false, follow: true } };
+  if (!market) return unavailableMetadata('Skills in demand');
   const page = describe(market, role);
   if (!page) notFound();
   return marketMetadata(page);
@@ -113,6 +116,12 @@ async function RoleSkills({ slug }: { slug: string }) {
           {role.fresher_jobs
             ? `${role.fresher_jobs} of these jobs ${isAre(role.fresher_jobs)} open to freshers or people with up to a year of experience.`
             : 'None of these jobs were open to freshers.'}
+        </p>
+        <p>
+          <Link href={atsRolePath(slug)} className="text-foreground underline underline-offset-4">
+            Check your {role.name} resume for these keywords
+          </Link>{' '}
+          with the free ATS checker.
         </p>
       </Hero>
 

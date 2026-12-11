@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { z } from 'zod';
 
+import { atsRolePath } from '@/content/marketing';
 import { SITE } from '@/lib/site';
 
 import { formatDay, jobPath } from '@/features/job-market/paths';
@@ -232,10 +233,10 @@ export function period(market: JobMarket): string {
 export function marketPages(market: JobMarket): { path: string; indexable: boolean }[] {
   const indexable = (jobs: number) => enough(market, jobs);
   return [
-    ...market.roles.map((role) => ({
-      path: skillsPath(role.slug),
-      indexable: indexable(role.jobs),
-    })),
+    ...market.roles.flatMap((role) => [
+      { path: skillsPath(role.slug), indexable: indexable(role.jobs) },
+      { path: atsRolePath(role.slug), indexable: indexable(role.jobs) },
+    ]),
     ...market.cities.flatMap((city) => [
       { path: cityPath(city.slug), indexable: indexable(city.jobs) },
       { path: cityRolePath(city.slug, FRESHERS), indexable: indexable(city.fresher_jobs) },
@@ -253,6 +254,19 @@ export function marketPages(market: JobMarket): { path: string; indexable: boole
       indexable: indexable(pair.jobs),
     })),
   ];
+}
+
+/**
+ * Metadata while the API cannot be reached. A noindex here made Google drop pages
+ * whenever the API restarted, so outside a build this throws instead: a crawler gets a
+ * 5xx and retries later, and a background refresh keeps the last good page. A build
+ * must not fail on an API outage, so there it is still a noindex placeholder.
+ */
+export function unavailableMetadata(title: string): Metadata {
+  if (process.env.NEXT_PHASE !== 'phase-production-build') {
+    throw new Error('The job market API could not be reached');
+  }
+  return { title, robots: { index: false, follow: true } };
 }
 
 /** Title, description and canonical for a job market page; thin pages are kept out of search. */
