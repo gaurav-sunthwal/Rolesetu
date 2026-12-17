@@ -91,6 +91,20 @@ jobs:
           echo "::error::The API did not report $SHA within 20 minutes. Check the deploy in Render."
           exit 1
 
+      # The website build prerenders the job pages from this summary. Built before it
+      # answers inside the site's 15 s wait, every job page went out as a placeholder.
+      - name: Wait for the job market summary
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS -m 14 -o /dev/null "https://rolesetu.tech/api/v1/public/job-market"; then
+              echo "Job market summary answers after $attempt checks."
+              exit 0
+            fi
+            sleep 10
+          done
+          # Not fatal: the pages recover on their own within minutes once it answers.
+          echo "::warning::The job market summary did not answer within 5 minutes; job pages will start as placeholders."
+
   web:
     name: Deploy ${{ matrix.app }} (Vercel)
     needs: api # only after the new API is live
