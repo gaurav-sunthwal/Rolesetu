@@ -57,6 +57,8 @@ from backend.modules.ext_events import repository as events_repo
 from backend.modules.ext_events.schemas import ExtAnalytics, ExtEventRead, ExtEventStats
 from backend.modules.ext_installs import repository as installs_repo
 from backend.modules.ext_installs.schemas import InstallStats
+from backend.modules.search_indexing import index_status
+from backend.modules.search_indexing.index_status import IndexSummary, PageStatus, SearchPageRead
 from backend.modules.search_indexing.performance import SearchPerformance, search_performance
 from backend.modules.throttle import admin as throttle_admin
 from backend.modules.throttle.admin import SuspendWrite, SuspensionRead, UnusualActivity
@@ -158,6 +160,27 @@ async def read_crawler_traffic(
 async def read_search_performance(_: Admin = Depends(get_admin)) -> SearchPerformance:
     """Searches and pages people find the site with in Google and Bing, last four weeks."""
     return await search_performance()
+
+
+@router.get("/search-index", response_model=IndexSummary)
+async def read_search_index(
+    _: Admin = Depends(get_admin), db: AsyncSession = Depends(get_db)
+) -> IndexSummary:
+    """How many pages Google has indexed, what is new today and why the rest are not in."""
+    return await index_status.summary(db)
+
+
+@router.get("/search-index/pages", response_model=Page[SearchPageRead])
+async def list_search_pages(
+    status: PageStatus | None = None,
+    kind: Annotated[str | None, Query(max_length=20)] = None,
+    cursor: Annotated[str | None, Query(max_length=500)] = None,
+    limit: Limit = 25,
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> Page[SearchPageRead]:
+    """The site's pages by address, with what Google last said about each."""
+    return await index_status.list_pages(db, status=status, kind=kind, cursor=cursor, limit=limit)
 
 
 @router.get("/users", response_model=Page[AdminUserRow])

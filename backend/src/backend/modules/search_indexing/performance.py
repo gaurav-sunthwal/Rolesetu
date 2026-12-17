@@ -11,15 +11,16 @@ from typing import Any
 from urllib.parse import quote, urlsplit
 
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend.core.config import get_settings
 from backend.modules.search_indexing import google_api as google
+from backend.modules.search_indexing.index_status import page_kind
 
 logger = logging.getLogger(__name__)
 
 DAYS = 28
-ROWS_SHOWN = 25
+ROWS_SHOWN = 50
 BING = "https://ssl.bing.com/webmaster/api.svc/json"
 TIMEOUT_SECONDS = 20.0
 
@@ -33,9 +34,26 @@ class SearchRow(BaseModel):
     position: float
 
 
+class SearchDay(BaseModel):
+    day: date
+    clicks: int
+    impressions: int
+
+
+class KindTotal(BaseModel):
+    """One sort of page (jobs, blog posts, ...) added up."""
+
+    kind: str
+    clicks: int
+    impressions: int
+
+
 class SearchEngine(BaseModel):
     connected: bool
     error: str | None = None
+    in_index: int | None = Field(default=None, description="Pages Bing says it has indexed")
+    by_day: list[SearchDay] = []
+    by_kind: list[KindTotal] = []
     clicks: int = 0
     impressions: int = 0
     queries: list[SearchRow] = []
@@ -50,6 +68,16 @@ class SearchPerformance(BaseModel):
 
 def _top(rows: Iterable[SearchRow]) -> list[SearchRow]:
     return sorted(rows, key=lambda row: (-row.impressions, row.position))[:ROWS_SHOWN]
+
+
+def _by_kind(pages: list[SearchRow]) -> list[KindTotal]:
+    totals: dict[str, KindTotal] = {}
+    for page in pages:
+        kind = page_kind(page.name)
+        total = totals.setdefault(kind, KindTotal(kind=kind, clicks=0, impressions=0))
+        total.clicks += page.clicks
+        total.impressions += page.impressions
+    return list(totals.values())
 
 
 async def google_report(
@@ -73,10 +101,10 @@ async def google_report(
         found: list[dict[str, Any]] = response.json().get("rows", [])
         return found
 
-    # Totals on their own: Google leaves rare searches out of the list of queries.
-    totals, queries, pages = await asyncio.gather(rows(), rows("query"), rows("page"))
-    named = [
-        _top(
+    # The totals come from the days: Google leaves rare searches out of the list of queries.
+    days, queries, pages = await asyncio.gather(rows("date"), rows("query"), rows("page"))
+    searches, addresses = (
+        [
             SearchRow(
                 name=row["keys"][0],
                 clicks=row["clicks"],
@@ -84,15 +112,20 @@ async def google_report(
                 position=row["position"],
             )
             for row in found
-        )
+        ]
         for found in (queries, pages)
-    ]
+    )
     return SearchEngine(
         connected=True,
-        clicks=sum(row["clicks"] for row in totals),
-        impressions=sum(row["impressions"] for row in totals),
-        queries=named[0],
-        pages=named[1],
+        by_day=[
+            SearchDay(day=row["keys"][0], clicks=row["clicks"], impressions=row["impressions"])
+            for row in days
+        ],
+        by_kind=_by_kind(addresses),
+        clicks=sum(row["clicks"] for row in days),
+        impressions=sum(row["impressions"] for row in days),
+        queries=_top(searches),
+        pages=_top(addresses),
     )
 
 
@@ -118,19 +151,26 @@ def bing_rows(found: list[dict[str, Any]], since: datetime) -> list[SearchRow]:
 async def bing_report(
     client: httpx.AsyncClient, key: str, site_url: str, now: datetime
 ) -> SearchEngine:
-    async def rows(method: str) -> list[SearchRow]:
+    async def read(method: str) -> list[dict[str, Any]]:
         response = await client.get(
             f"{BING}/{method}",
             params={"apikey": key, "siteUrl": f"{site_url.rstrip('/')}/"},
             timeout=TIMEOUT_SECONDS,
         )
         response.raise_for_status()
-        return bing_rows(response.json()["d"] or [], now - timedelta(days=DAYS))
+        found: list[dict[str, Any]] = response.json()["d"] or []
+        return found
 
     # GetPageStats answers in the same form, with the page's address as its Query.
-    queries, pages = await asyncio.gather(rows("GetQueryStats"), rows("GetPageStats"))
+    searches, addresses, crawls = await asyncio.gather(
+        read("GetQueryStats"), read("GetPageStats"), read("GetCrawlStats")
+    )
+    since = now - timedelta(days=DAYS)
+    queries, pages = bing_rows(searches, since), bing_rows(addresses, since)
     return SearchEngine(
         connected=True,
+        in_index=crawls[-1]["InIndex"] if crawls else None,
+        by_kind=_by_kind(pages),
         clicks=sum(row.clicks for row in queries),
         impressions=sum(row.impressions for row in queries),
         queries=_top(queries),

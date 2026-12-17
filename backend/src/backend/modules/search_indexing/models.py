@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import DateTime, Index, String
+from sqlalchemy import Date, DateTime, Index, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.db.base import Base
@@ -35,3 +35,24 @@ class IndexNowSubmission(Base):
     action: Mapped[str] = mapped_column(String(20))
     content_hash: Mapped[str | None] = mapped_column(String(64), default=None)
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SearchPage(Base):
+    """One page in the sitemaps, and what Google last said about it. Google gives no count
+    of indexed pages, so each page is asked about in turn."""
+
+    __tablename__ = "search_pages"
+
+    url: Mapped[str] = mapped_column(String(500), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    # False once the page has left the sitemaps; it no longer counts then.
+    listed: Mapped[bool]
+    # None until it is checked for the first time.
+    indexed: Mapped[bool | None] = mapped_column(default=None)
+    # Google's own words, such as "Crawled - currently not indexed".
+    state: Mapped[str | None] = mapped_column(String(100), default=None)
+    last_crawled: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    # The day a check first found it indexed after one that did not. None when it was
+    # indexed already at its first check: nobody knows since when.
+    indexed_on: Mapped[date | None] = mapped_column(Date, default=None)

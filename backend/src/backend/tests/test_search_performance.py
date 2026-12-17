@@ -44,14 +44,18 @@ async def test_google_totals_include_the_searches_it_does_not_name() -> None:
     def answer(request: httpx.Request) -> httpx.Response:
         assert "/sites/sc-domain%3Arolesetu.tech/" in request.url.raw_path.decode()
         row: dict[str, object] = {"clicks": 24, "impressions": 389, "ctr": 0.06, "position": 24.2}
-        if json.loads(request.content)["dimensions"]:
-            row = {**row, "clicks": 4, "impressions": 21, "keys": ["rolesetu"]}
+        dimension = json.loads(request.content)["dimensions"][0]
+        if dimension == "date":
+            return httpx.Response(200, json={"rows": [{**row, "keys": ["2026-12-15"]}]})
+        name = "rolesetu" if dimension == "query" else f"{SITE}/jobs/view/a"
+        row = {**row, "clicks": 4, "impressions": 21, "keys": [name]}
         return httpx.Response(200, json={"rows": [row]})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
         report = await google_report(client, "token", SITE, date(2026, 12, 17))
     assert (report.clicks, report.impressions) == (24, 389)
     assert [(row.name, row.clicks) for row in report.queries] == [("rolesetu", 4)]
+    assert [(row.kind, row.impressions) for row in report.by_kind] == [("job", 21)]
 
 
 async def test_a_refusal_never_shows_the_bing_key() -> None:

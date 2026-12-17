@@ -1869,6 +1869,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/search-index': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Search Index
+     * @description How many pages Google has indexed, what is new today and why the rest are not in.
+     */
+    get: operations['read_search_index_api_v1_admin_search_index_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/search-index/pages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Search Pages
+     * @description The site's pages by address, with what Google last said about each.
+     */
+    get: operations['list_search_pages_api_v1_admin_search_index_pages_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/users': {
     parameters: {
       query?: never;
@@ -5337,6 +5377,60 @@ export interface components {
       /** Review Count */
       review_count: number;
     };
+    /** IndexKind */
+    IndexKind: {
+      /** Kind */
+      kind: string;
+      /** Pages */
+      pages: number;
+      /** Checked */
+      checked: number;
+      /** Indexed */
+      indexed: number;
+    };
+    /**
+     * IndexReason
+     * @description Why pages are not in Google, in Google's words.
+     */
+    IndexReason: {
+      /** State */
+      state: string;
+      /** Pages */
+      pages: number;
+    };
+    /** IndexSummary */
+    IndexSummary: {
+      /** Pages */
+      pages: number;
+      /** Checked */
+      checked: number;
+      /** Indexed */
+      indexed: number;
+      /** Last Checked */
+      last_checked: string | null;
+      /** Indexed Today */
+      indexed_today: number;
+      /** Sent To Google Today */
+      sent_to_google_today: number;
+      /** Sent To Bing Today */
+      sent_to_bing_today: number;
+      /** Kinds */
+      kinds: components['schemas']['IndexKind'][];
+      /** Reasons */
+      reasons: components['schemas']['IndexReason'][];
+      /** New By Day */
+      new_by_day: components['schemas']['IndexedDay'][];
+    };
+    /** IndexedDay */
+    IndexedDay: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /** Pages */
+      pages: number;
+    };
     /**
      * InstallEventsWrite
      * @description Sent without signing in: an install's steps before it is connected.
@@ -5605,6 +5699,18 @@ export interface components {
       title: components['schemas']['TitleCheck'] | null;
       /** Skills */
       skills: components['schemas']['SkillKeyword'][];
+    };
+    /**
+     * KindTotal
+     * @description One sort of page (jobs, blog posts, ...) added up.
+     */
+    KindTotal: {
+      /** Kind */
+      kind: string;
+      /** Clicks */
+      clicks: number;
+      /** Impressions */
+      impressions: number;
     };
     /** LeaderRow */
     LeaderRow: {
@@ -6192,6 +6298,13 @@ export interface components {
     Page_OrderAdminRead_: {
       /** Items */
       items: components['schemas']['OrderAdminRead'][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[SearchPageRead] */
+    Page_SearchPageRead_: {
+      /** Items */
+      items: components['schemas']['SearchPageRead'][];
       /** Next Cursor */
       next_cursor: string | null;
     };
@@ -6799,12 +6912,39 @@ export interface components {
       /** Reason */
       reason: string;
     };
+    /** SearchDay */
+    SearchDay: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /** Clicks */
+      clicks: number;
+      /** Impressions */
+      impressions: number;
+    };
     /** SearchEngine */
     SearchEngine: {
       /** Connected */
       connected: boolean;
       /** Error */
       error?: string | null;
+      /**
+       * In Index
+       * @description Pages Bing says it has indexed
+       */
+      in_index?: number | null;
+      /**
+       * By Day
+       * @default []
+       */
+      by_day: components['schemas']['SearchDay'][];
+      /**
+       * By Kind
+       * @default []
+       */
+      by_kind: components['schemas']['KindTotal'][];
       /**
        * Clicks
        * @default 0
@@ -6825,6 +6965,23 @@ export interface components {
        * @default []
        */
       pages: components['schemas']['SearchRow'][];
+    };
+    /** SearchPageRead */
+    SearchPageRead: {
+      /** Url */
+      url: string;
+      /** Kind */
+      kind: string;
+      /** Indexed */
+      indexed: boolean | null;
+      /** State */
+      state: string | null;
+      /** Last Crawled */
+      last_crawled: string | null;
+      /** Checked At */
+      checked_at: string | null;
+      /** Indexed On */
+      indexed_on: string | null;
     };
     /** SearchPerformance */
     SearchPerformance: {
@@ -10837,6 +10994,60 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['SearchPerformance'];
+        };
+      };
+    };
+  };
+  read_search_index_api_v1_admin_search_index_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['IndexSummary'];
+        };
+      };
+    };
+  };
+  list_search_pages_api_v1_admin_search_index_pages_get: {
+    parameters: {
+      query?: {
+        status?: ('indexed' | 'new' | 'not_indexed' | 'unchecked') | null;
+        kind?: string | null;
+        cursor?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Page_SearchPageRead_'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };

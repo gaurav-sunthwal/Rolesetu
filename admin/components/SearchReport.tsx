@@ -16,7 +16,7 @@ const VIEWS = [
   { value: 'pages', label: 'Pages' },
 ] as const;
 
-const SETUP = {
+export const SETUP = {
   google: 'Add GOOGLE_INDEXING_KEY to the API on Render, the same value as the GitHub secret.',
   bing: 'Add the site in Bing Webmaster Tools, then its API key to Render as BING_WEBMASTER_KEY.',
 };
@@ -24,22 +24,27 @@ const SETUP = {
 const n = (value: number) => value.toLocaleString('en-IN');
 const nearPageOne = (position: number) => position > 10 && position <= 20;
 
-/** What people search for when Google or Bing shows the site, and how high it ranks. */
-export function SearchReport() {
-  const [engine, setEngine] = useState<'google' | 'bing'>('google');
-  const [view, setView] = useState<'queries' | 'pages'>('queries');
-  const report = useQuery({
+/** Read live from Google and Bing, so it is not asked for again on every visit. */
+export function useSearchPerformance() {
+  return useQuery({
     queryKey: ['admin', 'search-performance'],
     queryFn: () => api<SearchPerformance>('/admin/search-performance'),
     staleTime: 10 * 60_000,
   });
+}
+
+/** What people search for when Google or Bing shows the site, and how high it ranks. */
+export function SearchReport() {
+  const [engine, setEngine] = useState<'google' | 'bing'>('google');
+  const [view, setView] = useState<'queries' | 'pages'>('queries');
+  const report = useSearchPerformance();
   const side = report.data?.[engine];
   const rows = side?.[view] ?? [];
 
   return (
     <Card className="p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-ink text-[15px] font-medium">Search results · last 28 days</h2>
+        <h2 className="text-ink text-[15px] font-medium">Top searches and pages · last 28 days</h2>
         <div className="flex flex-wrap gap-2">
           <Tabs tabs={ENGINES} value={engine} onChange={setEngine} label="Search engine" />
           <Tabs tabs={VIEWS} value={view} onChange={setView} label="Searches or pages" />

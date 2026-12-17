@@ -70,7 +70,7 @@ def sitemaps_in(robots: str) -> list[str]:
     return re.findall(r"(?im)^sitemap:\s*(\S+)", robots)
 
 
-async def _read(client: httpx.AsyncClient, url: str) -> str:
+async def read(client: httpx.AsyncClient, url: str) -> str:
     response = await client.get(url, timeout=_SITE_TIMEOUT_SECONDS)
     response.raise_for_status()
     return response.text
@@ -171,7 +171,7 @@ async def notify_indexnow() -> None:
         return
     async with httpx.AsyncClient() as client:
         # A failed read raises: an empty list would call every page gone.
-        site = site_pages(await _read(client, f"{settings.site_url.rstrip('/')}/sitemap.xml"))
+        site = site_pages(await read(client, f"{settings.site_url.rstrip('/')}/sitemap.xml"))
     jobs = await _current_pages(settings.site_url)
     sessions = get_sessionmaker()
     async with sessions() as db:
@@ -225,7 +225,7 @@ async def submit_sitemaps() -> None:
         google.access_token, settings.google_indexing_key, google.SEARCH_CONSOLE_SCOPE
     )
     async with httpx.AsyncClient() as client:
-        robots = await _read(client, f"{settings.site_url.rstrip('/')}/robots.txt")
+        robots = await read(client, f"{settings.site_url.rstrip('/')}/robots.txt")
         sitemaps = sitemaps_in(robots)
         await google.submit_sitemaps(client, token, settings.site_url, sitemaps)
     logger.info("google sitemaps submitted=%d", len(sitemaps))
