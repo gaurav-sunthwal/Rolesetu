@@ -8,6 +8,7 @@ database whether the version moved.
 """
 
 import asyncio
+import math
 import time
 import uuid
 from collections.abc import Iterable
@@ -70,7 +71,9 @@ _held: Collection | None = None
 # reading every market page) costs one query, not one each. Writes on this server
 # reset it, so its own changes show at once; another server's show within this long.
 _RECHECK_SECONDS = 60.0
-_checked_at = 0.0
+# Not 0: the clock counts from the machine's start, so 0 is recent on one just started.
+_NEVER = -math.inf
+_checked_at = _NEVER
 # One reload at a time: requests arriving while it runs wait for it, instead of
 # each reading every job and holding a connection meanwhile.
 _reload = asyncio.Lock()
@@ -188,7 +191,7 @@ async def _read(db: AsyncSession) -> Collection:
 
 async def _bump(db: AsyncSession) -> None:
     global _checked_at
-    _checked_at = 0.0
+    _checked_at = _NEVER
     await db.execute(
         update(CareerCollector)
         .where(CareerCollector.id == _COLLECTOR_ID)

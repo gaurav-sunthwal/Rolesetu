@@ -5,6 +5,7 @@ import asyncio
 import uuid
 from collections.abc import AsyncGenerator
 from datetime import date, timedelta
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -228,6 +229,8 @@ async def test_a_burst_of_requests_reads_the_collection_once(
 
     monkeypatch.setattr(store, "_read", read)
     monkeypatch.setattr(store, "_held", None)
+    # A machine that started 30 seconds ago, as CI's and a restarted server's are.
+    monkeypatch.setattr(store, "time", SimpleNamespace(monotonic=lambda: 30.0))
     collections = await asyncio.gather(*(store.current(None) for _ in range(20)))  # type: ignore[arg-type]
     assert reads == 1 and all(c is collections[0] for c in collections)
     await store._bump(AsyncMock())  # a write on this server is seen at once
