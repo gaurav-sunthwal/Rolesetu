@@ -5,6 +5,7 @@
  * dev server opens its page, so it can be reviewed before it is published.
  */
 
+import { ATS_GUIDES } from '@/content/ats-guides';
 import { ATS_CHECKER_PATH } from '@/content/marketing';
 
 /** Text may link to a page on this site with "[label](/path)". */
@@ -30,14 +31,15 @@ export const BLOG_PATH = '/blog';
 const DAY = '2026-12-08';
 
 const POSTS: BlogPost[] = [
+  ...ATS_GUIDES,
   {
     slug: 'how-to-get-past-ats-resume-screening',
     title: 'How to get your resume past ATS screening (without tricks)',
     description:
       'What an applicant tracking system really does with your resume, and the plain fixes that make it readable and easy to find for Indian tech jobs.',
-    published: DAY,
-    updated: DAY,
-    draft: true,
+    published: '2026-12-17',
+    updated: '2026-12-17',
+    draft: false,
     blocks: [
       {
         type: 'p',
@@ -86,9 +88,9 @@ const POSTS: BlogPost[] = [
       {
         type: 'p',
         text:
-          'Paste your resume and any job description into the [free ATS resume checker](' +
+          'The [free ATS resume checker](' +
           ATS_CHECKER_PATH +
-          ') to see which of the job’s skills your resume shows and which are missing. Then find jobs straight from company careers sites on the [Rolesetu jobs page](/jobs).',
+          ') shows how your resume reads and which lines to fix. To compare it with one job, use the [match score](/features/job-match-score), which marks each skill the job asks for as strong, partial or missing. Then find jobs straight from company careers sites on the [Rolesetu jobs page](/jobs).',
       },
     ],
   },
@@ -97,9 +99,9 @@ const POSTS: BlogPost[] = [
     title: 'How to write a fresher resume when you have no work experience',
     description:
       'A one-page resume plan for Indian freshers: what to put first, how to turn projects into experience, and what to leave out.',
-    published: DAY,
-    updated: DAY,
-    draft: true,
+    published: '2026-12-17',
+    updated: '2026-12-17',
+    draft: false,
     blocks: [
       {
         type: 'p',
@@ -302,9 +304,9 @@ const POSTS: BlogPost[] = [
     title: 'What is a good ATS score? Why ATS checkers give different numbers',
     description:
       'How ATS resume checkers score a resume, what score to aim for, why two checkers disagree, and the fixes that raise your ATS score the most.',
-    published: '2026-12-09',
-    updated: '2026-12-09',
-    draft: true,
+    published: '2026-12-17',
+    updated: '2026-12-17',
+    draft: false,
     blocks: [
       {
         type: 'p',
@@ -355,6 +357,17 @@ const POSTS: BlogPost[] = [
     ],
   },
 ];
+
+// Posts about ATS from before the guides had a file of their own.
+const OLDER_ATS_POSTS = ['how-to-get-past-ats-resume-screening', 'what-is-a-good-ats-score'];
+
+/** The ATS posts the checker page links to. A local dev server lists drafts too. */
+export function atsPosts(): BlogPost[] {
+  const slugs = new Set([...OLDER_ATS_POSTS, ...ATS_GUIDES.map((post) => post.slug)]);
+  return POSTS.filter(
+    (post) => slugs.has(post.slug) && (!post.draft || process.env.NODE_ENV === 'development'),
+  );
+}
 
 export function publishedPosts(): BlogPost[] {
   return POSTS.filter((post) => !post.draft).sort((a, b) => b.published.localeCompare(a.published));

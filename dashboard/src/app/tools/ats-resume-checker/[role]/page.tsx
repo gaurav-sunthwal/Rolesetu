@@ -79,7 +79,7 @@ function faqs(market: JobMarket, page: NonNullable<ReturnType<typeof describe>>)
     {
       question: `Is this ${role.name} ATS resume checker free?`,
       answer:
-        'Yes. Paste your resume or upload a PDF: 5 checks a day without signing in, nothing stored. You get a score out of 100, every check it passed and the exact lines to fix.',
+        'Yes. Paste your resume or upload a PDF: 5 checks a day without signing in. We keep a copy to improve the checker. You get a score out of 100, every check it passed and the exact lines to fix.',
     },
   ];
 }

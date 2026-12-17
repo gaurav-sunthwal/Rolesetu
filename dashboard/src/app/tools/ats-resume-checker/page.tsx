@@ -6,7 +6,9 @@ import { Display } from '@/components/brand/primitives';
 import { FaqList } from '@/components/landing/faq';
 import { GUTTER, PublicPage } from '@/components/landing/public-page';
 import { faqData } from '@/components/landing/structured-data';
-import { ATS_CHECKER_PATH, atsRolePath, type Faq, featurePath } from '@/content/marketing';
+import { ATS_CHECKS, ATS_FAQS, SCORE_BANDS } from '@/content/ats-checker';
+import { atsPosts, postPath } from '@/content/blog';
+import { ATS_CHECKER_PATH, atsRolePath, featurePath } from '@/content/marketing';
 import { AnnotatedResume } from '@/features/ats-check/components/annotated-resume';
 import { AtsForm } from '@/features/ats-check/components/ats-checker';
 import { LinkGrid } from '@/features/job-market/components';
@@ -15,35 +17,9 @@ import { absoluteUrl, SITE } from '@/lib/site';
 
 const TITLE = 'Free ATS score checker: check your resume’s ATS score in seconds';
 const DESCRIPTION =
-  'Check your resume’s ATS score free: a score out of 100 from 14 checks, the exact lines to fix and the skills an ATS will find. A free ATS resume checker, no sign-in, nothing stored.';
+  'Check your resume’s ATS score free: a score out of 100 from 14 checks, the exact lines to fix and the skills an ATS will find. A free ATS resume checker, no sign-in.';
 
 // What the checker looks at, with the points each group is worth (backend ats_check.service).
-const CHECKS = [
-  [
-    'Impact',
-    35,
-    'Bullets that open with an action, carry a number, vary their verbs and describe results, not duties.',
-  ],
-  [
-    'Brevity',
-    20,
-    'Bullets under 25 words, 2 to 6 per role, and 400 to 800 words in all, about one page.',
-  ],
-  ['Style', 15, 'No clichés like “team player”, no “I” or “my”, no filler like “various”.'],
-  [
-    'ATS essentials',
-    20,
-    'Email, phone and LinkedIn as plain text, standard section headings, and dates on every role.',
-  ],
-  ['Skills', 10, 'Skills an ATS can find, named inside your bullets, not only in a skills list.'],
-] as const;
-
-const SCORE_BANDS = [
-  ['80–100', 'Ready to send', 'Reads cleanly and most bullets show measured results.'],
-  ['60–79', 'A few fixes away', 'It will be read, but weak or unmeasured lines hold it back.'],
-  ['0–59', 'Needs work', 'Fix the failed checks before you apply anywhere.'],
-] as const;
-
 const FRIENDLY = [
   [
     'One column, no tables or text boxes',
@@ -70,49 +46,6 @@ const FRIENDLY = [
     'Recruiters search for tools by name. A skill named in a bullet about real work counts for more than one in a list.',
   ],
 ] as const;
-
-const FAQS: Faq[] = [
-  {
-    question: 'What is an ATS resume checker or ATS score checker?',
-    answer:
-      'An applicant tracking system (ATS) is the software companies use to collect, read and search applications. This checker reads your resume the way an ATS does and scores how well it will be parsed and found, with the exact lines to fix.',
-  },
-  {
-    question: 'How is my ATS score calculated?',
-    answer:
-      'Your resume goes through 14 checks in five groups worth 100 points: impact (35), brevity (20), style (15), ATS essentials (20) and skills (10). Most points are earned line by line, so a resume only scores high when most of its bullets are strong. A resume with few bullets can earn only part of the line-by-line points. Every point lost names the line that cost it.',
-  },
-  {
-    question: 'What is a good ATS score?',
-    answer:
-      '80 or more is ready to send. Between 60 and 79 a few fixes will help recruiters find and rank it. Under 60, fix the failed checks before you apply. The scoring is strict on purpose, so reaching 80 takes strong bullets throughout.',
-  },
-  {
-    question: 'Why is my score different from other ATS checkers?',
-    answer:
-      'Every checker weighs things differently, and there is no single official ATS score. This one is strict on purpose: most points are earned bullet by bullet, so a resume with the right headings but weak, unmeasured bullets scores low. It also shows the points behind every check, so you can see exactly why you got your number.',
-  },
-  {
-    question: 'Can an ATS read a PDF resume?',
-    answer:
-      'Yes, if the PDF holds real text. A PDF exported from Word or Google Docs reads fine. A scan or a photo of a resume has no text in it, so an ATS sees almost nothing. If this checker finds too little text in your PDF, an ATS will too.',
-  },
-  {
-    question: 'How do I improve my ATS score?',
-    answer:
-      'Start with the checks worth the most points: open each bullet with an action verb, add a number to every bullet that can carry one, and rewrite "Responsible for" lines as what you achieved. The Rolesetu resume editor can make the wording fixes for you in your own PDF, and asks you for the numbers instead of inventing them.',
-  },
-  {
-    question: 'Does this check my resume against a job description?',
-    answer:
-      'No, this checker scores your resume on its own, so you can run it before you have a job in mind. To see how well your resume matches a specific job, with the keywords it is missing, use the Rolesetu job match score: it is free with an account.',
-  },
-  {
-    question: 'Is it free?',
-    answer:
-      'Yes, with no sign-in: 5 checks a day, and 5 a day with a free account. Pro (₹199 for 30 days) gives 50 a day. A free Rolesetu account adds a match score for every job you open, a resume tailored to each one, and fresh jobs matched to your resume daily.',
-  },
-];
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -141,7 +74,7 @@ export default function Page() {
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
           isPartOf: { '@id': `${SITE.url}/#website` },
         },
-        faqData(FAQS),
+        faqData(ATS_FAQS),
       ]}
     >
       <section className={`${GUTTER} pt-8 pb-16`}>
@@ -207,7 +140,7 @@ export default function Page() {
           Fourteen checks in five groups. The score is their sum, so every point is explained.
         </p>
         <ol className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-          {CHECKS.map(([name, points, why]) => (
+          {ATS_CHECKS.map(([name, points, why]) => (
             <li key={name} className="flex gap-4">
               <span className="text-muted-foreground w-8 shrink-0 font-mono text-sm tabular-nums">
                 {points}
@@ -268,6 +201,8 @@ export default function Page() {
         <RoleCheckers />
       </Suspense>
 
+      <Guides />
+
       <section
         className={`${GUTTER} border-t border-dashed pt-16 pb-20 sm:pb-24`}
         aria-labelledby="ats-faq-title"
@@ -275,9 +210,37 @@ export default function Page() {
         <h2 id="ats-faq-title" className="mb-6 text-2xl font-medium tracking-tight">
           Questions about ATS resume scores
         </h2>
-        <FaqList faqs={FAQS} />
+        <FaqList faqs={ATS_FAQS} />
       </section>
     </PublicPage>
+  );
+}
+
+/** The ATS guides, once any are published. */
+function Guides() {
+  const posts = atsPosts();
+  if (!posts.length) return null;
+  return (
+    <section
+      className={`${GUTTER} border-t border-dashed py-16`}
+      aria-labelledby="ats-guides-title"
+    >
+      <h2 id="ats-guides-title" className="mb-8 text-2xl font-medium tracking-tight">
+        ATS questions, answered
+      </h2>
+      <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
+        {posts.map((post) => (
+          <li key={post.slug}>
+            <Link
+              href={postPath(post.slug)}
+              className="text-primary underline-offset-4 hover:underline"
+            >
+              {post.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

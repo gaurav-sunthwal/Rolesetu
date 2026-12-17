@@ -56,7 +56,7 @@ class Notice:
 # pages alone). Bump a page's version when its content changes, to resend it.
 SITE_PAGES = {
     "/": "2026-12-09",
-    "/tools/ats-resume-checker": "2026-12-09",
+    "/tools/ats-resume-checker": "2026-12-17",
     "/features": "2026-12-09",
     "/features/resume-editor": "2026-12-09",
     "/features/resume-keyword-match": "2026-12-09.2",
@@ -65,6 +65,28 @@ SITE_PAGES = {
     "/features/autofill-job-applications": "2026-12-09.2",
     "/jobs-for-freshers": "2026-12-09",
     "/faq": "2026-12-09",
+    "/blog": "2026-12-17",
+    "/blog/resume-layouts-ats-test": "2026-12-17",
+    "/blog/does-ats-reject-resumes-automatically": "2026-12-17",
+    "/blog/what-is-an-ats-and-what-recruiters-see": "2026-12-17",
+    "/blog/ats-resume-pdf-or-word": "2026-12-17",
+    "/blog/is-canva-resume-ats-friendly": "2026-12-17",
+    "/blog/latex-overleaf-resume-ats": "2026-12-17",
+    "/blog/ats-friendly-resume-format": "2026-12-17",
+    "/blog/ats-keywords-from-job-description": "2026-12-17",
+    "/blog/ats-resume-skills-section": "2026-12-17",
+    "/blog/hidden-white-text-keywords-resume": "2026-12-17",
+    "/blog/chatgpt-ats-resume": "2026-12-17",
+    "/blog/high-ats-score-no-interviews": "2026-12-17",
+    "/blog/resume-autofill-wrong-details": "2026-12-17",
+    "/blog/ats-resume-photo-personal-details-india": "2026-12-17",
+    "/blog/ats-job-titles-abbreviations": "2026-12-17",
+    "/blog/one-page-or-two-page-resume-ats": "2026-12-17",
+    "/blog/ats-score-kaise-check-kare": "2026-12-17",
+    "/blog/how-to-choose-an-ats-checker": "2026-12-17",
+    "/blog/how-to-get-past-ats-resume-screening": "2026-12-17",
+    "/blog/what-is-a-good-ats-score": "2026-12-17",
+    "/blog/resume-for-freshers-with-no-experience": "2026-12-17",
 }
 
 

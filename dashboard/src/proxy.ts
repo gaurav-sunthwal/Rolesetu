@@ -59,6 +59,7 @@ export const config = {
     '/',
     '/llms.txt',
     '/llms-full.txt',
+    '/llms/:path*',
     '/faq',
     '/features/:path*',
     '/privacy',
