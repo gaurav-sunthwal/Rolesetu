@@ -169,6 +169,8 @@ class Settings(BaseSettings):
     # IndexNow (Bing, Yandex, Seznam, Naver). Public, not a secret: the site serves it as
     # /<key>.txt from dashboard/public, so changing it means renaming that file. Empty: off.
     indexnow_key: str = "a108cef8870377e89cbf7a04ead49125"
+    # Bing Webmaster Tools, Settings -> API access. For the search report in the admin panel.
+    bing_webmaster_key: str | None = None
     social_timeout_seconds: float = 20.0
     # Sending a reel's file to YouTube takes longer than an ordinary request.
     social_upload_timeout_seconds: float = 180.0

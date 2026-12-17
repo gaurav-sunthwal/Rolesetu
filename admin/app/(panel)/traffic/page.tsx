@@ -15,6 +15,7 @@ import {
 
 import { AiCrawlers } from '@/components/AiCrawlers';
 import { BarList, INK, SplitBar } from '@/components/charts';
+import { SearchReport } from '@/components/SearchReport';
 import { SignupSources } from '@/components/SignupSources';
 import {
   Card,
@@ -489,6 +490,7 @@ function Traffic() {
         </>
       )}
 
+      <SearchReport />
       <AiCrawlers />
       <SignupSources />
     </div>

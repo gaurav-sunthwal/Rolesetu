@@ -1849,6 +1849,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/search-performance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Search Performance
+     * @description Searches and pages people find the site with in Google and Bing, last four weeks.
+     */
+    get: operations['read_search_performance_api_v1_admin_search_performance_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/users': {
     parameters: {
       query?: never;
@@ -6779,6 +6799,54 @@ export interface components {
       /** Reason */
       reason: string;
     };
+    /** SearchEngine */
+    SearchEngine: {
+      /** Connected */
+      connected: boolean;
+      /** Error */
+      error?: string | null;
+      /**
+       * Clicks
+       * @default 0
+       */
+      clicks: number;
+      /**
+       * Impressions
+       * @default 0
+       */
+      impressions: number;
+      /**
+       * Queries
+       * @default []
+       */
+      queries: components['schemas']['SearchRow'][];
+      /**
+       * Pages
+       * @default []
+       */
+      pages: components['schemas']['SearchRow'][];
+    };
+    /** SearchPerformance */
+    SearchPerformance: {
+      /** Days */
+      days: number;
+      google: components['schemas']['SearchEngine'];
+      bing: components['schemas']['SearchEngine'];
+    };
+    /**
+     * SearchRow
+     * @description One search, or one page, and how it did.
+     */
+    SearchRow: {
+      /** Name */
+      name: string;
+      /** Clicks */
+      clicks: number;
+      /** Impressions */
+      impressions: number;
+      /** Position */
+      position: number;
+    };
     /** SenderConnect */
     SenderConnect: {
       /** Code */
@@ -10749,6 +10817,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_search_performance_api_v1_admin_search_performance_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SearchPerformance'];
         };
       };
     };

@@ -10,6 +10,7 @@ export type TrafficReport = Schemas['TrafficReport'];
 export type FeatureReport = Schemas['FeatureReport'];
 export type AtsContact = Schemas['AtsContact'];
 export type CrawlerTraffic = Schemas['CrawlerTraffic'];
+export type SearchPerformance = Schemas['SearchPerformance'];
 export type DailyActivity = Schemas['DailyActivity'];
 export type UserRow = Schemas['AdminUserRow'];
 export type UserPage = Schemas['Page_AdminUserRow_'];

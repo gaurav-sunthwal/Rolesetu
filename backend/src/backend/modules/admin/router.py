@@ -57,6 +57,7 @@ from backend.modules.ext_events import repository as events_repo
 from backend.modules.ext_events.schemas import ExtAnalytics, ExtEventRead, ExtEventStats
 from backend.modules.ext_installs import repository as installs_repo
 from backend.modules.ext_installs.schemas import InstallStats
+from backend.modules.search_indexing.performance import SearchPerformance, search_performance
 from backend.modules.throttle import admin as throttle_admin
 from backend.modules.throttle.admin import SuspendWrite, SuspensionRead, UnusualActivity
 
@@ -151,6 +152,12 @@ async def read_crawler_traffic(
 ) -> CrawlerTraffic:
     """How often AI and search crawlers fetched llms.txt and the other public pages."""
     return await service.crawler_traffic(db, days=days)
+
+
+@router.get("/search-performance", response_model=SearchPerformance)
+async def read_search_performance(_: Admin = Depends(get_admin)) -> SearchPerformance:
+    """Searches and pages people find the site with in Google and Bing, last four weeks."""
+    return await search_performance()
 
 
 @router.get("/users", response_model=Page[AdminUserRow])
