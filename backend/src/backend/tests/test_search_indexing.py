@@ -18,6 +18,7 @@ from backend.modules.search_indexing.service import (
     Page,
     pages_of,
     plan,
+    read,
     site_pages,
     sitemaps_in,
 )
@@ -107,6 +108,7 @@ async def _publish(*responses: httpx.Response) -> tuple[str | None, int]:
 @pytest.fixture(autouse=True)
 def _no_waiting_between_retries(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(google_api.publish.retry, "wait", wait_none())  # type: ignore[attr-defined]
+    monkeypatch.setattr(read.retry, "wait", wait_none())  # type: ignore[attr-defined]
     monkeypatch.setattr(indexnow.submit.retry, "wait", wait_none())  # type: ignore[attr-defined]
 
 
@@ -207,3 +209,10 @@ async def test_sitemaps_go_to_the_sites_domain_property() -> None:
 async def test_a_refused_sitemap_is_an_error() -> None:
     with pytest.raises(google_api.NotAllowed):
         await _submit_sitemaps(403)
+
+
+async def test_a_sitemap_is_asked_for_again_while_the_site_wakes_up() -> None:
+    answers = iter([httpx.Response(500), httpx.Response(200, text="<urlset/>")])
+    transport = httpx.MockTransport(lambda _: next(answers))
+    async with httpx.AsyncClient(transport=transport) as client:
+        assert await read(client, f"{SITE}/sitemap.xml") == "<urlset/>"

@@ -14,7 +14,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The data underneath stays cached (getJobMarket), so this is cheap.
   await connection();
   const market = await getJobMarket();
-  const marketUpdated = market?.collected_at ?? SITE.updated;
+  // A 5xx makes a crawler keep the list it has and come back; a list without the job
+  // market pages would tell it they are gone, each time the API restarts.
+  if (!market) throw new Error('The job market API could not be reached');
+  const marketUpdated = market.collected_at ?? SITE.updated;
   const posts = publishedPosts();
   const months = await getTrendMonths();
   const blogUpdated = [posts[0]?.updated, months[0] && publishedOn(months[0].month)]
@@ -42,13 +45,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
-    ...(market && !market.stale ? ['/jobs', '/jobs-for-freshers', '/skills'] : []).map((path) => ({
+    ...(!market.stale ? ['/jobs', '/jobs-for-freshers', '/skills'] : []).map((path) => ({
       url: absoluteUrl(path),
       lastModified: marketUpdated,
       changeFrequency: 'daily' as const,
       priority: 0.7,
     })),
-    ...(market ? marketPages(market) : [])
+    ...marketPages(market)
       .filter((page) => page.indexable)
       .map((page) => ({
         url: absoluteUrl(page.path),

@@ -19,6 +19,7 @@ import httpx
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from tenacity import retry, retry_if_exception_type, stop_after_delay, wait_fixed
 
 from backend.core.config import get_settings
 from backend.db.session import get_sessionmaker
@@ -70,6 +71,13 @@ def sitemaps_in(robots: str) -> list[str]:
     return re.findall(r"(?im)^sitemap:\s*(\S+)", robots)
 
 
+# The site answers 5xx while the API behind it wakes up or restarts, which takes minutes.
+@retry(
+    retry=retry_if_exception_type(httpx.HTTPError),
+    stop=stop_after_delay(timedelta(minutes=12)),
+    wait=wait_fixed(30),
+    reraise=True,
+)
 async def read(client: httpx.AsyncClient, url: str) -> str:
     response = await client.get(url, timeout=_SITE_TIMEOUT_SECONDS)
     response.raise_for_status()

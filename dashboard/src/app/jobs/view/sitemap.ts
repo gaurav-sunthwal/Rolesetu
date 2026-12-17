@@ -23,7 +23,9 @@ export default async function sitemap(props: {
   // Per request, like /sitemap.xml: a static file would keep a failed build's empty list.
   await connection();
   const [market, links] = await Promise.all([getJobMarket(), getJobLinks()]);
-  if (!market || market.stale) return [];
+  if (market?.stale) return [];
+  // Like /sitemap.xml: a 5xx keeps the crawler's last list, an empty one would drop every job.
+  if (!market || !links.length) throw new Error('The job market API could not be reached');
   return links.slice(id * JOBS_PER_SITEMAP, (id + 1) * JOBS_PER_SITEMAP).map((link) => ({
     url: absoluteUrl(jobPath(link)),
     lastModified: link.posted_on,
