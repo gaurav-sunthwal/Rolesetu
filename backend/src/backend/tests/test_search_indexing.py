@@ -19,6 +19,7 @@ from backend.modules.search_indexing.service import (
     pages_of,
     plan,
     site_pages,
+    sitemaps_in,
 )
 
 SITE = "https://rolesetu.tech"
@@ -160,11 +161,52 @@ async def test_indexnow_tries_again_when_busy_and_stops_when_refused() -> None:
         await _submit(httpx.Response(403, text="key not valid"))
 
 
-def test_site_pages_are_resent_only_when_their_version_changes() -> None:
-    pages = site_pages(SITE + "/")
-    assert f"{SITE}/tools/ats-resume-checker" in {page.url for page in pages}
+def _sitemap(blog_day: str) -> str:
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>{SITE}/</loc><lastmod>2026-12-01</lastmod></url>
+<url><loc>{SITE}/blog/a</loc><lastmod>{blog_day}</lastmod></url>
+</urlset>"""
+
+
+def test_site_pages_come_from_the_sitemap_and_are_resent_when_their_date_changes() -> None:
+    pages = site_pages(_sitemap("2026-12-01"))
+    assert [page.url for page in pages] == [f"{SITE}/", f"{SITE}/blog/a"]
     known = {page.url: Known(UPDATED, page.content_hash) for page in pages}
     assert plan(pages, known, budget=200) == ([], 0)
-    bumped = [Page(pages[0].url, "2099-01-01"), *pages[1:]]
-    notices, _ = plan(bumped, known, budget=200)
-    assert [notice.url for notice in notices] == [pages[0].url]
+    notices, _ = plan(site_pages(_sitemap("2026-12-17")), known, budget=200)
+    assert [notice.url for notice in notices] == [f"{SITE}/blog/a"]
+
+
+def test_sitemaps_are_read_from_robots() -> None:
+    robots = f"User-Agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/b.xml\n"
+    assert sitemaps_in(robots) == [f"{SITE}/sitemap.xml", f"{SITE}/b.xml"]
+
+
+async def _submit_sitemaps(*sites: dict[str, str]) -> list[str]:
+    put: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(200, json={"siteEntry": list(sites)})
+        put.append(request.url.raw_path.decode())
+        return httpx.Response(204)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
+        await google_api.submit_sitemaps(client, "token", SITE, [f"{SITE}/sitemap.xml"])
+    return put
+
+
+async def test_sitemaps_go_to_our_property_only() -> None:
+    assert await _submit_sitemaps(
+        {"siteUrl": "sc-domain:rolesetu.tech", "permissionLevel": "siteOwner"},
+        {"siteUrl": "https://other.example/", "permissionLevel": "siteOwner"},
+    ) == [
+        "/webmasters/v3/sites/sc-domain%3Arolesetu.tech/sitemaps/"
+        "https%3A%2F%2Frolesetu.tech%2Fsitemap.xml"
+    ]
+
+
+async def test_an_account_without_our_property_is_an_error() -> None:
+    with pytest.raises(google_api.NotAllowed):
+        await _submit_sitemaps()

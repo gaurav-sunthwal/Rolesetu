@@ -40,7 +40,7 @@ jobs:
     env:
       # Keeps SQL out of the log.
       DEBUG: "false"
-      # Tells Google about new and removed job pages after the run; skipped when unset.
+      # Tells Google about job pages and the sitemaps; skipped when unset.
       GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
     steps:
       # The app needs postgresql+asyncpg://...?ssl=require; the backup secret is in
@@ -84,6 +84,12 @@ jobs:
       # Exits non-zero when the run fails, so GitHub emails you about it.
       - name: Collect jobs
         run: uv run python -m backend.modules.career_jobs.run_once
+
+      # Gives Google the sitemaps and Bing every new or changed page, blog posts too.
+      # Runs even when the collection was not due or failed.
+      - name: Tell search engines
+        if: ${{ !cancelled() }}
+        run: uv run python -m backend.modules.search_indexing.run_once
 
       # Ranks today's jobs for everyone who opened Fresh jobs in the last 14 days, so
       # the page opens with their list ready. Runs even when the collection was not due.

@@ -10,8 +10,10 @@ run can be repeated safely. Whatever does not fit today's quota goes next run.
 import asyncio
 import hashlib
 import logging
+import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from xml.etree import ElementTree
 
 import httpx
 from sqlalchemy import func, select
@@ -31,6 +33,7 @@ logger = logging.getLogger(__name__)
 UPDATED = "URL_UPDATED"
 DELETED = "URL_DELETED"
 _QUOTA_WINDOW = timedelta(hours=24)
+_SITE_TIMEOUT_SECONDS = 60.0
 
 
 @dataclass(frozen=True)
@@ -52,47 +55,25 @@ class Notice:
     content_hash: str | None
 
 
-# Pages besides the jobs, for IndexNow only (Google's Indexing API takes job
-# pages alone). Bump a page's version when its content changes, to resend it.
-SITE_PAGES = {
-    "/": "2026-12-09",
-    "/tools/ats-resume-checker": "2026-12-17",
-    "/features": "2026-12-09",
-    "/features/resume-editor": "2026-12-09",
-    "/features/resume-keyword-match": "2026-12-09.2",
-    "/features/job-match-score": "2026-12-09.2",
-    "/features/fresh-jobs": "2026-12-09.2",
-    "/features/autofill-job-applications": "2026-12-09.2",
-    "/jobs-for-freshers": "2026-12-09",
-    "/faq": "2026-12-09",
-    "/blog": "2026-12-17",
-    "/blog/resume-layouts-ats-test": "2026-12-17",
-    "/blog/does-ats-reject-resumes-automatically": "2026-12-17",
-    "/blog/what-is-an-ats-and-what-recruiters-see": "2026-12-17",
-    "/blog/ats-resume-pdf-or-word": "2026-12-17",
-    "/blog/is-canva-resume-ats-friendly": "2026-12-17",
-    "/blog/latex-overleaf-resume-ats": "2026-12-17",
-    "/blog/ats-friendly-resume-format": "2026-12-17",
-    "/blog/ats-keywords-from-job-description": "2026-12-17",
-    "/blog/ats-resume-skills-section": "2026-12-17",
-    "/blog/hidden-white-text-keywords-resume": "2026-12-17",
-    "/blog/chatgpt-ats-resume": "2026-12-17",
-    "/blog/high-ats-score-no-interviews": "2026-12-17",
-    "/blog/resume-autofill-wrong-details": "2026-12-17",
-    "/blog/ats-resume-photo-personal-details-india": "2026-12-17",
-    "/blog/ats-job-titles-abbreviations": "2026-12-17",
-    "/blog/one-page-or-two-page-resume-ats": "2026-12-17",
-    "/blog/ats-score-kaise-check-kare": "2026-12-17",
-    "/blog/how-to-choose-an-ats-checker": "2026-12-17",
-    "/blog/how-to-get-past-ats-resume-screening": "2026-12-17",
-    "/blog/what-is-a-good-ats-score": "2026-12-17",
-    "/blog/resume-for-freshers-with-no-experience": "2026-12-17",
-}
+def site_pages(sitemap: str) -> list[Page]:
+    """The pages in the website's own sitemap, so a new page needs no list kept here.
+    Each is sent again when its last-modified date changes."""
+    root = ElementTree.fromstring(sitemap)
+    return [
+        Page(entry.findtext("{*}loc", ""), entry.findtext("{*}lastmod", ""))
+        for entry in root.iterfind("{*}url")
+    ]
 
 
-def site_pages(site_url: str) -> list[Page]:
-    root = site_url.rstrip("/")
-    return [Page(f"{root}{path}", version) for path, version in SITE_PAGES.items()]
+def sitemaps_in(robots: str) -> list[str]:
+    """The sitemap addresses robots.txt names."""
+    return re.findall(r"(?im)^sitemap:\s*(\S+)", robots)
+
+
+async def _read(client: httpx.AsyncClient, url: str) -> str:
+    response = await client.get(url, timeout=_SITE_TIMEOUT_SECONDS)
+    response.raise_for_status()
+    return response.text
 
 
 def job_url(site_url: str, entry: Entry) -> str:
@@ -188,7 +169,9 @@ async def notify_indexnow() -> None:
     settings = get_settings()
     if not settings.indexnow_key:
         return
-    site = site_pages(settings.site_url)
+    async with httpx.AsyncClient() as client:
+        # A failed read raises: an empty list would call every page gone.
+        site = site_pages(await _read(client, f"{settings.site_url.rstrip('/')}/sitemap.xml"))
     jobs = await _current_pages(settings.site_url)
     sessions = get_sessionmaker()
     async with sessions() as db:
@@ -229,6 +212,23 @@ async def notify_indexnow() -> None:
             )
         await db.commit()
     logger.info("indexnow sent=%d left_for_later=%d", len(notices), left)
+
+
+async def submit_sitemaps() -> None:
+    """Hands Google the site's sitemaps, as the Sitemaps page in Search Console does. This is
+    how pages other than jobs reach Google: "Request indexing" there has no API."""
+    settings = get_settings()
+    if not settings.google_indexing_key:
+        logger.info("sitemaps not submitted: GOOGLE_INDEXING_KEY is not set")
+        return
+    token = await asyncio.to_thread(
+        google.access_token, settings.google_indexing_key, google.SEARCH_CONSOLE_SCOPE
+    )
+    async with httpx.AsyncClient() as client:
+        robots = await _read(client, f"{settings.site_url.rstrip('/')}/robots.txt")
+        sitemaps = sitemaps_in(robots)
+        await google.submit_sitemaps(client, token, settings.site_url, sitemaps)
+    logger.info("google sitemaps submitted=%d", len(sitemaps))
 
 
 async def notify_google() -> None:
