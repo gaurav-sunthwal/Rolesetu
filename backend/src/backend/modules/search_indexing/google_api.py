@@ -95,7 +95,7 @@ async def submit_sitemaps(
         if site["siteUrl"] in ours and site["permissionLevel"] in ("siteOwner", "siteFullUser")
     ]
     if not properties:
-        raise NotAllowed(f"the account cannot edit {site_url} in Search Console")
+        raise NotAllowed(f"none of the properties the account can see is ours to edit: {listed}")
     for name in properties:
         for sitemap in sitemaps:
             path = f"/{quote(name, safe='')}/sitemaps/{quote(sitemap, safe='')}"
