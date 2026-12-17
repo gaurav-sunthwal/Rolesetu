@@ -61,11 +61,8 @@ async def publish(client: httpx.AsyncClient, token: str, url: str, action: str) 
     return response.text[:200] if response.is_error else None
 
 
-async def _search_console(
-    client: httpx.AsyncClient, token: str, method: str, path: str = ""
-) -> httpx.Response:
-    response = await client.request(
-        method,
+async def _search_console(client: httpx.AsyncClient, token: str, path: str) -> None:
+    response = await client.put(
         f"{SEARCH_CONSOLE}{path}",
         headers={"Authorization": f"Bearer {token}"},
         timeout=TIMEOUT_SECONDS,
@@ -74,7 +71,6 @@ async def _search_console(
         raise NotAllowed(response.text[:500])
     if response.is_error:
         raise GoogleUnavailable(f"{response.status_code} {response.text[:200]}")
-    return response
 
 
 @retry(
@@ -86,17 +82,9 @@ async def _search_console(
 async def submit_sitemaps(
     client: httpx.AsyncClient, token: str, site_url: str, sitemaps: list[str]
 ) -> None:
-    """Submits each sitemap to every Search Console property of `site_url` the account can edit."""
-    ours = {f"sc-domain:{urlsplit(site_url).netloc}", f"{site_url.rstrip('/')}/"}
-    listed = (await _search_console(client, token, "GET")).json().get("siteEntry", [])
-    properties = [
-        site["siteUrl"]
-        for site in listed
-        if site["siteUrl"] in ours and site["permissionLevel"] in ("siteOwner", "siteFullUser")
-    ]
-    if not properties:
-        raise NotAllowed(f"none of the properties the account can see is ours to edit: {listed}")
-    for name in properties:
-        for sitemap in sitemaps:
-            path = f"/{quote(name, safe='')}/sitemaps/{quote(sitemap, safe='')}"
-            await _search_console(client, token, "PUT", path)
+    """Submits each sitemap to the site's domain property in Search Console."""
+    site = f"/{quote(f'sc-domain:{urlsplit(site_url).netloc}', safe='')}"
+    # An owner still has to add the property to its own list; adding it again changes nothing.
+    await _search_console(client, token, site)
+    for sitemap in sitemaps:
+        await _search_console(client, token, f"{site}/sitemaps/{quote(sitemap, safe='')}")

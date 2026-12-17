@@ -183,30 +183,27 @@ def test_sitemaps_are_read_from_robots() -> None:
     assert sitemaps_in(robots) == [f"{SITE}/sitemap.xml", f"{SITE}/b.xml"]
 
 
-async def _submit_sitemaps(*sites: dict[str, str]) -> list[str]:
+async def _submit_sitemaps(status: int) -> list[str]:
     put: list[str] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
-        if request.method == "GET":
-            return httpx.Response(200, json={"siteEntry": list(sites)})
+        assert request.method == "PUT"
         put.append(request.url.raw_path.decode())
-        return httpx.Response(204)
+        return httpx.Response(status)
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
         await google_api.submit_sitemaps(client, "token", SITE, [f"{SITE}/sitemap.xml"])
     return put
 
 
-async def test_sitemaps_go_to_our_property_only() -> None:
-    assert await _submit_sitemaps(
-        {"siteUrl": "sc-domain:rolesetu.tech", "permissionLevel": "siteOwner"},
-        {"siteUrl": "https://other.example/", "permissionLevel": "siteOwner"},
-    ) == [
-        "/webmasters/v3/sites/sc-domain%3Arolesetu.tech/sitemaps/"
-        "https%3A%2F%2Frolesetu.tech%2Fsitemap.xml"
+async def test_sitemaps_go_to_the_sites_domain_property() -> None:
+    site = "/webmasters/v3/sites/sc-domain%3Arolesetu.tech"
+    assert await _submit_sitemaps(204) == [
+        site,
+        f"{site}/sitemaps/https%3A%2F%2Frolesetu.tech%2Fsitemap.xml",
     ]
 
 
-async def test_an_account_without_our_property_is_an_error() -> None:
+async def test_a_refused_sitemap_is_an_error() -> None:
     with pytest.raises(google_api.NotAllowed):
-        await _submit_sitemaps()
+        await _submit_sitemaps(403)
