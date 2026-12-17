@@ -104,7 +104,7 @@ const GROUPS: NavGroup[] = [
       { href: '/traffic', label: 'Traffic', icon: 'trend' },
       { href: '/features', label: 'Features', icon: 'chart' },
       ...(SOCIAL_ENABLED ? [{ href: '/social', label: 'Reels', icon: 'film' as const }] : []),
-      { href: '/marketing', label: 'Marketing', icon: 'megaphone' },
+      { href: '/marketing', label: 'Reddit', icon: 'megaphone' },
     ],
   },
   {
@@ -205,10 +205,10 @@ const TABS: NavLink[] = [
   { href: '/', label: 'Home', icon: 'home' },
   { href: '/users', label: 'Users', icon: 'users' },
   { href: '/billing', label: 'Payments', icon: 'money' },
-  // Reels when the Reels page is switched on here; otherwise the reel maker under Marketing.
+  // Reels when the Reels page is switched on here; otherwise the Reddit posts.
   SOCIAL_ENABLED
     ? { href: '/social', label: 'Reels', icon: 'film' }
-    : { href: '/marketing', label: 'Reels', icon: 'film' },
+    : { href: '/marketing', label: 'Reddit', icon: 'megaphone' },
 ];
 
 const tabClass = (active: boolean) =>

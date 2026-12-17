@@ -119,7 +119,11 @@ Reddit is never auto-approved: accounts that post promotion automatically get ba
 A brand-new account's comments are often filtered, so use the account by hand for a
 while first.
 
-## 7. The reel server (admin panel → Marketing)
+## 7. The reel server
+
+> The admin panel's reel page was removed in December 2026; its Marketing page now holds
+> Reddit posts to copy by hand. The server below still runs, but nothing in the panel
+> uses it. To make reels, use `uv run marketing web`; the old page is in git history.
 
 Make reels from any device: open the admin panel's **Marketing** page, type an idea (or
 nothing), optionally upload a clip, and watch each step live: thinking → script →

@@ -22,7 +22,8 @@ import type {
 const n = (value: number) => value.toLocaleString('en-IN');
 const clock = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' });
 
-const REELS_HREF = SOCIAL_ENABLED ? '/social' : '/marketing';
+// The Reels page only exists when it is switched on.
+const REELS_HREF = SOCIAL_ENABLED ? '/social' : '/';
 const REELS_SHOWN = 8;
 const CHART_DAYS = 14;
 const REFRESH_MS = LIVE_REFRESH_MS;
