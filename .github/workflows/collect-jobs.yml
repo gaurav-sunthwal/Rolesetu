@@ -85,13 +85,13 @@ jobs:
       - name: Collect jobs
         run: uv run python -m backend.modules.career_jobs.run_once
 
-      # Gives Google the sitemaps and Bing every new or changed page, blog posts too.
-      # Runs even when the collection was not due or failed.
-      - name: Tell search engines
-        if: ${{ !cancelled() }}
-        run: uv run python -m backend.modules.search_indexing.run_once
-
       # Ranks today's jobs for everyone who opened Fresh jobs in the last 14 days, so
       # the page opens with their list ready. Runs even when the collection was not due.
       - name: Score jobs ahead of time
         run: uv run python -m backend.modules.career_jobs.prescore
+
+      # Gives Google the sitemaps and Bing every new or changed page, blog posts too.
+      # Runs even when a step above failed, and last, so its own failure skips nothing.
+      - name: Tell search engines
+        if: ${{ !cancelled() }}
+        run: uv run python -m backend.modules.search_indexing.run_once
