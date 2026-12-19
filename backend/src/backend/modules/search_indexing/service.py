@@ -74,7 +74,7 @@ def sitemaps_in(robots: str) -> list[str]:
 # The site answers 5xx while the API behind it wakes up or restarts, which takes minutes.
 @retry(
     retry=retry_if_exception_type(httpx.HTTPError),
-    stop=stop_after_delay(timedelta(minutes=12)),
+    stop=stop_after_delay(timedelta(minutes=30)),
     wait=wait_fixed(30),
     reraise=True,
 )

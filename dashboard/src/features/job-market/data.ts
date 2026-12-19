@@ -126,8 +126,9 @@ export async function getJobLinks(): Promise<MarketJobLink[]> {
 export const JOBS_PER_SITEMAP = 40_000;
 
 // A failure is cached briefly, never thrown: an error inside a cached function
-// fails the whole build, even when the caller catches it.
-const FAILED = { stale: 60, revalidate: 300, expire: 3600 };
+// fails the whole build, even when the caller catches it. Asked again after a
+// minute, so a short API restart does not keep the sitemaps failing for long.
+const FAILED = { stale: 30, revalidate: 60, expire: 3600 };
 
 async function fetchParsed<T>(path: string, schema: z.ZodType<T>): Promise<T | null> {
   try {
