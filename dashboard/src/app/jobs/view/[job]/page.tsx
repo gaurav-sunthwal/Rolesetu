@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
+import Link from 'next/link';
+import { permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { GUTTER, PublicPage } from '@/components/landing/public-page';
@@ -15,6 +16,7 @@ import {
   experience,
   FitCheckCta,
   Hero,
+  JobList,
   LinkGrid,
   MarketUnavailable,
   PageSkeleton,
@@ -29,13 +31,14 @@ import {
   formatDay,
   getJobMarket,
   getMarketJob,
+  getMarketJobs,
   jobPath,
   marketMetadata,
   MIN_JOBS,
   skillsPath,
   unavailableMetadata,
 } from '@/features/job-market/data';
-import type { JobMarket, MarketJobDetail } from '@/lib/api/types';
+import type { JobMarket, MarketJob, MarketJobDetail } from '@/lib/api/types';
 import { SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
@@ -93,7 +96,9 @@ function describe(job: MarketJobDetail) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { job: param } = await params;
   const lookup = await getMarketJob(keyOf(param));
-  if (lookup.state === 'missing') notFound();
+  if (lookup.state === 'missing') {
+    return { title: 'This job is no longer listed', robots: { index: false, follow: true } };
+  }
   if (lookup.state === 'unavailable') return unavailableMetadata('Job');
   const { job } = lookup;
   // One address per job: an old or mistyped slug moves to the right one.
@@ -110,7 +115,7 @@ export default function Page({ params }: Props) {
   return (
     <Suspense fallback={<PageSkeleton />}>
       {params.then(({ job }) => (
-        <JobPage jobKey={keyOf(job)} />
+        <JobPage param={job} />
       ))}
     </Suspense>
   );
@@ -215,9 +220,82 @@ function related(market: JobMarket, job: MarketJobDetail): GridLink[] {
   return links;
 }
 
-async function JobPage({ jobKey }: { jobKey: string }) {
-  const [lookup, market] = await Promise.all([getMarketJob(jobKey), getJobMarket()]);
-  if (lookup.state === 'missing') notFound();
+/** The longest known slug that appears as whole words in the old job's slug. */
+function slugIn(words: string, slugs: string[]): string | undefined {
+  return slugs
+    .filter((slug) => `-${words}-`.includes(`-${slug}-`))
+    .sort((a, b) => b.length - a.length)[0];
+}
+
+/**
+ * Old links to a closed job (shared, bookmarked, still in a search index) keep the visitor
+ * here: the job's slug still names its title and company, so open jobs like it are listed.
+ */
+async function ClosedJob({ param, market }: { param: string; market: JobMarket | null }) {
+  const words = param.slice(13);
+  const role = market
+    ? slugIn(
+        words,
+        market.roles.map((item) => item.slug),
+      )
+    : undefined;
+  const company = market
+    ? slugIn(
+        words,
+        market.companies.map((item) => item.slug),
+      )
+    : undefined;
+  // Narrowest list that still has jobs: same role at the company, the role, the company, newest.
+  const filters = [
+    ...(role && company ? [{ role, company }] : []),
+    ...(role ? [{ role }] : []),
+    ...(company ? [{ company }] : []),
+    {},
+  ];
+  let jobs: MarketJob[] = [];
+  for (const filter of filters) {
+    jobs = (await getMarketJobs(filter))?.items ?? [];
+    if (jobs.length) break;
+  }
+  const companyName = market?.companies.find((item) => item.slug === company)?.name;
+
+  return (
+    <PublicPage
+      trail={[
+        { name: 'Home', path: '/' },
+        { name: 'Jobs', path: '/jobs' },
+      ]}
+    >
+      <Hero title="This job is no longer listed">
+        <p>
+          Rolesetu lists a job for 7 days after it is posted, or until the company takes it down. It
+          may still be open on {companyName ? `${companyName}’s` : 'the company’s'} careers site.
+          Here are jobs like it that are listed now.
+        </p>
+      </Hero>
+      {jobs.length ? (
+        <Section title="Similar jobs listed now">
+          <JobList jobs={jobs.slice(0, 12)} />
+          <p className="mt-6">
+            <Link
+              href="/jobs"
+              className="text-primary font-medium underline-offset-4 hover:underline"
+            >
+              See all jobs
+            </Link>
+          </p>
+        </Section>
+      ) : (
+        <MarketUnavailable />
+      )}
+      <FitCheckCta />
+    </PublicPage>
+  );
+}
+
+async function JobPage({ param }: { param: string }) {
+  const [lookup, market] = await Promise.all([getMarketJob(keyOf(param)), getJobMarket()]);
+  if (lookup.state === 'missing') return <ClosedJob param={param} market={market} />;
   const trail = [
     { name: 'Home', path: '/' },
     { name: 'Jobs', path: '/jobs' },
