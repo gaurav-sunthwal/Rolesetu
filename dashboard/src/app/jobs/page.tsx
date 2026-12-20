@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 
 import { PublicPage } from '@/components/landing/public-page';
 import {
@@ -15,6 +16,8 @@ import {
   companyPath,
   FRESHERS,
   getJobMarket,
+  getMarketJobs,
+  JOBS_PER_PAGE,
   marketMetadata,
   period,
   MIN_JOBS,
@@ -22,6 +25,7 @@ import {
   webPage,
   unavailableMetadata,
 } from '@/features/job-market/data';
+import { JobBoard } from '@/features/job-market/job-board';
 
 const PATH = '/jobs';
 const TITLE = 'Fresh tech jobs in India by city and role';
@@ -40,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const market = await getJobMarket();
+  const [market, newest] = await Promise.all([getJobMarket(), getMarketJobs({})]);
   const cities = market?.cities.filter((city) => city.jobs >= MIN_JOBS) ?? [];
   const fresherCities = cities.filter((city) => city.fresher_jobs >= MIN_JOBS);
   const roles = market?.roles.filter((role) => role.jobs >= MIN_JOBS) ?? [];
@@ -54,7 +58,7 @@ export default async function Page() {
       ]}
       data={[webPage(PATH, TITLE, DESCRIPTION)]}
     >
-      <Hero title="Fresh tech jobs in India, by city">
+      <Hero title="Fresh tech jobs in India">
         <p>
           Jobs from companies’ own careers sites, not reposts from job boards. Every job links to
           the company’s page, where you apply.
@@ -68,6 +72,27 @@ export default async function Page() {
 
       {market ? (
         <>
+          {newest ? (
+            <Section title="Search this week’s jobs">
+              {/* The board's query cache reads the clock, so it renders per visit, not in the prerender. */}
+              <Suspense
+                fallback={
+                  <div className="bg-muted h-96 animate-pulse rounded-2xl motion-reduce:animate-none" />
+                }
+              >
+                <JobBoard
+                  initial={newest}
+                  perPage={JOBS_PER_PAGE}
+                  cities={market.cities.map((city) => ({ value: city.slug, label: city.name }))}
+                  roles={market.roles.map((role) => ({ value: role.slug, label: role.name }))}
+                  companies={market.companies.map((company) => ({
+                    value: company.slug,
+                    label: company.name,
+                  }))}
+                />
+              </Suspense>
+            </Section>
+          ) : null}
           {cities.length ? (
             <Section title="Jobs by city">
               <LinkGrid

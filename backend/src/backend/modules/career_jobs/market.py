@@ -317,11 +317,15 @@ def jobs_page(
     company: str | None,
     freshers: bool,
     limit: int,
+    search: str | None = None,
+    offset: int = 0,
 ) -> MarketJobPage:
+    words = (search or "").lower().split()
     chosen = [
         entry
         for entry in entries
-        if (city is None or city in entry.city_slugs)
+        if all(word in f"{entry.job.title} {entry.company}".lower() for word in words)
+        and (city is None or city in entry.city_slugs)
         and (role is None or (entry.role is not None and entry.role.slug == role))
         and (company is None or entry.company_slug == company)
         and (not freshers or entry.fresher)
@@ -329,7 +333,7 @@ def jobs_page(
     chosen.sort(key=lambda entry: entry.job.posted_on or entry.job.first_seen, reverse=True)
     return MarketJobPage(
         total=len(chosen),
-        items=[_listed(entry) for entry in chosen[:limit]],
+        items=[_listed(entry) for entry in chosen[offset : offset + limit]],
     )
 
 
@@ -346,6 +350,10 @@ def _listed(entry: Entry) -> MarketJob:
         first_seen=entry.job.first_seen,
         min_years=entry.job.min_years,
         max_years=entry.job.max_years,
+        work_mode=work_mode_of(
+            title=entry.job.title, location=entry.job.location, description=entry.job.description
+        ),
+        skills=skills_named(entry.job.description)[:JOB_SKILLS],
     )
 
 
@@ -390,11 +398,9 @@ def job_detail(entries: list[Entry], key: str, today: date) -> MarketJobDetail |
         role_slug=entry.role.slug if entry.role else None,
         role_name=entry.role.name if entry.role else None,
         fresher=entry.fresher,
-        work_mode=work_mode_of(title=job.title, location=job.location, description=job.description),
         employment_type=employment_type_of(job.title),
         valid_through=valid_through(job),
         indexable=len(job.description) >= MIN_DESCRIPTION,
-        skills=skills_named(job.description)[:JOB_SKILLS],
     )
 
 

@@ -183,6 +183,9 @@ class MarketJob(BaseModel):
     first_seen: date
     min_years: float | None
     max_years: float | None
+    work_mode: WorkMode
+    # The technical skills the posting names, in its order; read by code, no model call.
+    skills: list[str]
 
 
 # schema.org's employmentType values that a job title can tell us.
@@ -200,15 +203,12 @@ class MarketJobDetail(MarketJob):
     role_slug: str | None
     role_name: str | None
     fresher: bool
-    work_mode: WorkMode
     # None when the title does not say; never guessed.
     employment_type: EmploymentType | None
     # The last day the job stays listed on the website.
     valid_through: date
     # The description is long enough for the page to be in search.
     indexable: bool
-    # The technical skills the posting names, in its order; read by code, no model call.
-    skills: list[str]
 
 
 class MarketJobLink(BaseModel):

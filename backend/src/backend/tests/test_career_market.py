@@ -2,10 +2,12 @@
 
 import asyncio
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 import pytest
 
 from backend.modules.career_jobs import market
+from backend.modules.career_jobs.schemas import MarketJobPage
 from backend.modules.career_jobs.store import Collection, StoredJob
 
 
@@ -120,6 +122,28 @@ def test_jobs_page_filters_and_lists_newest_first() -> None:
         entries, city=None, role=None, company="google", freshers=True, limit=10
     )
     assert [job.url[-1] for job in freshers.items] == ["1"]
+
+
+def test_jobs_page_searches_title_and_company_and_pages_on() -> None:
+    jobs = [
+        _job(1, "Frontend Engineer", posted=date(2026, 12, 1), description="React and TypeScript"),
+        _job(2, "Frontend Engineer", posted=date(2026, 12, 3)),
+        _job(3, "Backend Engineer", posted=date(2026, 12, 4)),
+    ]
+    entries = market.entries_of(Collection(version=1, jobs=jobs))
+
+    def page(**args: Any) -> MarketJobPage:
+        return market.jobs_page(entries, city=None, role=None, company=None, freshers=False, **args)
+
+    found = page(limit=10, search="FRONTEND google")
+    assert [job.url[-1] for job in found.items] == ["2", "1"]
+    assert found.items[1].skills == ["React", "TypeScript"]
+    assert found.items[1].work_mode == "not_stated"
+    assert page(limit=10, search="amazon").total == 0
+
+    second = page(limit=2, offset=2)
+    assert second.total == 3
+    assert [job.url[-1] for job in second.items] == ["1"]
 
 
 def test_a_collection_older_than_two_days_is_stale() -> None:

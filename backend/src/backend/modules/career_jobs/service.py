@@ -546,11 +546,20 @@ async def market_jobs(
     company: str | None,
     freshers: bool,
     limit: int,
+    search: str | None = None,
+    offset: int = 0,
 ) -> MarketJobPage:
     collection = await store.current(db)
     _, entries = await asyncio.to_thread(market.market_for, collection)
     return market.jobs_page(
-        entries, city=city, role=role, company=company, freshers=freshers, limit=limit
+        entries,
+        city=city,
+        role=role,
+        company=company,
+        freshers=freshers,
+        limit=limit,
+        search=search,
+        offset=offset,
     )
 
 

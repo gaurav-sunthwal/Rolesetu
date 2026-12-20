@@ -89,6 +89,9 @@ const jobSchema = z.object({
   first_seen: z.string(),
   min_years: z.number().nullable(),
   max_years: z.number().nullable(),
+  // Defaults keep pages working against an API from before these were listed.
+  work_mode: z.enum(['remote', 'hybrid', 'onsite', 'not_stated']).default('not_stated'),
+  skills: z.array(z.string()).default([]),
 });
 
 const jobsSchema = z.object({
@@ -103,11 +106,9 @@ const jobDetailSchema = jobSchema.extend({
   role_slug: z.string().nullable(),
   role_name: z.string().nullable(),
   fresher: z.boolean(),
-  work_mode: z.enum(['remote', 'hybrid', 'onsite', 'not_stated']),
   employment_type: z.enum(['FULL_TIME', 'PART_TIME', 'CONTRACTOR', 'INTERN']).nullable(),
   valid_through: z.string(),
   indexable: z.boolean(),
-  skills: z.array(z.string()),
 }) satisfies z.ZodType<MarketJobDetail>;
 
 const jobLinksSchema = z.array(
@@ -121,6 +122,9 @@ export async function getJobLinks(): Promise<MarketJobLink[]> {
   cacheLife(links ? LIFETIME : FAILED);
   return links ?? [];
 }
+
+/** The most jobs the API sends in one page. */
+export const JOBS_PER_PAGE = 50;
 
 /** Google reads at most 50,000 URLs from one sitemap file. */
 export const JOBS_PER_SITEMAP = 40_000;
@@ -163,7 +167,7 @@ export async function getMarketJobs(filter: {
   company?: string;
   freshers?: boolean;
 }): Promise<MarketJobPage | null> {
-  const query = new URLSearchParams({ limit: '50' });
+  const query = new URLSearchParams({ limit: String(JOBS_PER_PAGE) });
   if (filter.city) query.set('city', filter.city);
   if (filter.role) query.set('role', filter.role);
   if (filter.company) query.set('company', filter.company);

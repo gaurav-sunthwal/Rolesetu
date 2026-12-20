@@ -7,7 +7,8 @@ import { LandingCta } from '@/components/landing/landing-cta';
 import { GUTTER } from '@/components/landing/public-page';
 import { featurePath } from '@/content/marketing';
 import { period } from '@/features/job-market/data';
-import { experience, formatDay, jobPath } from '@/features/job-market/paths';
+import { JobCard } from '@/features/job-market/job-card';
+import { experience, formatDay } from '@/features/job-market/paths';
 
 export { experience };
 import type { JobMarket, MarketJob } from '@/lib/api/types';
@@ -71,27 +72,12 @@ export function SkillTable({ skills, total }: { skills: SkillCount[]; total: num
 /** Jobs, each opening its own page on this site. */
 export function JobList({ jobs }: { jobs: MarketJob[] }) {
   return (
-    <ul className="divide-y rounded-2xl border">
-      {jobs.map((job) => {
-        const years = experience(job);
-        return (
-          <li key={job.key}>
-            <Link
-              href={jobPath(job)}
-              className="hover:bg-muted/40 focus-visible:ring-ring/60 flex items-start justify-between gap-4 p-4 outline-none focus-visible:ring-2"
-            >
-              <span className="min-w-0">
-                <span className="block font-medium">{job.title}</span>{' '}
-                <span className="text-muted-foreground mt-1 block text-sm">
-                  {job.company} · {job.location}
-                  {years ? ` · ${years}` : ''} · Posted {formatDay(job.posted_on ?? job.first_seen)}
-                </span>
-              </span>
-              <ArrowRight aria-hidden className="text-muted-foreground mt-1 size-4 shrink-0" />
-            </Link>
-          </li>
-        );
-      })}
+    <ul className="grid gap-4 md:grid-cols-2">
+      {jobs.map((job) => (
+        <li key={job.key}>
+          <JobCard job={job} />
+        </li>
+      ))}
     </ul>
   );
 }

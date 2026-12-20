@@ -92,10 +92,21 @@ async def list_market_jobs(
     company: Slug = None,
     freshers: bool = False,
     limit: Annotated[int, Query(ge=1, le=50)] = 30,
+    # Words that must all appear in the job title or company name.
+    q: Annotated[str | None, Query(max_length=80)] = None,
+    # shortcut: offset paging, fine over one in-memory daily snapshot; cursor if jobs stream in.
+    offset: Annotated[int, Query(ge=0, le=10_000)] = 0,
     db: AsyncSession = Depends(get_db),
 ) -> MarketJobPage:
     return await service.market_jobs(
-        db, city=city, role=role, company=company, freshers=freshers, limit=limit
+        db,
+        city=city,
+        role=role,
+        company=company,
+        freshers=freshers,
+        limit=limit,
+        search=q,
+        offset=offset,
     )
 
 
