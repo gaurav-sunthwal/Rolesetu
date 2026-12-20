@@ -1,4 +1,12 @@
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  Building2,
+  Check,
+  FileCheck2,
+  ListChecks,
+  Minus,
+  ShieldCheck,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -65,6 +73,82 @@ const EDITOR_FACTS = [
   { title: 'Links keep working', body: 'LinkedIn, GitHub and project links follow.' },
   { title: 'Asks, never invents', body: 'Claims you never gave wait for you.' },
 ] as const;
+
+const WHY_BLOCKS = [
+  {
+    icon: FileCheck2,
+    title: 'ATS check',
+    lead: 'A score you get before any sign-up.',
+    points: [
+      'An ATS score out of 100 from your resume alone, free.',
+      'The exact lines to fix, not a vague “add more keywords”.',
+      'Fix them in your own PDF, with the layout kept.',
+    ],
+    href: ATS_TOOL.href,
+    cta: 'Check your resume free',
+  },
+  {
+    icon: ListChecks,
+    title: 'Job match',
+    lead: 'A number that shows its working.',
+    points: [
+      'Every skill the job asks for marked strong, partial or missing.',
+      'Each verdict quotes the line in your resume behind it.',
+      'The score is arithmetic on those verdicts, not an AI guess.',
+    ],
+    href: featurePath('job-match-score'),
+    cta: 'See how a job is scored',
+  },
+  {
+    icon: Building2,
+    title: 'Fresh jobs',
+    lead: 'Straight from the company, not a repost.',
+    points: [
+      'Read every morning from 50+ companies’ own careers sites.',
+      'Only jobs posted in the last 7 days.',
+      'You apply on the company’s page, with no middleman.',
+    ],
+    href: '/jobs',
+    cta: 'Search this week’s jobs',
+  },
+] as const;
+
+/** Rolesetu does every row; for the usual tools, text says how far they go and `false` means not at all. */
+const COMPARISON: { feature: string; jobBoards: string | false; atsTools: string | false }[] = [
+  {
+    feature: 'Jobs read from companies’ own careers sites',
+    jobBoards: 'Often reposts',
+    atsTools: false,
+  },
+  {
+    feature: 'Only jobs posted in the last 7 days',
+    jobBoards: 'Old posts mixed in',
+    atsTools: false,
+  },
+  { feature: 'ATS score without signing up', jobBoards: false, atsTools: 'Often after sign-up' },
+  {
+    feature: 'Each skill checked, with the line that proves it',
+    jobBoards: false,
+    atsTools: 'Keyword counts',
+  },
+  { feature: 'Edits your own resume PDF, layout kept', jobBoards: false, atsTools: 'New template' },
+  {
+    feature: 'Fills the application form for you',
+    jobBoards: 'Their own form only',
+    atsTools: false,
+  },
+];
+
+function ComparisonCell({ value }: { value: string | false }) {
+  return value ? (
+    <span className="text-muted-foreground">{value}</span>
+  ) : (
+    <>
+      <Minus aria-hidden className="text-muted-foreground/60 mx-auto size-4" />
+      <span className="sr-only">No</span>
+    </>
+  );
+}
 
 const STEPS = [
   {
@@ -371,6 +455,102 @@ export default function LandingPage() {
                 </Reveal>
               ))}
             </dl>
+          </section>
+
+          <section
+            id="why-rolesetu"
+            className={cn(GUTTER, 'scroll-mt-16 border-t border-dashed py-20 sm:py-28')}
+          >
+            <Reveal className="max-w-3xl">
+              <Eyebrow>Why Rolesetu</Eyebrow>
+              <Display className="mt-6">
+                <span className="block">Not another job board.</span>{' '}
+                <span className="text-primary block">Not another keyword counter.</span>
+              </Display>
+              <p className="text-muted-foreground mt-6 text-lg text-pretty">
+                Job boards show you more jobs. ATS checkers count keywords. Rolesetu checks your
+                resume, shows why you fit a job or not, and finds jobs while they are new.
+              </p>
+            </Reveal>
+
+            <ul className="mt-12 grid gap-4 lg:grid-cols-3">
+              {WHY_BLOCKS.map((block, index) => (
+                <Reveal
+                  as="li"
+                  key={block.title}
+                  delay={index * 80}
+                  className="bg-card flex flex-col rounded-2xl border p-6"
+                >
+                  <span className="bg-primary/10 text-primary grid size-11 place-items-center rounded-xl">
+                    <block.icon aria-hidden className="size-5" />
+                  </span>
+                  <h3 className="mt-5 text-sm font-medium tracking-wide">{block.title}</h3>
+                  <p className="mt-1 text-xl font-medium tracking-tight text-pretty">
+                    {block.lead}
+                  </p>
+                  <ul className="mt-5 space-y-3 text-sm">
+                    {block.points.map((point) => (
+                      <li key={point} className="flex gap-2.5">
+                        <Check aria-hidden className="text-primary mt-0.5 size-4 shrink-0" />
+                        <span className="text-muted-foreground">{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={block.href}
+                    className="text-primary mt-auto inline-flex items-center gap-2 pt-6 text-sm font-medium hover:underline"
+                  >
+                    {block.cta}
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </Reveal>
+              ))}
+            </ul>
+
+            <p className="text-muted-foreground mt-12 text-sm sm:hidden">
+              Swipe the table to compare →
+            </p>
+            <Reveal delay={120} className="mt-3 overflow-x-auto rounded-2xl border sm:mt-12">
+              <table className="w-full min-w-[40rem] text-sm">
+                <caption className="sr-only">
+                  Rolesetu compared with job boards and ATS checkers
+                </caption>
+                <thead>
+                  <tr className="bg-muted/50 border-b text-left">
+                    <th scope="col" className="p-4 font-medium">
+                      What you get
+                    </th>
+                    <th scope="col" className="text-primary p-4 text-center font-semibold">
+                      Rolesetu
+                    </th>
+                    <th scope="col" className="text-muted-foreground p-4 text-center font-medium">
+                      Usual job boards
+                    </th>
+                    <th scope="col" className="text-muted-foreground p-4 text-center font-medium">
+                      Usual ATS checkers
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {COMPARISON.map((row) => (
+                    <tr key={row.feature}>
+                      <th scope="row" className="p-4 text-left font-medium">
+                        {row.feature}
+                      </th>
+                      <td className="bg-primary/5 p-4 text-center">
+                        <Check aria-label="Yes" className="text-primary mx-auto size-5" />
+                      </td>
+                      <td className="p-4 text-center">
+                        <ComparisonCell value={row.jobBoards} />
+                      </td>
+                      <td className="p-4 text-center">
+                        <ComparisonCell value={row.atsTools} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Reveal>
           </section>
 
           <section
