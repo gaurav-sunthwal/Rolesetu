@@ -4,9 +4,11 @@ query rows. No database and no network: PostHog's API is replaced."""
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import httpx
 import pytest
 
 from backend.core import posthog
+from backend.core.config import get_settings
 from backend.core.exceptions import UnavailableError
 from backend.modules.admin import posthog_report
 from backend.modules.ext_events.schemas import ExtEventWrite
@@ -90,3 +92,24 @@ async def test_report_groups_rows_and_lists_failed_sections(
     assert report.people_list == []
     assert [(e.source, e.events) for e in report.errors] == [("extension", 7), ("website", 3)]
     assert report.problems == ["People: PostHog answered 500"]
+
+
+async def test_forwarded_events_skip_location_lookup(monkeypatch: pytest.MonkeyPatch) -> None:
+    sent: list[dict[str, Any]] = []
+
+    class Client:
+        def __init__(self, **_: object) -> None: ...
+        async def __aenter__(self) -> "Client":
+            return self
+
+        async def __aexit__(self, *_: object) -> None: ...
+        async def post(self, url: str, json: dict[str, Any]) -> Any:
+            sent.extend(json["batch"])
+            return type("Answer", (), {"raise_for_status": lambda self: None})()
+
+    monkeypatch.setattr(get_settings(), "posthog_project_key", "phc_test")
+    monkeypatch.setattr(httpx, "AsyncClient", Client)
+
+    await posthog.capture([{"event": "extension_uninstalled", "distinct_id": "i"}])
+
+    assert sent[0]["properties"] == {"$geoip_disable": True}

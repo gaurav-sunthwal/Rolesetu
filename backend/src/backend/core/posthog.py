@@ -24,6 +24,9 @@ async def capture(batch: list[dict[str, Any]]) -> None:
     settings = get_settings()
     if not settings.posthog_project_key or not batch:
         return
+    for event in batch:
+        # Sent from the API's server: its address would put everyone where Heroku is.
+        event.setdefault("properties", {})["$geoip_disable"] = True
     try:
         async with httpx.AsyncClient(timeout=SEND_TIMEOUT) as client:
             response = await client.post(
