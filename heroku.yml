@@ -1,0 +1,5 @@
+# Heroku builds the API image on its own servers from this. The web process runs
+# the Dockerfile's CMD (migrations, then uvicorn on Heroku's $PORT).
+build:
+  docker:
+    web: backend/Dockerfile
