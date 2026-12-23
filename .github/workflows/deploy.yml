@@ -1,8 +1,8 @@
 # CD: ships main to production, after CI has passed and after you approve it.
 #
 # It is the manual checklist, automated, in the same order:
-#   1. API:  fast-forward render-deploy to the commit; Render rebuilds from that branch.
-#            Wait until the live API reports that commit (a SMOKE TEST).
+#   1. API:  push the commit to Heroku's git (app rolesetu), which builds backend/Dockerfile
+#            from heroku.yml. Wait until the live API reports that commit (a SMOKE TEST).
 #   2. Web:  only once the new API is live (the site calls its routes), build and
 #            deploy the dashboard and admin panel to Vercel, then check both answer.
 #
@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write # to push the commit to the render-deploy branch
+  contents: read
 
 env:
   # The commit to ship: the one CI just checked, or main's tip for a manual run.
@@ -33,7 +33,7 @@ env:
 
 jobs:
   api:
-    name: Deploy API (Render)
+    name: Deploy API (Heroku)
     # Only after a green CI run caused by a push to main (not a pull request),
     # or a manual run.
     if: >-
@@ -42,53 +42,67 @@ jobs:
        github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # THE GATE. The job waits here for your approval before any step runs.
     environment:
       name: production
       url: https://rolesetu.tech
+    env:
+      HEROKU_APP: rolesetu
+      # A long-lived token (heroku authorizations:create), hidden as a secret.
+      HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.SHA }}
-          fetch-depth: 0 # full history, to compare with render-deploy
+          fetch-depth: 0 # full history, to compare with what Heroku runs
 
-      # Never overwrite: render-deploy may only move forward along main's history.
-      # If it holds something main doesn't (a hand-pushed hotfix, or a newer deploy
-      # approved first), stop and let a person decide.
-      - name: Check render-deploy can fast-forward
+      # Never overwrite: Heroku's branch may only move forward along main's history.
+      # If it holds something main doesn't (a hand-pushed hotfix), stop and let a person decide.
+      - name: Check Heroku can fast-forward
         run: |
-          git fetch origin render-deploy
-          if ! git merge-base --is-ancestor origin/render-deploy "$SHA"; then
-            echo "::error::render-deploy has commits that $SHA does not. Not overwriting it."
+          git fetch "https://heroku:$HEROKU_API_KEY@git.heroku.com/$HEROKU_APP.git" main
+          if ! git merge-base --is-ancestor FETCH_HEAD "$SHA"; then
+            echo "::error::Heroku's main has commits that $SHA does not. Not overwriting it."
             exit 1
           fi
+          echo "HEROKU_HEAD=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
 
-      - name: Ship the commit to render-deploy (Render rebuilds from it)
-        run: git push origin "$SHA:refs/heads/render-deploy"
+      # Heroku rebuilds and restarts on every push, so a website- or admin-only commit
+      # (nothing in backend/ or heroku.yml changed) is not sent: the live API stays as is.
+      - name: Ship the commit to Heroku (it builds and releases)
+        id: ship
+        run: |
+          if git diff --quiet "$HEROKU_HEAD" "$SHA" -- backend/ heroku.yml; then
+            echo "Heroku already runs this commit's backend code; nothing to ship."
+            echo "shipped=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git push "https://heroku:$HEROKU_API_KEY@git.heroku.com/$HEROKU_APP.git" "$SHA:refs/heads/main"
+          # /health reports this value (RENDER_GIT_COMMIT, named from the Render days).
+          # Set after the push succeeded: set first, the old code would claim the new commit.
+          curl -fsS -X PATCH "https://api.heroku.com/apps/$HEROKU_APP/config-vars" \
+            -H "Accept: application/vnd.heroku+json; version=3" \
+            -H "Authorization: Bearer $HEROKU_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"RENDER_GIT_COMMIT\": \"$SHA\"}" > /dev/null
+          echo "shipped=true" >> "$GITHUB_OUTPUT"
 
       # A deploy is done when the NEW version serves traffic, not when a command
       # exits. Poll through the website's /api proxy, the path users take, until
-      # /health reports this commit. Render's Docker build takes several minutes.
+      # /health reports this commit.
       - name: Wait for the new API to be live
+        if: steps.ship.outputs.shipped == 'true'
         run: |
-          for attempt in $(seq 1 120); do
+          for attempt in $(seq 1 60); do
             live=$(curl -fsS -m 10 "https://rolesetu.tech/api/v1/health?t=$(date +%s)" \
               | jq -r '.commit // empty' 2>/dev/null || true)
             if [ "$live" = "$SHA" ]; then
               echo "API is live on $SHA after $attempt checks."
               exit 0
             fi
-            # Render rebuilds only when backend/ changed. When the live API already runs
-            # the same backend code (a website- or admin-only push), there is nothing to wait for.
-            if [ -n "$live" ] && git cat-file -e "$live^{commit}" 2>/dev/null \
-              && git diff --quiet "$live" "$SHA" -- backend/; then
-              echo "API on $live already has this commit's backend code; no rebuild needed."
-              exit 0
-            fi
             echo "Check $attempt: live commit is '${live:-unreachable}', waiting for $SHA"
             sleep 10
           done
-          echo "::error::The API did not report $SHA within 20 minutes. Check the deploy in Render."
+          echo "::error::The API did not report $SHA within 10 minutes. Check: heroku logs -a $HEROKU_APP"
           exit 1
 
       # The website build prerenders the job pages from this summary. Built before it
