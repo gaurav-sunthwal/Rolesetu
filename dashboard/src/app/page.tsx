@@ -214,6 +214,10 @@ export default function LandingPage() {
           <div className="mx-auto flex w-full max-w-6xl flex-col justify-center px-5 pt-12 pb-28 sm:pt-16 lg:min-h-[calc(100svh-4rem)] lg:py-12">
             <HeroAtsCheck>
               <Display as="h1" className="sm:text-6xl lg:text-[4rem]">
+                {/* The name in the heading: searches for "Rolesetu" should land here. */}
+                <span className="text-primary mb-3 block text-base font-medium tracking-normal sm:text-lg">
+                  Rolesetu
+                </span>
                 See your resume the way an ATS reads it
               </Display>
               <p className="text-foreground/75 mx-auto mt-5 max-w-xl text-lg text-pretty lg:mx-0">

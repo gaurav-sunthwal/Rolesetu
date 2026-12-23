@@ -77,6 +77,14 @@ export function SiteFooter() {
                 Log in
               </Link>
             </li>
+            {SITE.profiles.map((profile) => (
+              <li key={profile.url}>
+                {/* rel="me": this profile is Rolesetu's own. */}
+                <a href={profile.url} target="_blank" rel="me noreferrer" className={LINK}>
+                  {profile.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>

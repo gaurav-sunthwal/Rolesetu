@@ -19,12 +19,19 @@ export const SITE = {
       process.env.NEXT_PUBLIC_CHROME_EXTENSION_URL ||
         'https://chromewebstore.google.com/detail/bbpdnhlpapbkiadfdnkhacamojlkfbjl',
     ),
+  // Rolesetu's own profiles. Google links them to this site (structured data
+  // sameAs, footer links), so searches for the name find the site with them.
+  profiles: [
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/company/rolesetu' },
+    { label: 'Instagram', url: 'https://www.instagram.com/rolesetu' },
+    { label: 'YouTube', url: 'https://www.youtube.com/@rolesetu' },
+  ],
   // Published on the privacy policy and the Chrome Web Store listing.
   contactEmail: 'gauravsunthwalwork@gmail.com',
   description:
     'Paste a job link to see the skills it asks for, free. Rolesetu scores it against your resume, tailors your resume PDF, autofills forms and tracks applications.',
   // The day the public pages last changed. Bump it when their content does.
-  updated: '2026-12-17',
+  updated: '2026-12-23',
 } as const;
 
 // The home page keeps its trailing slash so the sitemap, breadcrumbs and the

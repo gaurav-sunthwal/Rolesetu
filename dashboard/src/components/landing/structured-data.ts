@@ -5,8 +5,12 @@ import { absoluteUrl, SITE } from '@/lib/site';
 const ORGANISATION_ID = `${SITE.url}/#organization`;
 const WEBSITE_ID = `${SITE.url}/#website`;
 
-// Only profiles that really exist. Add LinkedIn, Instagram, YouTube and Product Hunt here once their URLs are confirmed.
-const SAME_AS = [SITE.chromeExtensionUrl, 'https://github.com/gaurav-sunthwal/Rolesetu'];
+// Only profiles that really exist (Product Hunt goes in SITE.profiles once it does).
+const SAME_AS = [
+  SITE.chromeExtensionUrl,
+  ...SITE.profiles.map((profile) => profile.url),
+  'https://github.com/gaurav-sunthwal/Rolesetu',
+];
 
 export function organisationData() {
   return {
