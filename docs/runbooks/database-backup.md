@@ -23,17 +23,22 @@ Secrets (already set): `MAIN_DATABASE_URL`, `BACKUP_DATABASE_URL`, plain form
 
 ## Switch to the backup (main is down)
 
-1. Render → API → Environment: set `DATABASE_URL` to the backup in the app's form,
-   `postgresql+asyncpg://neondb_owner:...@ep-solitary-dew-bdjo1u1v-pooler.c-8.us-east-2.aws.neon.tech/neondb?ssl=require`,
-   and redeploy. Data is at most one day old.
+1. Admin panel → System → **Database** → "Move the app to backup". It sets Heroku's
+   `DATABASE_URL` to `DATABASE_URL_BACKUP` and Heroku restarts the app on it (about a
+   minute; the page shows when it is done). Data is at most one day old.
+   By hand instead: `heroku config:set DATABASE_URL="$(heroku config:get DATABASE_URL_BACKUP -a rolesetu)" -a rolesetu`.
 2. Nothing else. While main is down the sync skips. Once main is back, the nightly sync
    copies everything from the backup into main.
+
+The button needs three Heroku config vars, all set: `DATABASE_URL_MAIN`,
+`DATABASE_URL_BACKUP` (both in the app's form, `postgresql+asyncpg://...?ssl=require`)
+and `HEROKU_API_KEY` (a token from `heroku authorizations:create`).
 
 ## Switch back to main
 
 1. Actions → db-backup → Run workflow (mode `auto`). Wait for it to say
    "copying backup → main".
-2. **Right after**, set Render's `DATABASE_URL` back to main and redeploy. Anything
+2. **Right after**, Admin panel → Database → "Move the app to main". Anything
    written to the backup between step 1 and the redeploy would make the next sync
    report "Both changed", so keep the gap short.
 

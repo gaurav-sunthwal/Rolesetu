@@ -33,6 +33,8 @@ const ICONS = {
   book: 'M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM18 20h2V8',
   mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
   more: 'M4 6h16M4 12h16M4 18h16',
+  database:
+    'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3m0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
 } as const;
 
 type IconName = keyof typeof ICONS;
@@ -114,6 +116,7 @@ const GROUPS: NavGroup[] = [
     links: [
       { href: '/ai-calls', label: 'AI calls', icon: 'sparkles' },
       { href: '/errors', label: 'Errors', icon: 'alert' },
+      { href: '/database', label: 'Database', icon: 'database' },
       { href: '/email', label: 'Email', icon: 'mail' },
       { href: '/skill-catalogs', label: 'Skill catalogs', icon: 'book' },
     ],

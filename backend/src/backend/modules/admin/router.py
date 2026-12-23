@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.ai.answer_writer import PURPOSE as AI_ANSWER_PURPOSE
 from backend.core.pagination import Page
 from backend.db.session import get_db
-from backend.modules.admin import posthog_report, service
+from backend.modules.admin import database_switch, posthog_report, service
 from backend.modules.admin.dependencies import Admin, get_admin
 from backend.modules.admin.leaderboard import Leaderboard, leaderboard
 from backend.modules.admin.repository import UserFilter
@@ -146,6 +146,21 @@ async def read_traffic_report(
     """The Traffic page: visitors per day by channel, sources against the period
     before and their sign-ups, landing pages, campaigns, devices and countries."""
     return await service.traffic_report(db, days=days, source=source, day=day)
+
+
+@router.get("/database", response_model=database_switch.DatabaseStatus)
+async def read_database(_: Admin = Depends(get_admin)) -> database_switch.DatabaseStatus:
+    """Which database the app runs on, and whether main and backup answer now."""
+    return await database_switch.status()
+
+
+@router.post("/database/switch", status_code=202)
+async def switch_database(
+    target: database_switch.Target,
+    _: Admin = Depends(get_admin),
+) -> None:
+    """Moves the app to the main or backup database. Heroku restarts it on that one."""
+    await database_switch.switch(target)
 
 
 @router.get("/posthog", response_model=PosthogReport)

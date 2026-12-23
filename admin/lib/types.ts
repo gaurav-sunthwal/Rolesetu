@@ -8,6 +8,7 @@ export type Stats = Schemas['AdminStats'];
 export type SignupSources = Schemas['SignupSources'];
 export type TrafficReport = Schemas['TrafficReport'];
 export type PosthogReport = Schemas['PosthogReport'];
+export type DatabaseStatus = Schemas['DatabaseStatus'];
 export type PosthogRecording = Schemas['PosthogRecording'];
 export type PosthogUser = Schemas['PosthogUser'];
 export type FeatureReport = Schemas['FeatureReport'];

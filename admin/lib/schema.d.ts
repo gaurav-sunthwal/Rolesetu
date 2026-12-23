@@ -1829,6 +1829,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/database': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Database
+     * @description Which database the app runs on, and whether main and backup answer now.
+     */
+    get: operations['read_database_api_v1_admin_database_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/database/switch': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Switch Database
+     * @description Moves the app to the main or backup database. Heroku restarts it on that one.
+     */
+    post: operations['switch_database_api_v1_admin_database_switch_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/posthog': {
     parameters: {
       query?: never;
@@ -4381,6 +4421,29 @@ export interface components {
       job_checks: number;
       /** Applications */
       applications: number;
+    };
+    /** DatabaseCheck */
+    DatabaseCheck: {
+      /**
+       * Name
+       * @enum {string}
+       */
+      name: 'main' | 'backup';
+      /** Configured */
+      configured: boolean;
+      /** Reachable */
+      reachable: boolean;
+      /** Problem */
+      problem?: string | null;
+    };
+    /** DatabaseStatus */
+    DatabaseStatus: {
+      /** Active */
+      active: ('main' | 'backup') | null;
+      /** Can Switch */
+      can_switch: boolean;
+      /** Databases */
+      databases: components['schemas']['DatabaseCheck'][];
     };
     /** DayCount */
     DayCount: {
@@ -11215,6 +11278,57 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['TrafficReport'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_database_api_v1_admin_database_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DatabaseStatus'];
+        };
+      };
+    };
+  };
+  switch_database_api_v1_admin_database_switch_post: {
+    parameters: {
+      query: {
+        target: 'main' | 'backup';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
         };
       };
       /** @description Validation Error */

@@ -55,6 +55,14 @@ class Settings(BaseSettings):
     posthog_project_id: str | None = None
     posthog_app_host: str = "https://us.posthog.com"
 
+    # The admin panel's database switch (runbook: docs/runbooks/database-backup.md).
+    # Both addresses in the app's form (postgresql+asyncpg://...?ssl=require). The
+    # switch sets DATABASE_URL on Heroku to one of them; Heroku then restarts the app.
+    database_url_main: str | None = None
+    database_url_backup: str | None = None
+    heroku_api_key: str | None = None
+    heroku_app_name: str = "rolesetu"
+
     # Cloudflare R2 (S3-compatible)
     r2_account_id: str | None = None
     r2_access_key_id: str | None = None
