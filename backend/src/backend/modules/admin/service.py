@@ -18,7 +18,7 @@ from backend.core.exceptions import (
 )
 from backend.core.pagination import Page, decode_cursor, encode_cursor
 from backend.db.session import get_sessionmaker
-from backend.modules.admin import emails, repository
+from backend.modules.admin import emails, posthog_report, repository
 from backend.modules.admin.dependencies import Admin
 from backend.modules.admin.models import OutreachEmail
 from backend.modules.admin.schemas import (
@@ -45,6 +45,7 @@ from backend.modules.admin.schemas import (
     ErrorGroup,
     ErrorSummary,
     OutreachRead,
+    PosthogUser,
     SignupSources,
     SiteReads,
     SiteTraffic,
@@ -63,6 +64,7 @@ from backend.modules.ats_check import uploads as ats_uploads
 from backend.modules.errors import repository as errors_repository
 from backend.modules.profiles import service as profiles_service
 from backend.modules.users import deletion
+from backend.modules.users.models import User
 from backend.modules.visits.service import CRAWLER_KIND, classify
 
 logger = logging.getLogger(__name__)
@@ -808,3 +810,10 @@ async def crawler_traffic(db: AsyncSession, *, days: int) -> CrawlerTraffic:
         bots=bots,
         paths=paths,
     )
+
+
+async def posthog_user(db: AsyncSession, *, user_id: uuid.UUID) -> PosthogUser:
+    user = await db.get(User, user_id)
+    if user is None:
+        raise NotFoundError("User not found")
+    return await posthog_report.user(user.firebase_uid)

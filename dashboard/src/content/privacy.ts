@@ -96,6 +96,7 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
       'Context.dev, which loads a job page for us when the site does not let our own reader in. Only the job’s link is sent, never anything about you.',
       'Razorpay, when you buy Pro. Your card, UPI or bank details go to Razorpay only; Rolesetu keeps the order and payment ids, the amount, and the dates your Pro covers.',
       'Microsoft Clarity, which records visits to this website to show us where pages are confusing. The signed-in area that shows your resume, profile and emails is masked from those recordings.',
+      'PostHog, our product analytics. It keeps, under a cookie, which pages of this website you visit, what you click, where you first came from (the referring site and any campaign tags in the link), your browser, device and approximate location, and recordings of visits with the text of your resume, profile and emails hidden. Once you sign in, these are joined to your account id, email and name, along with the extension’s usage events described above (never page content or anything you type). Switching analytics off in the extension stops its events reaching PostHog too.',
     ],
   },
   {

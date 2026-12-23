@@ -31,7 +31,16 @@ function reportCrawler(request: NextRequest, event: NextFetchEvent) {
 }
 
 export function proxy(request: NextRequest, event: NextFetchEvent) {
-  if (!request.nextUrl.pathname.startsWith('/api/')) {
+  const { pathname } = request.nextUrl;
+  // next.config skips Next's own trailing-slash redirect (PostHog's /ingest needs the
+  // slash), so the public pages keep one address each here.
+  if (pathname !== '/' && pathname.endsWith('/') && !pathname.startsWith('/api/')) {
+    // A plain URL: NextURL would put the slash back when it is printed.
+    const url = new URL(request.url);
+    url.pathname = pathname.replace(/\/+$/, '');
+    return NextResponse.redirect(url, 308);
+  }
+  if (!pathname.startsWith('/api/')) {
     reportCrawler(request, event);
     return NextResponse.next();
   }
