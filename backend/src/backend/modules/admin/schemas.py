@@ -495,6 +495,18 @@ class PosthogRecording(BaseModel):
     url: str
 
 
+class PosthogError(BaseModel):
+    """One kind of error, counted: a website exception or an extension failure."""
+
+    source: Literal["website", "extension"]
+    error: str
+    # The page it happened on (website) or the extension's version.
+    detail: str | None
+    events: int
+    people: int
+    last_seen: datetime
+
+
 class PosthogReport(BaseModel):
     """Everything on the admin panel's analytics page, for one period. When PostHog
     is not connected, `configured` is false and the rest is empty."""
@@ -511,6 +523,8 @@ class PosthogReport(BaseModel):
     breakdowns: list[PosthogBreakdown] = []
     people_list: list[PosthogPerson] = []
     recordings: list[PosthogRecording] = []
+    errors: list[PosthogError] = []
+    errors_url: str | None = None
     # Sections that could not be read, with why: the rest of the page still shows.
     problems: list[str] = []
 

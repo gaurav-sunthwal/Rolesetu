@@ -59,6 +59,11 @@ async def test_report_groups_rows_and_lists_failed_sections(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def query(hogql: str, values: dict[str, Any] | None = None) -> list[list[Any]]:
+        if "'$exception'" in hogql:
+            return [
+                ["website", '["Cannot read x"]', "/app", 3, 2, "2026-12-22T09:00:00Z"],
+                ["extension", "TypeError in content", "1.6.0", 7, 4, "2026-12-22T10:00:00Z"],
+            ]
         if "UNION ALL" in hogql:
             return [["came_from", "google.com", 40, 12], ["browser", "Chrome", 90, 30]]
         if "GROUP BY day" in hogql:
@@ -83,4 +88,5 @@ async def test_report_groups_rows_and_lists_failed_sections(
     assert report.daily[0].pageviews == 20
     assert report.recordings[0].duration_seconds == 61
     assert report.people_list == []
+    assert [(e.source, e.events) for e in report.errors] == [("extension", 7), ("website", 3)]
     assert report.problems == ["People: PostHog answered 500"]

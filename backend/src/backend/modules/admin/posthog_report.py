@@ -17,6 +17,7 @@ from backend.core.exceptions import AppError
 from backend.modules.admin.schemas import (
     PosthogBreakdown,
     PosthogDay,
+    PosthogError,
     PosthogFact,
     PosthogPerson,
     PosthogRecording,
@@ -188,6 +189,46 @@ async def _people(days: int) -> list[PosthogPerson]:
     ]
 
 
+ERRORS_SHOWN = 50
+# The website's message: newer PostHog keeps it in $exception_values, older in
+# $exception_message; the raw list is the last resort.
+_WEB_ERROR = (
+    "left(coalesce(toString(properties.$exception_values), "
+    "toString(properties.$exception_message), toString(properties.$exception_list), "
+    "'Unknown error'), 160)"
+)
+_EXT_ERROR = (
+    "concat(coalesce(toString(properties.kind), 'unknown'), ' in ', "
+    "coalesce(toString(properties.where), 'unknown part'))"
+)
+
+
+async def _errors(days: int) -> list[PosthogError]:
+    rows = await posthog.query(
+        f"""
+        SELECT 'website', {_WEB_ERROR} AS label, any(properties.$pathname),
+               count(), uniq(person_id), max(timestamp)
+        FROM events WHERE {_since(days)} AND event = '$exception' GROUP BY label
+        UNION ALL
+        SELECT 'extension', {_EXT_ERROR} AS label, any(properties.$app_version),
+               count(), uniq(person_id), max(timestamp)
+        FROM events WHERE {_since(days)} AND event = 'ext_error' GROUP BY label
+        """
+    )
+    errors = [
+        PosthogError(
+            source=r[0],
+            error=str(r[1]),
+            detail=_text(r[2]),
+            events=r[3],
+            people=r[4],
+            last_seen=_when(r[5]),
+        )
+        for r in rows
+    ]
+    return sorted(errors, key=lambda error: (-error.events, -error.people))[:ERRORS_SHOWN]
+
+
 async def _recordings(person_uuid: str | None = None) -> list[PosthogRecording]:
     return [_recording(row) for row in await posthog.recordings(25, person_uuid)]
 
@@ -196,12 +237,13 @@ async def report(days: int) -> PosthogReport:
     if not posthog.reads_configured():
         return PosthogReport(configured=False, days=days)
     problems: list[str] = []
-    overview, daily, breakdowns, people, recordings = await asyncio.gather(
+    overview, daily, breakdowns, people, recordings, errors = await asyncio.gather(
         _safe(problems, "Totals", _overview(days), [0, 0, 0, 0, 0]),
         _safe(problems, "Daily", _daily(days), []),
         _safe(problems, "Breakdowns", _breakdowns(days), []),
         _safe(problems, "People", _people(days), []),
         _safe(problems, "Recordings", _recordings(), []),
+        _safe(problems, "Errors", _errors(days), []),
     )
     return PosthogReport(
         configured=True,
@@ -216,6 +258,8 @@ async def report(days: int) -> PosthogReport:
         breakdowns=breakdowns,
         people_list=people,
         recordings=recordings,
+        errors=errors,
+        errors_url=posthog.project_url("/error_tracking"),
         problems=problems,
     )
 

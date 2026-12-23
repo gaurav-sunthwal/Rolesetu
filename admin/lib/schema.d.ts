@@ -6608,6 +6608,30 @@ export interface components {
       /** Extension Events */
       extension_events: number;
     };
+    /**
+     * PosthogError
+     * @description One kind of error, counted: a website exception or an extension failure.
+     */
+    PosthogError: {
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: 'website' | 'extension';
+      /** Error */
+      error: string;
+      /** Detail */
+      detail: string | null;
+      /** Events */
+      events: number;
+      /** People */
+      people: number;
+      /**
+       * Last Seen
+       * Format: date-time
+       */
+      last_seen: string;
+    };
     /** PosthogFact */
     PosthogFact: {
       /** Label */
@@ -6723,6 +6747,13 @@ export interface components {
        * @default []
        */
       recordings: components['schemas']['PosthogRecording'][];
+      /**
+       * Errors
+       * @default []
+       */
+      errors: components['schemas']['PosthogError'][];
+      /** Errors Url */
+      errors_url?: string | null;
       /**
        * Problems
        * @default []

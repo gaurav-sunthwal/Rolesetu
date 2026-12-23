@@ -61,6 +61,59 @@ function Tile({ label, value }: { label: string; value: number }) {
   );
 }
 
+/** What broke, most often first: website exceptions and the extension's own failures. */
+function Errors({ report }: { report: PosthogReport }) {
+  return (
+    <Card>
+      <div className="border-line flex items-center justify-between gap-3 border-b px-4 py-3">
+        <h2 className="font-semibold">Errors ({report.errors.length})</h2>
+        {report.errors_url && (
+          <a
+            href={report.errors_url}
+            target="_blank"
+            rel="noreferrer"
+            className="text-accent text-sm hover:underline"
+          >
+            Open error tracking
+          </a>
+        )}
+      </div>
+      {report.errors.length === 0 ? (
+        <Empty>No errors in this period.</Empty>
+      ) : (
+        <div className="max-h-[32rem] overflow-auto">
+          <table className="w-full text-sm">
+            <thead className="border-line bg-page sticky top-0 border-b">
+              <tr>
+                <th className={th}>Where</th>
+                <th className={th}>Error</th>
+                <th className={th}>Page or version</th>
+                <th className={th}>Times</th>
+                <th className={th}>People</th>
+                <th className={th}>Last seen</th>
+              </tr>
+            </thead>
+            <tbody className="divide-line divide-y">
+              {report.errors.map((error) => (
+                <tr key={`${error.source}-${error.error}`}>
+                  <td className={td}>{error.source === 'website' ? 'Website' : 'Extension'}</td>
+                  <td className={`${td} max-w-md truncate font-medium`} title={error.error}>
+                    {error.error}
+                  </td>
+                  <td className={`${td} text-ink-2 max-w-56 truncate`}>{error.detail ?? '–'}</td>
+                  <td className={`${td} tabular-nums`}>{n(error.events)}</td>
+                  <td className={`${td} tabular-nums`}>{n(error.people)}</td>
+                  <td className={`${td} whitespace-nowrap`}>{formatDateTime(error.last_seen)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function Report({ report }: { report: PosthogReport }) {
   return (
     <div className="space-y-6">
@@ -175,6 +228,8 @@ function Report({ report }: { report: PosthogReport }) {
           </div>
         )}
       </Card>
+
+      <Errors report={report} />
 
       <Recordings recordings={report.recordings} />
     </div>
