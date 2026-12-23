@@ -1,8 +1,9 @@
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.core import posthog
 from backend.db.session import get_db
 from backend.modules.ext_events import repository as events_repo
 from backend.modules.ext_events.schemas import ExtEventsWrite
@@ -214,6 +215,7 @@ async def write_ai_answer(
 @router.post("/events", status_code=204)
 async def record_events(
     payload: ExtEventsWrite,
+    background: BackgroundTasks,
     user: User = Depends(get_db_user_or_extension),
     db: AsyncSession = Depends(get_db),
 ) -> None:
@@ -241,3 +243,15 @@ async def record_events(
     )
     if payload.install is not None:
         await installs_service.link(db, payload.install, user.id)
+    # Same person as on the website (identified by Firebase uid there too).
+    batch = [event.to_posthog(user.firebase_uid, now) for event in payload.events]
+    if payload.install is not None:
+        # Joins the install's steps from before sign-in to this person.
+        batch.append(
+            {
+                "event": "$create_alias",
+                "distinct_id": user.firebase_uid,
+                "properties": {"alias": payload.install},
+            }
+        )
+    background.add_task(posthog.capture, batch)

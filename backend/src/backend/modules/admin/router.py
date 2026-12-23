@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.ai.answer_writer import PURPOSE as AI_ANSWER_PURPOSE
 from backend.core.pagination import Page
 from backend.db.session import get_db
-from backend.modules.admin import service
+from backend.modules.admin import posthog_report, service
 from backend.modules.admin.dependencies import Admin, get_admin
 from backend.modules.admin.leaderboard import Leaderboard, leaderboard
 from backend.modules.admin.repository import UserFilter
@@ -35,6 +35,8 @@ from backend.modules.admin.schemas import (
     ErrorEventRead,
     ErrorSummary,
     OutreachRead,
+    PosthogReport,
+    PosthogUser,
     SignupSources,
     SiteTraffic,
     TrafficReport,
@@ -144,6 +146,26 @@ async def read_traffic_report(
     """The Traffic page: visitors per day by channel, sources against the period
     before and their sign-ups, landing pages, campaigns, devices and countries."""
     return await service.traffic_report(db, days=days, source=source, day=day)
+
+
+@router.get("/posthog", response_model=PosthogReport)
+async def read_posthog_report(
+    days: Annotated[int, Query(ge=1, le=90)] = 30,
+    _: Admin = Depends(get_admin),
+) -> PosthogReport:
+    """Product analytics from PostHog: people, where they first came from (referrer,
+    UTM), pages, clicks, website and extension events, devices, places, recordings."""
+    return await posthog_report.report(days)
+
+
+@router.get("/users/{user_id}/posthog", response_model=PosthogUser)
+async def read_user_posthog(
+    user_id: uuid.UUID,
+    _: Admin = Depends(get_admin),
+    db: AsyncSession = Depends(get_db),
+) -> PosthogUser:
+    """One user in PostHog: first touch, device, latest events and recordings."""
+    return await service.posthog_user(db, user_id=user_id)
 
 
 @router.get("/crawlers", response_model=CrawlerTraffic)

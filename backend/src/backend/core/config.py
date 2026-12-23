@@ -46,6 +46,15 @@ class Settings(BaseSettings):
     # address headers are believed from anyone, which is spoofable.
     proxy_secret: str | None = None
 
+    # PostHog product analytics. The project key (phc_...) is public: with it the API
+    # forwards extension events. The personal key (phx_..., scope query:read) lets the
+    # admin panel read reports. Either unset: that half is off.
+    posthog_project_key: str | None = None
+    posthog_ingest_host: str = "https://us.i.posthog.com"
+    posthog_personal_api_key: str | None = None
+    posthog_project_id: str | None = None
+    posthog_app_host: str = "https://us.posthog.com"
+
     # Cloudflare R2 (S3-compatible)
     r2_account_id: str | None = None
     r2_access_key_id: str | None = None

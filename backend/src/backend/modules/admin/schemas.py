@@ -445,3 +445,94 @@ class BulkQueued(BaseModel):
 
 # The user detail names OutreachRead before it is defined above.
 AdminUserDetail.model_rebuild()
+
+
+# ── PostHog product analytics ─────────────────────────────────────────────────
+
+
+class PosthogRow(BaseModel):
+    label: str
+    events: int
+    people: int
+
+
+class PosthogBreakdown(BaseModel):
+    """One table: where people came from, which pages, which browsers..."""
+
+    key: str
+    title: str
+    rows: list[PosthogRow]
+
+
+class PosthogDay(BaseModel):
+    day: str  # YYYY-MM-DD
+    people: int
+    pageviews: int
+    extension_events: int
+
+
+class PosthogPerson(BaseModel):
+    distinct_id: str
+    email: str | None
+    name: str | None
+    first_seen: datetime
+    last_seen: datetime
+    came_from: str | None
+    utm_source: str | None
+    country: str | None
+    browser: str | None
+    pageviews: int
+    events: int
+    url: str
+
+
+class PosthogRecording(BaseModel):
+    id: str
+    person: str | None
+    start_time: datetime
+    duration_seconds: int
+    start_url: str | None
+    url: str
+
+
+class PosthogReport(BaseModel):
+    """Everything on the admin panel's analytics page, for one period. When PostHog
+    is not connected, `configured` is false and the rest is empty."""
+
+    configured: bool
+    project_url: str | None = None
+    days: int
+    people: int = 0
+    signed_in_people: int = 0
+    pageviews: int = 0
+    sessions: int = 0
+    extension_events: int = 0
+    daily: list[PosthogDay] = []
+    breakdowns: list[PosthogBreakdown] = []
+    people_list: list[PosthogPerson] = []
+    recordings: list[PosthogRecording] = []
+    # Sections that could not be read, with why: the rest of the page still shows.
+    problems: list[str] = []
+
+
+class PosthogFact(BaseModel):
+    label: str
+    value: str
+
+
+class PosthogUserEvent(BaseModel):
+    at: datetime
+    event: str
+    where: str | None
+
+
+class PosthogUser(BaseModel):
+    """One Rolesetu user as PostHog knows them: first touch, device, latest events."""
+
+    configured: bool
+    found: bool = False
+    person_url: str | None = None
+    facts: list[PosthogFact] = []
+    events: list[PosthogUserEvent] = []
+    recordings: list[PosthogRecording] = []
+    problems: list[str] = []

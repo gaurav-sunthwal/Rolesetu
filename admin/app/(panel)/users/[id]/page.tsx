@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { UserBillingCard } from '@/components/billing/UserBillingCard';
 import { ExtensionTimeline } from '@/components/ExtensionTimeline';
+import { PosthogUserCard } from '@/components/Posthog';
 import { ResumeModal } from '@/components/ResumeModal';
 import { UserEmail } from '@/components/UserEmail';
 import {
@@ -361,6 +362,8 @@ export default function UserPage() {
       </Section>
 
       <ExtensionTimeline userId={user.id} />
+
+      <PosthogUserCard userId={user.id} />
 
       <UserEmail userId={user.id} sent={detail.data.panel_emails} />
 

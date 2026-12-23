@@ -76,13 +76,27 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    if (!backendOrigin) return [];
+    // PostHog through this site's own address: ad blockers drop requests to posthog.com.
+    const posthog = [
+      {
+        source: '/ingest/static/:path*',
+        destination: 'https://us-assets.i.posthog.com/static/:path*',
+      },
+      { source: '/ingest/:path*', destination: 'https://us.i.posthog.com/:path*' },
+    ];
     return {
-      beforeFiles: [{ source: '/api/:path*', destination: `${backendOrigin}/api/:path*` }],
+      beforeFiles: [
+        ...(backendOrigin
+          ? [{ source: '/api/:path*', destination: `${backendOrigin}/api/:path*` }]
+          : []),
+        ...posthog,
+      ],
       afterFiles: [],
       fallback: [],
     };
   },
+  // PostHog's API paths end in a slash; Next would otherwise redirect them away.
+  skipTrailingSlashRedirect: true,
   cacheComponents: true,
   partialPrefetching: true,
   // The still picture shown before a YouTube video is played.

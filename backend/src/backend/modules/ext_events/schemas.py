@@ -1,5 +1,5 @@
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
@@ -92,6 +92,32 @@ class ExtEventWrite(BaseModel):
             return None
         at = self.at if self.at.tzinfo else self.at.replace(tzinfo=UTC)
         return at if now - _OLDEST <= at <= now else None
+
+    def to_posthog(self, distinct_id: str, now: datetime) -> dict[str, Any]:
+        """This event as PostHog takes it. Same labels the API stores, nothing more."""
+        properties: dict[str, Any] = {
+            **(self.props or {}),
+            "source": "extension",
+            "$lib": "rolesetu-extension",
+        }
+        for key, value in (
+            ("host", self.host),
+            ("count", self.count),
+            ("$app_version", self.version),
+            ("ext_session", self.session),
+        ):
+            if value is not None:
+                properties[key] = value
+        event: dict[str, Any] = {
+            "event": self.name,
+            "distinct_id": distinct_id,
+            "properties": properties,
+            "timestamp": (self.happened_at(now) or now).isoformat(),
+        }
+        # PostHog drops a second event with the same uuid: a retried batch counts once.
+        if self.id and len(self.id) == 36:
+            event["uuid"] = self.id
+        return event
 
 
 class ExtEventsWrite(BaseModel):

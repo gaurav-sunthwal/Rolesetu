@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { useEffect, useRef, useState } from 'react';
 import { Toaster } from 'sonner';
 
+import { PostHog } from '@/components/posthog';
 import { ThemeProvider } from '@/components/theme-provider';
 import { ReferralCapture } from '@/features/billing/referrals';
 import { SignupViaRecorder } from '@/features/feature-usage/track';
@@ -53,6 +54,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ClearCacheOnAccountChange />
+          <PostHog />
           <ReferralCapture />
           <SourceCapture />
           <SignupViaRecorder />

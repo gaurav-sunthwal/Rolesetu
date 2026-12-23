@@ -1829,6 +1829,47 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/posthog': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Posthog Report
+     * @description Product analytics from PostHog: people, where they first came from (referrer,
+     *     UTM), pages, clicks, website and extension events, devices, places, recordings.
+     */
+    get: operations['read_posthog_report_api_v1_admin_posthog_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{user_id}/posthog': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read User Posthog
+     * @description One user in PostHog: first touch, device, latest events and recordings.
+     */
+    get: operations['read_user_posthog_api_v1_admin_users__user_id__posthog_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/crawlers': {
     parameters: {
       query?: never;
@@ -5930,6 +5971,13 @@ export interface components {
       min_years: number | null;
       /** Max Years */
       max_years: number | null;
+      /**
+       * Work Mode
+       * @enum {string}
+       */
+      work_mode: 'remote' | 'hybrid' | 'onsite' | 'not_stated';
+      /** Skills */
+      skills: string[];
     };
     /**
      * MarketJobDetail
@@ -5961,6 +6009,13 @@ export interface components {
       min_years: number | null;
       /** Max Years */
       max_years: number | null;
+      /**
+       * Work Mode
+       * @enum {string}
+       */
+      work_mode: 'remote' | 'hybrid' | 'onsite' | 'not_stated';
+      /** Skills */
+      skills: string[];
       /** Description */
       description: string;
       /** Places */
@@ -5973,11 +6028,6 @@ export interface components {
       role_name: string | null;
       /** Fresher */
       fresher: boolean;
-      /**
-       * Work Mode
-       * @enum {string}
-       */
-      work_mode: 'remote' | 'hybrid' | 'onsite' | 'not_stated';
       /** Employment Type */
       employment_type: ('FULL_TIME' | 'PART_TIME' | 'CONTRACTOR' | 'INTERN') | null;
       /**
@@ -5987,8 +6037,6 @@ export interface components {
       valid_through: string;
       /** Indexable */
       indexable: boolean;
-      /** Skills */
-      skills: string[];
     };
     /**
      * MarketJobLink
@@ -6536,6 +6584,206 @@ export interface components {
       views: number;
       /** Views 24H */
       views_24h: number;
+    };
+    /**
+     * PosthogBreakdown
+     * @description One table: where people came from, which pages, which browsers...
+     */
+    PosthogBreakdown: {
+      /** Key */
+      key: string;
+      /** Title */
+      title: string;
+      /** Rows */
+      rows: components['schemas']['PosthogRow'][];
+    };
+    /** PosthogDay */
+    PosthogDay: {
+      /** Day */
+      day: string;
+      /** People */
+      people: number;
+      /** Pageviews */
+      pageviews: number;
+      /** Extension Events */
+      extension_events: number;
+    };
+    /** PosthogFact */
+    PosthogFact: {
+      /** Label */
+      label: string;
+      /** Value */
+      value: string;
+    };
+    /** PosthogPerson */
+    PosthogPerson: {
+      /** Distinct Id */
+      distinct_id: string;
+      /** Email */
+      email: string | null;
+      /** Name */
+      name: string | null;
+      /**
+       * First Seen
+       * Format: date-time
+       */
+      first_seen: string;
+      /**
+       * Last Seen
+       * Format: date-time
+       */
+      last_seen: string;
+      /** Came From */
+      came_from: string | null;
+      /** Utm Source */
+      utm_source: string | null;
+      /** Country */
+      country: string | null;
+      /** Browser */
+      browser: string | null;
+      /** Pageviews */
+      pageviews: number;
+      /** Events */
+      events: number;
+      /** Url */
+      url: string;
+    };
+    /** PosthogRecording */
+    PosthogRecording: {
+      /** Id */
+      id: string;
+      /** Person */
+      person: string | null;
+      /**
+       * Start Time
+       * Format: date-time
+       */
+      start_time: string;
+      /** Duration Seconds */
+      duration_seconds: number;
+      /** Start Url */
+      start_url: string | null;
+      /** Url */
+      url: string;
+    };
+    /**
+     * PosthogReport
+     * @description Everything on the admin panel's analytics page, for one period. When PostHog
+     *     is not connected, `configured` is false and the rest is empty.
+     */
+    PosthogReport: {
+      /** Configured */
+      configured: boolean;
+      /** Project Url */
+      project_url?: string | null;
+      /** Days */
+      days: number;
+      /**
+       * People
+       * @default 0
+       */
+      people: number;
+      /**
+       * Signed In People
+       * @default 0
+       */
+      signed_in_people: number;
+      /**
+       * Pageviews
+       * @default 0
+       */
+      pageviews: number;
+      /**
+       * Sessions
+       * @default 0
+       */
+      sessions: number;
+      /**
+       * Extension Events
+       * @default 0
+       */
+      extension_events: number;
+      /**
+       * Daily
+       * @default []
+       */
+      daily: components['schemas']['PosthogDay'][];
+      /**
+       * Breakdowns
+       * @default []
+       */
+      breakdowns: components['schemas']['PosthogBreakdown'][];
+      /**
+       * People List
+       * @default []
+       */
+      people_list: components['schemas']['PosthogPerson'][];
+      /**
+       * Recordings
+       * @default []
+       */
+      recordings: components['schemas']['PosthogRecording'][];
+      /**
+       * Problems
+       * @default []
+       */
+      problems: string[];
+    };
+    /** PosthogRow */
+    PosthogRow: {
+      /** Label */
+      label: string;
+      /** Events */
+      events: number;
+      /** People */
+      people: number;
+    };
+    /**
+     * PosthogUser
+     * @description One Rolesetu user as PostHog knows them: first touch, device, latest events.
+     */
+    PosthogUser: {
+      /** Configured */
+      configured: boolean;
+      /**
+       * Found
+       * @default false
+       */
+      found: boolean;
+      /** Person Url */
+      person_url?: string | null;
+      /**
+       * Facts
+       * @default []
+       */
+      facts: components['schemas']['PosthogFact'][];
+      /**
+       * Events
+       * @default []
+       */
+      events: components['schemas']['PosthogUserEvent'][];
+      /**
+       * Recordings
+       * @default []
+       */
+      recordings: components['schemas']['PosthogRecording'][];
+      /**
+       * Problems
+       * @default []
+       */
+      problems: string[];
+    };
+    /** PosthogUserEvent */
+    PosthogUserEvent: {
+      /**
+       * At
+       * Format: date-time
+       */
+      at: string;
+      /** Event */
+      event: string;
+      /** Where */
+      where: string | null;
     };
     /** PriceRead */
     PriceRead: {
@@ -8696,6 +8944,8 @@ export interface operations {
         company?: string | null;
         freshers?: boolean;
         limit?: number;
+        q?: string | null;
+        offset?: number;
       };
       header?: never;
       path?: never;
@@ -10934,6 +11184,68 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['TrafficReport'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_posthog_report_api_v1_admin_posthog_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PosthogReport'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_user_posthog_api_v1_admin_users__user_id__posthog_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PosthogUser'];
         };
       };
       /** @description Validation Error */
