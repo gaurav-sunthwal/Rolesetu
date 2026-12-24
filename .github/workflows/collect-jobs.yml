@@ -8,8 +8,8 @@
 # It is safe alongside the API's loop: both take the same lease in the database, and
 # a run only starts when the last one finished more than 20 hours ago.
 #
-# Database: the DATABASE_URL secret if it is set (the same value as on Render),
-# otherwise MAIN_DATABASE_URL, the one the backup job uses. Either URL form works.
+# Database: the one the app runs on now (Heroku's DATABASE_URL), else the DATABASE_URL secret,
+# else MAIN_DATABASE_URL, the one the backup job uses. Either URL form works.
 name: collect-jobs
 
 on:
@@ -50,7 +50,16 @@ jobs:
         working-directory: ${{ github.workspace }}
         env:
           SECRET_URL: ${{ secrets.DATABASE_URL || secrets.MAIN_DATABASE_URL }}
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
         run: |
+          # The database the app runs on now (main or backup: admin → Database switches
+          # it), so the jobs land where the app reads them. The secrets are the fallback.
+          if [ -n "$HEROKU_API_KEY" ]; then
+            live=$(curl -fsS -m 20 https://api.heroku.com/apps/rolesetu/config-vars \
+              -H "Accept: application/vnd.heroku+json; version=3" \
+              -H "Authorization: Bearer $HEROKU_API_KEY" | jq -r '.DATABASE_URL // empty' || true)
+            if [ -n "$live" ]; then SECRET_URL="$live"; fi
+          fi
           if [ -z "$SECRET_URL" ]; then
             echo "::error::Add the DATABASE_URL secret (Settings → Secrets and variables → Actions)."
             exit 1

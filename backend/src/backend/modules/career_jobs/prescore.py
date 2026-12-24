@@ -1,5 +1,6 @@
-"""Scores the new jobs for people who use Fresh jobs, right after the daily collection,
-so their list is ready before they open the page. Then exits.
+"""Scores the new jobs for people who use Fresh jobs (and the daily job alert's
+recipients), right after the daily collection, so their list is ready before they
+open the page. Then exits.
 
 Runs in GitHub Actions after the collection (.github/workflows/collect-jobs.yml),
 where a long CPU run costs nothing, instead of on the API's small server. Safe to
@@ -15,6 +16,7 @@ from datetime import UTC, datetime, timedelta
 
 from backend.db.session import get_engine, get_sessionmaker
 from backend.modules.career_jobs import rankings, service, store
+from backend.modules.job_alerts.service import recipients as alert_recipients
 from backend.modules.profiles.service import get_profile
 
 logger = logging.getLogger(__name__)
@@ -33,6 +35,13 @@ async def prescore() -> tuple[int, int]:
         collection = await store.current(db)
         names = await service.names_of(db, collection)
         due = await rankings.recently_opened(db, datetime.now(UTC) - ACTIVE_WITHIN)
+        # The daily job alert reads these people's rankings, opened Fresh jobs or not.
+        listed = {user_id for user_id, _, _ in due}
+        due = [
+            (person.user_id, -1, -1)
+            for person in await alert_recipients(db)
+            if person.user_id not in listed
+        ] + due
     deadline = time.monotonic() + BUDGET.total_seconds()
     scored = 0
     for index, (user_id, profile_version, collection_version) in enumerate(due):

@@ -27,6 +27,7 @@ from backend.modules.ext_installs import models as ext_installs_models  # noqa: 
 from backend.modules.extension import models as extension_models  # noqa: F401
 from backend.modules.feature_usage import models as feature_usage_models  # noqa: F401
 from backend.modules.inbox import models as inbox_models  # noqa: F401
+from backend.modules.job_alerts import models as job_alerts_models  # noqa: F401
 from backend.modules.llm_keys import models as llm_keys_models  # noqa: F401
 from backend.modules.matches import models as matches_models  # noqa: F401
 

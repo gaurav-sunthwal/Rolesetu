@@ -15,6 +15,7 @@ from backend.modules.extension.router import router as extension_router
 from backend.modules.feature_usage.router import admin_router as feature_usage_admin_router
 from backend.modules.feature_usage.router import router as feature_usage_router
 from backend.modules.inbox.router import router as inbox_router
+from backend.modules.job_alerts.router import router as job_alerts_router
 from backend.modules.llm_keys.router import router as llm_keys_router
 from backend.modules.matches.router import router as matches_router
 
@@ -68,3 +69,4 @@ api_router.include_router(feature_usage_admin_router)
 api_router.include_router(admin_router)
 api_router.include_router(social_router)
 api_router.include_router(email_sender_router)
+api_router.include_router(job_alerts_router)

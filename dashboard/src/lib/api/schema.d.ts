@@ -1829,6 +1829,87 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/database': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Database
+     * @description Which database the app runs on, and whether main and backup answer now.
+     */
+    get: operations['read_database_api_v1_admin_database_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/database/switch': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Switch Database
+     * @description Moves the app to the main or backup database. Heroku restarts it on that one.
+     */
+    post: operations['switch_database_api_v1_admin_database_switch_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/posthog': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Posthog Report
+     * @description Product analytics from PostHog: people, where they first came from (referrer,
+     *     UTM), pages, clicks, website and extension events, devices, places, recordings.
+     */
+    get: operations['read_posthog_report_api_v1_admin_posthog_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{user_id}/posthog': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read User Posthog
+     * @description One user in PostHog: first touch, device, latest events and recordings.
+     */
+    get: operations['read_user_posthog_api_v1_admin_users__user_id__posthog_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/crawlers': {
     parameters: {
       query?: never;
@@ -3023,6 +3104,27 @@ export interface paths {
     put?: never;
     /** Send Test */
     post: operations['send_test_api_v1_admin_email_sender_test_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/job-alerts/unsubscribe': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Unsubscribe
+     * @description Stops the daily job alert for the person whose email held the link; with a
+     *     reason, also records why.
+     */
+    post: operations['unsubscribe_api_v1_job_alerts_unsubscribe_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -4340,6 +4442,29 @@ export interface components {
       job_checks: number;
       /** Applications */
       applications: number;
+    };
+    /** DatabaseCheck */
+    DatabaseCheck: {
+      /**
+       * Name
+       * @enum {string}
+       */
+      name: 'main' | 'backup';
+      /** Configured */
+      configured: boolean;
+      /** Reachable */
+      reachable: boolean;
+      /** Problem */
+      problem?: string | null;
+    };
+    /** DatabaseStatus */
+    DatabaseStatus: {
+      /** Active */
+      active: ('main' | 'backup') | null;
+      /** Can Switch */
+      can_switch: boolean;
+      /** Databases */
+      databases: components['schemas']['DatabaseCheck'][];
     };
     /** DayCount */
     DayCount: {
@@ -6544,6 +6669,237 @@ export interface components {
       /** Views 24H */
       views_24h: number;
     };
+    /**
+     * PosthogBreakdown
+     * @description One table: where people came from, which pages, which browsers...
+     */
+    PosthogBreakdown: {
+      /** Key */
+      key: string;
+      /** Title */
+      title: string;
+      /** Rows */
+      rows: components['schemas']['PosthogRow'][];
+    };
+    /** PosthogDay */
+    PosthogDay: {
+      /** Day */
+      day: string;
+      /** People */
+      people: number;
+      /** Pageviews */
+      pageviews: number;
+      /** Extension Events */
+      extension_events: number;
+    };
+    /**
+     * PosthogError
+     * @description One kind of error, counted: a website exception or an extension failure.
+     */
+    PosthogError: {
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: 'website' | 'extension';
+      /** Error */
+      error: string;
+      /** Detail */
+      detail: string | null;
+      /** Events */
+      events: number;
+      /** People */
+      people: number;
+      /**
+       * Last Seen
+       * Format: date-time
+       */
+      last_seen: string;
+    };
+    /** PosthogFact */
+    PosthogFact: {
+      /** Label */
+      label: string;
+      /** Value */
+      value: string;
+    };
+    /** PosthogPerson */
+    PosthogPerson: {
+      /** Distinct Id */
+      distinct_id: string;
+      /** Email */
+      email: string | null;
+      /** Name */
+      name: string | null;
+      /**
+       * First Seen
+       * Format: date-time
+       */
+      first_seen: string;
+      /**
+       * Last Seen
+       * Format: date-time
+       */
+      last_seen: string;
+      /** Came From */
+      came_from: string | null;
+      /** Utm Source */
+      utm_source: string | null;
+      /** Country */
+      country: string | null;
+      /** Browser */
+      browser: string | null;
+      /** Pageviews */
+      pageviews: number;
+      /** Events */
+      events: number;
+      /** Url */
+      url: string;
+    };
+    /** PosthogRecording */
+    PosthogRecording: {
+      /** Id */
+      id: string;
+      /** Person */
+      person: string | null;
+      /**
+       * Start Time
+       * Format: date-time
+       */
+      start_time: string;
+      /** Duration Seconds */
+      duration_seconds: number;
+      /** Start Url */
+      start_url: string | null;
+      /** Url */
+      url: string;
+    };
+    /**
+     * PosthogReport
+     * @description Everything on the admin panel's analytics page, for one period. When PostHog
+     *     is not connected, `configured` is false and the rest is empty.
+     */
+    PosthogReport: {
+      /** Configured */
+      configured: boolean;
+      /** Project Url */
+      project_url?: string | null;
+      /** Days */
+      days: number;
+      /**
+       * People
+       * @default 0
+       */
+      people: number;
+      /**
+       * Signed In People
+       * @default 0
+       */
+      signed_in_people: number;
+      /**
+       * Pageviews
+       * @default 0
+       */
+      pageviews: number;
+      /**
+       * Sessions
+       * @default 0
+       */
+      sessions: number;
+      /**
+       * Extension Events
+       * @default 0
+       */
+      extension_events: number;
+      /**
+       * Daily
+       * @default []
+       */
+      daily: components['schemas']['PosthogDay'][];
+      /**
+       * Breakdowns
+       * @default []
+       */
+      breakdowns: components['schemas']['PosthogBreakdown'][];
+      /**
+       * People List
+       * @default []
+       */
+      people_list: components['schemas']['PosthogPerson'][];
+      /**
+       * Recordings
+       * @default []
+       */
+      recordings: components['schemas']['PosthogRecording'][];
+      /**
+       * Errors
+       * @default []
+       */
+      errors: components['schemas']['PosthogError'][];
+      /** Errors Url */
+      errors_url?: string | null;
+      /**
+       * Problems
+       * @default []
+       */
+      problems: string[];
+    };
+    /** PosthogRow */
+    PosthogRow: {
+      /** Label */
+      label: string;
+      /** Events */
+      events: number;
+      /** People */
+      people: number;
+    };
+    /**
+     * PosthogUser
+     * @description One Rolesetu user as PostHog knows them: first touch, device, latest events.
+     */
+    PosthogUser: {
+      /** Configured */
+      configured: boolean;
+      /**
+       * Found
+       * @default false
+       */
+      found: boolean;
+      /** Person Url */
+      person_url?: string | null;
+      /**
+       * Facts
+       * @default []
+       */
+      facts: components['schemas']['PosthogFact'][];
+      /**
+       * Events
+       * @default []
+       */
+      events: components['schemas']['PosthogUserEvent'][];
+      /**
+       * Recordings
+       * @default []
+       */
+      recordings: components['schemas']['PosthogRecording'][];
+      /**
+       * Problems
+       * @default []
+       */
+      problems: string[];
+    };
+    /** PosthogUserEvent */
+    PosthogUserEvent: {
+      /**
+       * At
+       * Format: date-time
+       */
+      at: string;
+      /** Event */
+      event: string;
+      /** Where */
+      where: string | null;
+    };
     /** PriceRead */
     PriceRead: {
       /** Plan */
@@ -7753,6 +8109,15 @@ export interface components {
       share: number;
       /** Change */
       change: number | null;
+    };
+    /** UnsubscribeWrite */
+    UnsubscribeWrite: {
+      /** Token */
+      token: string;
+      /** Reason */
+      reason?: ('too_many' | 'not_relevant' | 'low_scores' | 'found_job' | 'other') | null;
+      /** Note */
+      note?: string | null;
     };
     /** UnusualActivity */
     UnusualActivity: {
@@ -10956,6 +11321,119 @@ export interface operations {
       };
     };
   };
+  read_database_api_v1_admin_database_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DatabaseStatus'];
+        };
+      };
+    };
+  };
+  switch_database_api_v1_admin_database_switch_post: {
+    parameters: {
+      query: {
+        target: 'main' | 'backup';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_posthog_report_api_v1_admin_posthog_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PosthogReport'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_user_posthog_api_v1_admin_users__user_id__posthog_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PosthogUser'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   read_crawler_traffic_api_v1_admin_crawlers_get: {
     parameters: {
       query?: {
@@ -12962,6 +13440,37 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['TestSent'];
+        };
+      };
+    };
+  };
+  unsubscribe_api_v1_job_alerts_unsubscribe_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UnsubscribeWrite'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };

@@ -63,6 +63,10 @@ class Settings(BaseSettings):
     heroku_api_key: str | None = None
     heroku_app_name: str = "rolesetu"
 
+    # The daily job alert goes to this many of the most active users (with a resume).
+    # 0 turns it off.
+    job_alert_users: int = 5
+
     # Cloudflare R2 (S3-compatible)
     r2_account_id: str | None = None
     r2_access_key_id: str | None = None

@@ -15,6 +15,7 @@ from backend.modules.billing import reminders as payment_reminders
 from backend.modules.career_jobs import schedule as career_jobs_schedule
 from backend.modules.career_jobs import service as career_jobs_service
 from backend.modules.feedback import service as feedback
+from backend.modules.job_alerts import service as job_alerts
 from backend.modules.matches.local import semantic
 from backend.modules.social import publisher as social_publisher
 
@@ -33,6 +34,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     )
     feedback_emails = asyncio.create_task(feedback.run_forever())
     payment_emails = asyncio.create_task(payment_reminders.run_forever())
+    job_alert_emails = asyncio.create_task(job_alerts.run_forever())
     social_posts = (
         asyncio.create_task(social_publisher.run_forever())
         if get_settings().publishes_social_posts
@@ -40,6 +42,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     )
     yield
     payment_emails.cancel()
+    job_alert_emails.cancel()
     await razorpay.close()
     if social_posts is not None:
         social_posts.cancel()

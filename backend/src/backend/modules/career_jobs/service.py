@@ -505,6 +505,48 @@ async def list_jobs(
     )
 
 
+NEW_FOR = timedelta(days=2)
+
+
+async def best_jobs(
+    db: AsyncSession, user_id: uuid.UUID, limit: int
+) -> tuple[list[CareerJobRead], int]:
+    """The best jobs for one person from their saved ranking (made by `prescore`), new
+    ones first, and how many fit in all. Nothing when there is no saved ranking: the
+    scoring is too heavy for the API's server. Same rules as the Fresh jobs page:
+    no stretch roles, nothing applied to, nothing older than the collection window.
+    """
+    saved = await rankings.load(db, user_id)
+    if saved is None:
+        return [], 0
+    profile = await get_profile(db, user_id=user_id)
+    collection = await store.current(db)
+    since = date.today() - timedelta(days=collection.days or DAYS)
+    by_id = {job.id: job for job in collection.jobs}
+    tracked = await tracked_urls(db, user_id)
+    fitting = [
+        job
+        for ranked in saved.scored.ranked
+        if ranked.fit != "stretch"
+        and (job := by_id.get(ranked.id)) is not None
+        and same_job(job.url) not in tracked
+        and (job.posted_on or job.first_seen) >= since
+    ]
+    # The ranking is best first; a stable sort keeps that order within new and older.
+    fresh_since = date.today() - NEW_FOR
+    # One per company and title: big employers post the same role many times over.
+    seen: set[tuple[str, str]] = set()
+    picked: list[StoredJob] = []
+    for job in sorted(fitting, key=lambda job: job.first_seen < fresh_since):
+        same = (job.company_slug, " ".join(job.title.lower().split()))
+        if same not in seen:
+            seen.add(same)
+            picked.append(job)
+        if len(picked) == limit:
+            break
+    return await _details(db, profile, collection, saved.scored, picked), len(fitting)
+
+
 async def job_market(db: AsyncSession) -> JobMarket:
     collection = await store.current(db)
     # Reading skills from every description is CPU work; keep it off the event loop.
