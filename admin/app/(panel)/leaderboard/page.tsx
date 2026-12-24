@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { BarList } from '@/components/charts';
+import { TopFive } from '@/components/TopFive';
 import {
   Badge,
   Card,
@@ -124,19 +125,21 @@ function Board({
           <p className="text-ink-3 px-4 pb-3 text-sm">
             Open a person to see every feature they used.
           </p>
-          <ol className="divide-line border-line divide-y border-t">
-            {rest.map((user) => (
-              <UserRow
-                key={user.user_id}
-                user={user}
-                labels={labels}
-                most={most}
-                features={data.features}
-                open={open === user.user_id}
-                onToggle={() => onToggle(user.user_id)}
-              />
-            ))}
-          </ol>
+          <TopFive>
+            <ol className="divide-line border-line divide-y border-t">
+              {rest.map((user) => (
+                <UserRow
+                  key={user.user_id}
+                  user={user}
+                  labels={labels}
+                  most={most}
+                  features={data.features}
+                  open={open === user.user_id}
+                  onToggle={() => onToggle(user.user_id)}
+                />
+              ))}
+            </ol>
+          </TopFive>
         </Card>
       ) : null}
     </div>

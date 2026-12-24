@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { TopFive } from '@/components/TopFive';
 import { Badge, Card, Empty, ErrorNote, Skeleton, Tabs, td, th } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import type { SearchPerformance } from '@/lib/types';
@@ -65,7 +66,7 @@ export function SearchReport() {
           <p className="text-ink-2 mb-3 text-sm tabular-nums">
             Shown {n(side.impressions)} times, clicked {n(side.clicks)} times
           </p>
-          <div className="overflow-x-auto">
+          <TopFive>
             <table className="w-full text-sm">
               <thead>
                 <tr>
@@ -89,7 +90,7 @@ export function SearchReport() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TopFive>
         </>
       )}
     </Card>

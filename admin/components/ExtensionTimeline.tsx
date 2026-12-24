@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { TopFive } from '@/components/TopFive';
 import { Card, Empty, ErrorNote, Loading, td, th } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
@@ -47,9 +48,9 @@ export function ExtensionTimeline({
       ) : events.data.length === 0 ? (
         <Empty>No extension activity in the last 90 days.</Empty>
       ) : (
-        <div className="max-h-96 overflow-auto">
+        <TopFive>
           <table className="stack w-full text-sm">
-            <thead className="border-line bg-card sticky top-0 border-b">
+            <thead className="border-line border-b">
               <tr>
                 <th className={th}>When</th>
                 <th className={th}>What</th>
@@ -82,7 +83,7 @@ export function ExtensionTimeline({
               ))}
             </tbody>
           </table>
-        </div>
+        </TopFive>
       )}
     </Card>
   );

@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { ExtensionTimeline } from '@/components/ExtensionTimeline';
 import { BarList } from '@/components/charts';
+import { TopFive } from '@/components/TopFive';
 import {
   Card,
   Empty,
@@ -90,7 +91,7 @@ function Funnel({ steps }: { steps: InstallStats['funnel'] }) {
 function Groups({ rows, label }: { rows: InstallStats['by_os']; label: string }) {
   if (rows.length === 0) return <Empty>Nothing yet.</Empty>;
   return (
-    <div className="overflow-x-auto">
+    <TopFive>
       <table className="w-full text-sm">
         <thead className="border-line border-y">
           <tr>
@@ -111,7 +112,7 @@ function Groups({ rows, label }: { rows: InstallStats['by_os']; label: string })
           ))}
         </tbody>
       </table>
-    </div>
+    </TopFive>
   );
 }
 
@@ -134,9 +135,9 @@ function Recent({
 }) {
   if (rows.length === 0) return <Empty>No installs reported yet in this period.</Empty>;
   return (
-    <div className="max-h-[32rem] overflow-auto">
+    <TopFive>
       <table className="stack w-full text-sm">
-        <thead className="border-line bg-card sticky top-0 border-y">
+        <thead className="border-line border-y">
           <tr>
             <th className={th}>Installed</th>
             <th className={th}>Time zone · language</th>
@@ -189,7 +190,7 @@ function Recent({
           ))}
         </tbody>
       </table>
-    </div>
+    </TopFive>
   );
 }
 
@@ -245,9 +246,9 @@ function WithoutAccount({
           report this.
         </Empty>
       ) : (
-        <div className="max-h-[32rem] overflow-auto">
+        <TopFive>
           <table className="stack w-full text-sm">
-            <thead className="border-line bg-card sticky top-0 border-y">
+            <thead className="border-line border-y">
               <tr>
                 <th className={th}>Last active</th>
                 <th className={th}>Installed</th>
@@ -304,7 +305,7 @@ function WithoutAccount({
               ))}
             </tbody>
           </table>
-        </div>
+        </TopFive>
       )}
     </Section>
   );

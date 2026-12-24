@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { TopFive } from '@/components/TopFive';
 import { Card, ErrorNote, Skeleton } from '@/components/ui';
 import { api, errorMessage, LIVE_REFRESH_MS } from '@/lib/api';
 import type { SignupSources as Sources } from '@/lib/types';
@@ -35,16 +36,18 @@ function Column({
   return (
     <div>
       <h3 className="text-ink-2 mb-2 text-sm font-medium">{title}</h3>
-      <ul className="space-y-1 text-sm">
-        {rows.map((row) => (
-          <li key={row.label ?? ''} className="flex justify-between gap-3">
-            <span className={row.label ? 'text-ink truncate' : 'text-ink-3'}>
-              {row.label ? (name?.[row.label] ?? row.label) : 'Not known'}
-            </span>
-            <span className="text-ink tabular-nums">{row.users.toLocaleString('en-IN')}</span>
-          </li>
-        ))}
-      </ul>
+      <TopFive>
+        <ul className="space-y-1 text-sm">
+          {rows.map((row) => (
+            <li key={row.label ?? ''} className="flex justify-between gap-3">
+              <span className={row.label ? 'text-ink truncate' : 'text-ink-3'}>
+                {row.label ? (name?.[row.label] ?? row.label) : 'Not known'}
+              </span>
+              <span className="text-ink tabular-nums">{row.users.toLocaleString('en-IN')}</span>
+            </li>
+          ))}
+        </ul>
+      </TopFive>
     </div>
   );
 }

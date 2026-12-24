@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { TopFive } from '@/components/TopFive';
 import { Empty, td, th } from '@/components/ui';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import type { BillingAction } from '@/lib/types';
@@ -29,7 +30,7 @@ export function ActionLog({
 }) {
   if (actions.length === 0) return <Empty>No changes by admins yet.</Empty>;
   return (
-    <div className="overflow-x-auto">
+    <TopFive>
       <table className="stack w-full text-sm">
         <thead className="border-line border-y">
           <tr>
@@ -71,6 +72,6 @@ export function ActionLog({
           ))}
         </tbody>
       </table>
-    </div>
+    </TopFive>
   );
 }

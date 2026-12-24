@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { BarList } from '@/components/charts';
+import { TopFive } from '@/components/TopFive';
 import {
   Badge,
   Card,
@@ -135,7 +136,7 @@ function Funnel({ data }: { data: PaymentFunnel }) {
           {data.failures.length === 0 ? (
             <Empty>No failed payments in this period.</Empty>
           ) : (
-            <div className="overflow-x-auto">
+            <TopFive>
               <table className="stack w-full text-sm">
                 <thead className="border-line border-t">
                   <tr>
@@ -164,7 +165,7 @@ function Funnel({ data }: { data: PaymentFunnel }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TopFive>
           )}
         </Card>
 
@@ -191,11 +192,13 @@ function Funnel({ data }: { data: PaymentFunnel }) {
         {data.dropped.length === 0 ? (
           <Empty>Nobody left halfway in this period.</Empty>
         ) : (
-          <ul className="divide-line border-line divide-y border-t">
-            {data.dropped.map((user) => (
-              <DroppedRow key={user.user_id} user={user} />
-            ))}
-          </ul>
+          <TopFive>
+            <ul className="divide-line border-line divide-y border-t">
+              {data.dropped.map((user) => (
+                <DroppedRow key={user.user_id} user={user} />
+              ))}
+            </ul>
+          </TopFive>
         )}
       </Card>
     </div>

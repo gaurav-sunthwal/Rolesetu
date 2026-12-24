@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { BarList } from '@/components/charts';
+import { TopFive } from '@/components/TopFive';
 import {
   Badge,
   Card,
@@ -102,7 +103,7 @@ function Body({ report }: { report: JobAlertReport }) {
             <div className="p-4">
               <BarList rows={reasons} unit="people" />
             </div>
-            <div className="overflow-x-auto">
+            <TopFive>
               <table className="stack w-full text-sm">
                 <thead className="border-line border-y">
                   <tr>
@@ -132,7 +133,7 @@ function Body({ report }: { report: JobAlertReport }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TopFive>
           </>
         )}
       </Card>
@@ -144,7 +145,7 @@ function Body({ report }: { report: JobAlertReport }) {
         {people.length === 0 ? (
           <Empty>No job email has been sent yet. The first goes out at 8:30 am IST.</Empty>
         ) : (
-          <div className="overflow-x-auto">
+          <TopFive>
             <table className="stack stack-3 w-full text-sm">
               <thead className="border-line border-b">
                 <tr>
@@ -193,7 +194,7 @@ function Body({ report }: { report: JobAlertReport }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TopFive>
         )}
       </Card>
 
@@ -202,7 +203,7 @@ function Body({ report }: { report: JobAlertReport }) {
           <h2 className="border-line text-ink border-b px-4 py-3 text-[15px] font-medium">
             By day
           </h2>
-          <div className="overflow-x-auto">
+          <TopFive>
             <table className="stack stack-3 w-full text-sm">
               <thead className="border-line border-b">
                 <tr>
@@ -237,7 +238,7 @@ function Body({ report }: { report: JobAlertReport }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TopFive>
         </Card>
       )}
     </div>

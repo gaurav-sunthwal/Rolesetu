@@ -1,10 +1,11 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { Suspense } from 'react';
 
 import { BarList, TrendChart } from '@/components/charts';
 import { Recordings } from '@/components/Posthog';
+import { TopFive } from '@/components/TopFive';
 import {
   Card,
   Empty,
@@ -23,6 +24,7 @@ import {
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import type { PosthogReport } from '@/lib/types';
+import { useUrlFilter } from '@/lib/url-filter';
 
 const PERIODS = [7, 30, 90] as const;
 // Tables counted in events (how often); the rest in people (how many).
@@ -74,9 +76,9 @@ function Errors({ report }: { report: PosthogReport }) {
       {report.errors.length === 0 ? (
         <Empty>No errors in this period.</Empty>
       ) : (
-        <div className="max-h-[32rem] overflow-auto">
+        <TopFive>
           <table className="stack w-full text-sm">
-            <thead className="border-line bg-page sticky top-0 border-b">
+            <thead className="border-line border-b">
               <tr>
                 <th className={th}>Where</th>
                 <th className={th}>Error</th>
@@ -115,7 +117,7 @@ function Errors({ report }: { report: PosthogReport }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TopFive>
       )}
     </Card>
   );
@@ -187,9 +189,9 @@ function Report({ report }: { report: PosthogReport }) {
         {report.people_list.length === 0 ? (
           <Empty>Nobody in this period.</Empty>
         ) : (
-          <div className="max-h-[32rem] overflow-auto">
+          <TopFive>
             <table className="stack w-full text-sm">
-              <thead className="border-line bg-page sticky top-0 border-b">
+              <thead className="border-line border-b">
                 <tr>
                   <th className={th}>Who</th>
                   <th className={th}>Last seen</th>
@@ -244,7 +246,7 @@ function Report({ report }: { report: PosthogReport }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TopFive>
         )}
       </Card>
 
@@ -255,8 +257,9 @@ function Report({ report }: { report: PosthogReport }) {
   );
 }
 
-export default function AnalyticsPage() {
-  const [days, setDays] = useState<(typeof PERIODS)[number]>(30);
+function Analytics() {
+  const [daysParam, setDays] = useUrlFilter('days');
+  const days = PERIODS.find((period) => String(period) === daysParam) ?? 30;
   const report = useQuery({
     queryKey: ['admin', 'posthog', days],
     queryFn: () => api<PosthogReport>('/admin/posthog', { params: { days: String(days) } }),
@@ -277,7 +280,7 @@ export default function AnalyticsPage() {
                 key={period}
                 className={pill(period === days)}
                 aria-pressed={period === days}
-                onClick={() => setDays(period)}
+                onClick={() => setDays(String(period))}
               >
                 {period} days
               </button>
@@ -310,5 +313,13 @@ export default function AnalyticsPage() {
         <NotConnected />
       )}
     </div>
+  );
+}
+
+export default function AnalyticsPage() {
+  return (
+    <Suspense>
+      <Analytics />
+    </Suspense>
   );
 }

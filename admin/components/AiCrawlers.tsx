@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { TopFive } from '@/components/TopFive';
 import { Card, ErrorNote, Skeleton } from '@/components/ui';
 import { api, errorMessage, LIVE_REFRESH_MS } from '@/lib/api';
 import { formatDay } from '@/lib/format';
@@ -77,32 +78,36 @@ export function AiCrawlers() {
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <h3 className="text-ink-2 mb-2 text-sm font-medium">By crawler</h3>
-              <ul className="space-y-1 text-sm">
-                {data.bots.map((bot) => (
-                  <li key={bot.bot} className="flex justify-between gap-3">
-                    <span className="text-ink min-w-0 truncate">
-                      {BOTS[bot.bot ?? ''] ?? bot.bot}
-                      {bot.last_day && (
-                        <span className="text-ink-3"> · last {formatDay(bot.last_day)}</span>
-                      )}
-                    </span>
-                    <span className="text-ink tabular-nums">{n(bot.hits)}</span>
-                  </li>
-                ))}
-              </ul>
+              <TopFive>
+                <ul className="space-y-1 text-sm">
+                  {data.bots.map((bot) => (
+                    <li key={bot.bot} className="flex justify-between gap-3">
+                      <span className="text-ink min-w-0 truncate">
+                        {BOTS[bot.bot ?? ''] ?? bot.bot}
+                        {bot.last_day && (
+                          <span className="text-ink-3"> · last {formatDay(bot.last_day)}</span>
+                        )}
+                      </span>
+                      <span className="text-ink tabular-nums">{n(bot.hits)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </TopFive>
             </div>
             <div>
               <h3 className="text-ink-2 mb-2 text-sm font-medium">Pages read</h3>
-              <ul className="space-y-1 text-sm">
-                {data.paths.map((page) => (
-                  <li key={page.path} className="flex justify-between gap-3">
-                    <span className="text-ink min-w-0 truncate font-mono text-xs leading-5">
-                      {page.path}
-                    </span>
-                    <span className="text-ink tabular-nums">{n(page.hits)}</span>
-                  </li>
-                ))}
-              </ul>
+              <TopFive>
+                <ul className="space-y-1 text-sm">
+                  {data.paths.map((page) => (
+                    <li key={page.path} className="flex justify-between gap-3">
+                      <span className="text-ink min-w-0 truncate font-mono text-xs leading-5">
+                        {page.path}
+                      </span>
+                      <span className="text-ink tabular-nums">{n(page.hits)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </TopFive>
             </div>
           </div>
           <p className="text-ink-3 text-xs">

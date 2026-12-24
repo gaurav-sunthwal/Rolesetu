@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { ConfirmAction } from '@/components/billing/ConfirmAction';
+import { TopFive } from '@/components/TopFive';
 import { Badge, Empty, td, th } from '@/components/ui';
 import { api } from '@/lib/api';
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
@@ -52,7 +53,7 @@ export function OrdersTable({
 
   return (
     <>
-      <div className="overflow-x-auto">
+      <TopFive>
         <table className="stack w-full text-sm">
           <thead className="border-line border-y">
             <tr>
@@ -139,7 +140,7 @@ export function OrdersTable({
             })}
           </tbody>
         </table>
-      </div>
+      </TopFive>
 
       {pending?.kind === 'refund' && (
         <ConfirmAction

@@ -16,6 +16,7 @@ import {
   type TooltipValueType,
 } from 'recharts';
 
+import { TopFive } from '@/components/TopFive';
 import { formatDay } from '@/lib/format';
 
 // Chart colours: the accent leads, everything else is a neutral step.
@@ -67,7 +68,7 @@ function ChartTip({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-type Point = { day: string; value: number };
+export type Point = { day: string; value: number };
 
 /**
  * The main chart: one count per day as a smooth line in the accent, with a soft
@@ -172,6 +173,48 @@ export function DayBars({
         </BarChart>
       </ResponsiveContainer>
     </div>
+  );
+}
+
+/**
+ * A chart small enough to sit in a tile: one bar per day, the newest in full
+ * colour. With a mouse, the day under the pointer is picked instead; a tap is
+ * left to the link around it.
+ */
+export function MiniBars({
+  points,
+  picked,
+  onPick,
+  className = '',
+}: {
+  points: Point[];
+  picked: string | null;
+  onPick: (day: string | null) => void;
+  className?: string;
+}) {
+  const max = Math.max(1, ...points.map((point) => point.value));
+  const lit = points.some((point) => point.day === picked) ? picked : points.at(-1)?.day;
+  return (
+    <span
+      aria-hidden
+      className={`animate-grow-up flex origin-bottom items-end gap-px sm:gap-0.5 ${className}`}
+      onPointerLeave={() => onPick(null)}
+    >
+      {points.map((point) => (
+        <span
+          key={point.day}
+          className="flex h-full min-w-0 flex-1 items-end"
+          onPointerEnter={(event) => {
+            if (event.pointerType === 'mouse') onPick(point.day);
+          }}
+        >
+          <span
+            className={`w-full rounded-t-[2px] transition-opacity duration-150 ${point.value ? 'bg-accent' : 'bg-ink/30'} ${point.day === lit ? '' : 'opacity-30'}`}
+            style={{ height: `max(2px, ${(point.value / max) * 100}%)` }}
+          />
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -300,7 +343,7 @@ export function BarList({
   accent?: boolean;
 }) {
   const max = full || Math.max(1, ...rows.map((row) => row.value + (row.extra ?? 0)));
-  return (
+  const list = (
     <ul className="space-y-4" aria-label={unit}>
       {rows.map((row, index) => {
         const width = (value: number) => `${Math.min(100, (value / max) * 100)}%`;
@@ -343,6 +386,8 @@ export function BarList({
       })}
     </ul>
   );
+  // The steps of a funnel only mean something together.
+  return accent ? list : <TopFive>{list}</TopFive>;
 }
 
 export type Part = { label: string; value: number; color: string };

@@ -10,6 +10,7 @@ import { ExtensionTimeline } from '@/components/ExtensionTimeline';
 import { PosthogUserCard } from '@/components/Posthog';
 import { ResumeModal } from '@/components/ResumeModal';
 import { UserEmail } from '@/components/UserEmail';
+import { TopFive } from '@/components/TopFive';
 import {
   Badge,
   button,
@@ -274,7 +275,7 @@ export default function UserPage() {
         {job_checks.length === 0 ? (
           <Empty>No job checks yet.</Empty>
         ) : (
-          <div className="overflow-x-auto">
+          <TopFive>
             <table className="stack w-full text-sm">
               <thead className="border-line border-b">
                 <tr>
@@ -328,7 +329,7 @@ export default function UserPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TopFive>
         )}
       </Section>
 
@@ -336,7 +337,7 @@ export default function UserPage() {
         {applications.length === 0 ? (
           <Empty>No applications tracked yet.</Empty>
         ) : (
-          <div className="overflow-x-auto">
+          <TopFive>
             <table className="stack w-full text-sm">
               <thead className="border-line border-b">
                 <tr>
@@ -369,7 +370,7 @@ export default function UserPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TopFive>
         )}
       </Section>
 

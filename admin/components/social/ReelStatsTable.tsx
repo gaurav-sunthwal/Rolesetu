@@ -1,5 +1,6 @@
 'use client';
 
+import { TopFive } from '@/components/TopFive';
 import { Card, Empty, ErrorNote, Loading, td, th } from '@/components/ui';
 import { errorMessage } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
@@ -58,7 +59,7 @@ export function ReelStatsTable() {
           <p className="border-line text-ink-3 border-b px-4 py-3 text-sm">
             {reels.data.length} {reels.data.length === 1 ? 'post' : 'posts'}, most viewed first.
           </p>
-          <div className="overflow-x-auto">
+          <TopFive>
             <table className="stack stack-3 w-full text-sm lg:min-w-[900px]">
               <thead className="border-line bg-raised border-b">
                 <tr>
@@ -147,7 +148,7 @@ export function ReelStatsTable() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TopFive>
         </>
       )}
     </Card>

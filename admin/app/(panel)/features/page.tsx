@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Suspense, type ReactNode } from 'react';
 
 import { BarList, INK, SERIES, SplitBar, StackedDays } from '@/components/charts';
+import { TopFive } from '@/components/TopFive';
 import {
   Card,
   Empty,
@@ -298,48 +299,50 @@ function AtsContacts() {
           >
             Download CSV ({n(rows.length)})
           </button>
-          <div className="-mx-5 max-h-[32rem] overflow-auto">
-            <table className="stack w-full text-sm">
-              <thead className="border-line bg-card sticky top-0 border-b">
-                <tr>
-                  <th className={th}>Name</th>
-                  <th className={th}>Email</th>
-                  <th className={th}>From</th>
-                  <th className={`${th} text-right`}>Checks</th>
-                  <th className={`${th} text-right`}>Last score</th>
-                  <th className={th}>Last check</th>
-                  <th className={th}>Wants tips</th>
-                </tr>
-              </thead>
-              <tbody className="divide-line divide-y">
-                {rows.map((row) => (
-                  <tr key={`${row.kind}-${row.email}`}>
-                    <td data-lead data-label="Name" className={td}>
-                      {row.name ?? <span className="text-ink-3">–</span>}
-                      {row.pro && <span className="text-accent"> · Pro</span>}
-                    </td>
-                    <td data-label="Email" className={`${td} text-ink-2`}>
-                      {row.email}
-                    </td>
-                    <td data-label="From" className={`${td} text-ink-2`}>
-                      {FROM[row.kind]}
-                    </td>
-                    <td data-label="Checks" className={`${td} text-right tabular-nums`}>
-                      {n(row.checks)}
-                    </td>
-                    <td data-label="Last score" className={`${td} text-right tabular-nums`}>
-                      {row.last_score ?? '–'}
-                    </td>
-                    <td data-label="Last check" className={`${td} text-ink-2 whitespace-nowrap`}>
-                      {formatDate(row.last_at)}
-                    </td>
-                    <td data-label="Wants tips" className={td}>
-                      {row.wants_tips ? 'Yes' : 'No'}
-                    </td>
+          <div className="-mx-5">
+            <TopFive>
+              <table className="stack w-full text-sm">
+                <thead className="border-line border-b">
+                  <tr>
+                    <th className={th}>Name</th>
+                    <th className={th}>Email</th>
+                    <th className={th}>From</th>
+                    <th className={`${th} text-right`}>Checks</th>
+                    <th className={`${th} text-right`}>Last score</th>
+                    <th className={th}>Last check</th>
+                    <th className={th}>Wants tips</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-line divide-y">
+                  {rows.map((row) => (
+                    <tr key={`${row.kind}-${row.email}`}>
+                      <td data-lead data-label="Name" className={td}>
+                        {row.name ?? <span className="text-ink-3">–</span>}
+                        {row.pro && <span className="text-accent"> · Pro</span>}
+                      </td>
+                      <td data-label="Email" className={`${td} text-ink-2`}>
+                        {row.email}
+                      </td>
+                      <td data-label="From" className={`${td} text-ink-2`}>
+                        {FROM[row.kind]}
+                      </td>
+                      <td data-label="Checks" className={`${td} text-right tabular-nums`}>
+                        {n(row.checks)}
+                      </td>
+                      <td data-label="Last score" className={`${td} text-right tabular-nums`}>
+                        {row.last_score ?? '–'}
+                      </td>
+                      <td data-label="Last check" className={`${td} text-ink-2 whitespace-nowrap`}>
+                        {formatDate(row.last_at)}
+                      </td>
+                      <td data-label="Wants tips" className={td}>
+                        {row.wants_tips ? 'Yes' : 'No'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TopFive>
           </div>
         </>
       )}

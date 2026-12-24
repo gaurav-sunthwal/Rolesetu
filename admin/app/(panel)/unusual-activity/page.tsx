@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { TopFive } from '@/components/TopFive';
 import {
   Badge,
   Card,
@@ -48,7 +49,7 @@ export default function UnusualActivityPage() {
         ) : activity.data.rows.length === 0 ? (
           <Empty>Nothing unusual in the last 7 days, and no account is paused.</Empty>
         ) : (
-          <div className="overflow-x-auto">
+          <TopFive>
             <table className="stack w-full text-sm">
               <thead className="border-line border-b">
                 <tr>
@@ -68,7 +69,7 @@ export default function UnusualActivityPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TopFive>
         )}
       </Card>
     </>

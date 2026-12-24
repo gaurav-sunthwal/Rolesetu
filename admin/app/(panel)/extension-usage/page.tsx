@@ -1,9 +1,10 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { Suspense } from 'react';
 
 import { BarList, TrendChart } from '@/components/charts';
+import { TopFive } from '@/components/TopFive';
 import {
   Card,
   Empty,
@@ -20,6 +21,7 @@ import {
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime, formatDay } from '@/lib/format';
 import type { ExtAnalytics } from '@/lib/types';
+import { useUrlFilter } from '@/lib/url-filter';
 
 const PRESETS = [
   { label: '24 h', hours: 24 },
@@ -129,7 +131,7 @@ function Daily({ rows }: { rows: ExtAnalytics['daily'] }) {
       <div className="px-4 pb-4">
         <TrendChart points={points} unit="active users" height={220} />
       </div>
-      <div className="overflow-x-auto">
+      <TopFive>
         <table className="stack stack-3 w-full text-sm">
           <thead className="border-line border-y">
             <tr>
@@ -170,7 +172,7 @@ function Daily({ rows }: { rows: ExtAnalytics['daily'] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TopFive>
     </>
   );
 }
@@ -353,7 +355,7 @@ function Reviews({ reviews }: { reviews: ExtAnalytics['reviews'] }) {
 function Sites({ rows }: { rows: ExtAnalytics['sites'] }) {
   if (rows.length === 0) return <Empty>No sites in this period.</Empty>;
   return (
-    <div className="overflow-x-auto">
+    <TopFive>
       <table className="stack stack-3 w-full text-sm">
         <thead className="border-line border-y">
           <tr>
@@ -401,7 +403,7 @@ function Sites({ rows }: { rows: ExtAnalytics['sites'] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TopFive>
   );
 }
 
@@ -440,7 +442,7 @@ function Versions({ rows }: { rows: ExtAnalytics['versions'] }) {
 function Errors({ rows }: { rows: ExtAnalytics['errors'] }) {
   if (rows.length === 0) return <Empty>No extension errors in this period.</Empty>;
   return (
-    <div className="overflow-x-auto">
+    <TopFive>
       <table className="stack w-full text-sm">
         <thead className="border-line border-y">
           <tr>
@@ -473,12 +475,13 @@ function Errors({ rows }: { rows: ExtAnalytics['errors'] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TopFive>
   );
 }
 
-export default function ExtensionUsagePage() {
-  const [hours, setHours] = useState<number>(168);
+function ExtensionUsage() {
+  const [hoursParam, setHours] = useUrlFilter('hours');
+  const hours = PRESETS.find((preset) => String(preset.hours) === hoursParam)?.hours ?? 168;
   const stats = useQuery({
     queryKey: ['admin', 'ext-analytics', hours],
     queryFn: () => api<ExtAnalytics>('/admin/ext-analytics', { params: { hours: String(hours) } }),
@@ -497,7 +500,7 @@ export default function ExtensionUsagePage() {
               key={preset.hours}
               type="button"
               aria-pressed={hours === preset.hours}
-              onClick={() => setHours(preset.hours)}
+              onClick={() => setHours(String(preset.hours))}
               className={pill(hours === preset.hours)}
             >
               {preset.label}
@@ -600,5 +603,13 @@ export default function ExtensionUsagePage() {
         </div>
       )}
     </>
+  );
+}
+
+export default function ExtensionUsagePage() {
+  return (
+    <Suspense>
+      <ExtensionUsage />
+    </Suspense>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { TopFive } from '@/components/TopFive';
 import { Card, Empty, ErrorNote, Loading, td, th } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
@@ -26,9 +27,9 @@ export function Recordings({
       {recordings.length === 0 ? (
         <Empty>No recordings yet.</Empty>
       ) : (
-        <div className="max-h-96 overflow-auto">
+        <TopFive>
           <table className="stack w-full text-sm">
-            <thead className="border-line bg-page sticky top-0 border-b">
+            <thead className="border-line border-b">
               <tr>
                 <th className={th}>When</th>
                 <th className={th}>Who</th>
@@ -68,7 +69,7 @@ export function Recordings({
               ))}
             </tbody>
           </table>
-        </div>
+        </TopFive>
       )}
     </Card>
   );
@@ -153,27 +154,29 @@ export function PosthogUserCard({ userId }: { userId: string }) {
         {data.events.length === 0 ? (
           <Empty>No events in the last 90 days.</Empty>
         ) : (
-          <div className="border-line max-h-96 overflow-auto border-t">
-            <table className="w-full text-sm">
-              <thead className="border-line bg-page sticky top-0 border-b">
-                <tr>
-                  <th className={th}>When</th>
-                  <th className={th}>What</th>
-                  <th className={th}>Where</th>
-                </tr>
-              </thead>
-              <tbody className="divide-line divide-y">
-                {data.events.map((event, index) => (
-                  <tr key={`${event.at}-${index}`}>
-                    <td className={`${td} whitespace-nowrap`}>{formatDateTime(event.at)}</td>
-                    <td className={`${td} font-medium`}>
-                      {event.event.replace(/^\$/, '').replaceAll('_', ' ')}
-                    </td>
-                    <td className={`${td} text-ink-2`}>{event.where ?? '–'}</td>
+          <div className="border-line border-t">
+            <TopFive>
+              <table className="w-full text-sm">
+                <thead className="border-line border-b">
+                  <tr>
+                    <th className={th}>When</th>
+                    <th className={th}>What</th>
+                    <th className={th}>Where</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-line divide-y">
+                  {data.events.map((event, index) => (
+                    <tr key={`${event.at}-${index}`}>
+                      <td className={`${td} whitespace-nowrap`}>{formatDateTime(event.at)}</td>
+                      <td className={`${td} font-medium`}>
+                        {event.event.replace(/^\$/, '').replaceAll('_', ' ')}
+                      </td>
+                      <td className={`${td} text-ink-2`}>{event.where ?? '–'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TopFive>
           </div>
         )}
       </Card>

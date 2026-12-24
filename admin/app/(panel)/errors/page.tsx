@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { TopFive } from '@/components/TopFive';
 import {
   Badge,
   Card,
@@ -92,7 +93,7 @@ export default function ErrorsPage() {
         ) : errors.data.groups.length === 0 ? (
           <Empty>Nothing went wrong in this period.</Empty>
         ) : (
-          <div className="overflow-x-auto">
+          <TopFive>
             <table className="stack w-full text-sm">
               <thead className="border-line border-b">
                 <tr>
@@ -144,7 +145,7 @@ export default function ErrorsPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TopFive>
         )}
       </Card>
     </>

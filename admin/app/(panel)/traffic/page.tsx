@@ -6,6 +6,7 @@ import { Suspense, type ReactNode } from 'react';
 import { AiCrawlers } from '@/components/AiCrawlers';
 import { BarList, SERIES, SplitBar, StackedDays } from '@/components/charts';
 import { SignupSources } from '@/components/SignupSources';
+import { TopFive } from '@/components/TopFive';
 import {
   Card,
   Empty,
@@ -158,54 +159,59 @@ function Overview({ report }: { report: TrafficReport }) {
 function Sources({ report, onPick }: { report: TrafficReport; onPick: (source: string) => void }) {
   if (report.sources.length === 0) return <Empty>No visitors in this period.</Empty>;
   return (
-    <div className="-mx-5 overflow-x-auto">
-      <table className="stack stack-3 w-full text-sm">
-        <thead className="border-line border-b">
-          <tr>
-            <th className={th}>Source</th>
-            <th className={`${th} text-right`}>Visitors</th>
-            <th className={`${th} text-right`}>Share</th>
-            <th className={`${th} text-right`}>vs before</th>
-            <th className={`${th} text-right`}>Sign-ups</th>
-            <th className={`${th} text-right`}>Sign-up rate</th>
-          </tr>
-        </thead>
-        <tbody className="divide-line divide-y">
-          {report.sources.map((row) => (
-            <tr key={`${row.channel}-${row.source}`}>
-              <td data-lead data-label="Source" className={td}>
-                {row.source ? (
-                  <button
-                    onClick={() => onPick(row.source ?? '')}
-                    className="text-ink text-left font-medium hover:underline"
-                    title="Show only this source on the whole page"
-                  >
-                    {sourceName(row.source)}
-                  </button>
-                ) : (
-                  <span className="text-ink-2">{sourceName(null)}</span>
-                )}
-                {row.channel && <span className="text-ink-3"> · {KIND[row.channel]}</span>}
-              </td>
-              <td data-label="Visitors" className={`${td} text-right tabular-nums`}>
-                {n(row.visitors)}
-              </td>
-              <td data-label="Share" className={`${td} text-ink-2 text-right tabular-nums`}>
-                {percent(row.visitors, report.visitors)}
-              </td>
-              <td data-label="vs before" className={`${td} text-right tabular-nums`}>
-                <Change now={row.visitors} before={row.previous} />
-              </td>
-              <td data-label="Sign-ups" className={`${td} text-right tabular-nums`}>
-                {n(row.signups)}
-              </td>
-              <td data-label="Sign-up rate" className={`${td} text-ink-2 text-right tabular-nums`}>
-                {row.visitors > 0 ? percent(row.signups, row.visitors) : '–'}
-              </td>
+    <div className="-mx-5">
+      <TopFive>
+        <table className="stack stack-3 w-full text-sm">
+          <thead className="border-line border-b">
+            <tr>
+              <th className={th}>Source</th>
+              <th className={`${th} text-right`}>Visitors</th>
+              <th className={`${th} text-right`}>Share</th>
+              <th className={`${th} text-right`}>vs before</th>
+              <th className={`${th} text-right`}>Sign-ups</th>
+              <th className={`${th} text-right`}>Sign-up rate</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-line divide-y">
+            {report.sources.map((row) => (
+              <tr key={`${row.channel}-${row.source}`}>
+                <td data-lead data-label="Source" className={td}>
+                  {row.source ? (
+                    <button
+                      onClick={() => onPick(row.source ?? '')}
+                      className="text-ink text-left font-medium hover:underline"
+                      title="Show only this source on the whole page"
+                    >
+                      {sourceName(row.source)}
+                    </button>
+                  ) : (
+                    <span className="text-ink-2">{sourceName(null)}</span>
+                  )}
+                  {row.channel && <span className="text-ink-3"> · {KIND[row.channel]}</span>}
+                </td>
+                <td data-label="Visitors" className={`${td} text-right tabular-nums`}>
+                  {n(row.visitors)}
+                </td>
+                <td data-label="Share" className={`${td} text-ink-2 text-right tabular-nums`}>
+                  {percent(row.visitors, report.visitors)}
+                </td>
+                <td data-label="vs before" className={`${td} text-right tabular-nums`}>
+                  <Change now={row.visitors} before={row.previous} />
+                </td>
+                <td data-label="Sign-ups" className={`${td} text-right tabular-nums`}>
+                  {n(row.signups)}
+                </td>
+                <td
+                  data-label="Sign-up rate"
+                  className={`${td} text-ink-2 text-right tabular-nums`}
+                >
+                  {row.visitors > 0 ? percent(row.signups, row.visitors) : '–'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TopFive>
     </div>
   );
 }
@@ -213,41 +219,43 @@ function Sources({ report, onPick }: { report: TrafficReport; onPick: (source: s
 function Landings({ report }: { report: TrafficReport }) {
   if (report.landings.length === 0) return <Empty>No landing pages recorded yet.</Empty>;
   return (
-    <div className="-mx-5 overflow-x-auto">
-      <table className="stack w-full text-sm">
-        <thead className="border-line border-b">
-          <tr>
-            <th className={th}>Page</th>
-            <th className={`${th} text-right`}>Visitors</th>
-            {CHANNELS.map((channel) => (
-              <th key={channel.key} className={`${th} text-right`}>
-                {channel.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-line divide-y">
-          {report.landings.map((page) => (
-            <tr key={page.landing}>
-              <td data-lead className={`${td} font-mono text-xs`}>
-                {page.landing}
-              </td>
-              <td data-label="Visitors" className={`${td} text-right font-medium tabular-nums`}>
-                {n(page.visitors)}
-              </td>
+    <div className="-mx-5">
+      <TopFive>
+        <table className="stack w-full text-sm">
+          <thead className="border-line border-b">
+            <tr>
+              <th className={th}>Page</th>
+              <th className={`${th} text-right`}>Visitors</th>
               {CHANNELS.map((channel) => (
-                <td
-                  key={channel.key}
-                  data-label={channel.label}
-                  className={`${td} text-ink-2 text-right tabular-nums`}
-                >
-                  {page[channel.key as ChannelKey] || '–'}
-                </td>
+                <th key={channel.key} className={`${th} text-right`}>
+                  {channel.label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-line divide-y">
+            {report.landings.map((page) => (
+              <tr key={page.landing}>
+                <td data-lead className={`${td} font-mono text-xs`}>
+                  {page.landing}
+                </td>
+                <td data-label="Visitors" className={`${td} text-right font-medium tabular-nums`}>
+                  {n(page.visitors)}
+                </td>
+                {CHANNELS.map((channel) => (
+                  <td
+                    key={channel.key}
+                    data-label={channel.label}
+                    className={`${td} text-ink-2 text-right tabular-nums`}
+                  >
+                    {page[channel.key as ChannelKey] || '–'}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TopFive>
     </div>
   );
 }
@@ -262,39 +270,41 @@ function Campaigns({ report }: { report: TrafficReport }) {
     );
   }
   return (
-    <div className="-mx-5 overflow-x-auto">
-      <table className="stack w-full text-sm">
-        <thead className="border-line border-b">
-          <tr>
-            <th className={th}>Source</th>
-            <th className={th}>Medium</th>
-            <th className={th}>Campaign</th>
-            <th className={th}>Content</th>
-            <th className={`${th} text-right`}>Visitors</th>
-          </tr>
-        </thead>
-        <tbody className="divide-line divide-y">
-          {report.campaigns.map((row) => (
-            <tr key={`${row.source}-${row.medium}-${row.campaign}-${row.content}`}>
-              <td data-lead data-label="Source" className={`${td} font-medium`}>
-                {sourceName(row.source)}
-              </td>
-              <td data-label="Medium" className={`${td} text-ink-2`}>
-                {row.medium ?? '–'}
-              </td>
-              <td data-label="Campaign" className={`${td} text-ink-2`}>
-                {row.campaign ?? '–'}
-              </td>
-              <td data-label="Content" className={`${td} text-ink-2`}>
-                {row.content ?? '–'}
-              </td>
-              <td data-label="Visitors" className={`${td} text-right tabular-nums`}>
-                {n(row.visitors)}
-              </td>
+    <div className="-mx-5">
+      <TopFive>
+        <table className="stack w-full text-sm">
+          <thead className="border-line border-b">
+            <tr>
+              <th className={th}>Source</th>
+              <th className={th}>Medium</th>
+              <th className={th}>Campaign</th>
+              <th className={th}>Content</th>
+              <th className={`${th} text-right`}>Visitors</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-line divide-y">
+            {report.campaigns.map((row) => (
+              <tr key={`${row.source}-${row.medium}-${row.campaign}-${row.content}`}>
+                <td data-lead data-label="Source" className={`${td} font-medium`}>
+                  {sourceName(row.source)}
+                </td>
+                <td data-label="Medium" className={`${td} text-ink-2`}>
+                  {row.medium ?? '–'}
+                </td>
+                <td data-label="Campaign" className={`${td} text-ink-2`}>
+                  {row.campaign ?? '–'}
+                </td>
+                <td data-label="Content" className={`${td} text-ink-2`}>
+                  {row.content ?? '–'}
+                </td>
+                <td data-label="Visitors" className={`${td} text-right tabular-nums`}>
+                  {n(row.visitors)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TopFive>
     </div>
   );
 }

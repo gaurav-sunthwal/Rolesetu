@@ -213,7 +213,7 @@ export function LoadMore({
 }) {
   if (!show) return null;
   return (
-    <div className="border-line border-t px-4 py-3 text-center">
+    <div className="load-more border-line border-t px-4 py-3 text-center">
       <button onClick={onClick} disabled={busy} className={button}>
         {busy ? 'Loading…' : 'Load more'}
       </button>

@@ -7,6 +7,7 @@ import { DayBars } from '@/components/charts';
 import { CountUp } from '@/components/CountUp';
 import { Empty, button } from '@/components/ui';
 import { formatDay } from '@/lib/format';
+import { useUrlFilter } from '@/lib/url-filter';
 
 type Day = { day: string; signups: number; job_checks: number; applications?: number };
 
@@ -25,7 +26,7 @@ const SERIES = [
  */
 export function ActivityChart({ days }: { days: Day[] }) {
   const series = SERIES.filter((item) => days.some((day) => day[item.key] !== undefined));
-  const [key, setKey] = useState<(typeof SERIES)[number]['key']>('signups');
+  const [key, setKey] = useUrlFilter('show');
   const [pickedDay, setPickedDay] = useState<string | null>(null);
 
   const shown = series.find((item) => item.key === key) ?? series[0];

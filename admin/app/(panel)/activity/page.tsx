@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Suspense, useState } from 'react';
 
 import { ActivityChart } from '@/components/ActivityChart';
+import { TopFive } from '@/components/TopFive';
 import {
   Card,
   Empty,
@@ -159,7 +160,7 @@ function Activity() {
             {rows.length === 0 ? (
               <Empty>No days in this range.</Empty>
             ) : (
-              <div className="overflow-x-auto">
+              <TopFive>
                 <table className="w-full text-sm">
                   <thead className="border-line border-y">
                     <tr>
@@ -183,7 +184,7 @@ function Activity() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TopFive>
             )}
           </Card>
         </div>
