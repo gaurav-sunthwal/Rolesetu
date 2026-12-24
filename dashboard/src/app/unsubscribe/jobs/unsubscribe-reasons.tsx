@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -23,10 +24,11 @@ const REASONS: { value: Reason; label: string }[] = [
 const NOTE_MAX = 200;
 
 function unsubscribe(token: string, reason?: Reason, note?: string) {
-  return api.post('/job-alerts/unsubscribe', { token, reason, note });
+  return api.post('/public/job-alerts/unsubscribe', { token, reason, note });
 }
 
-export function UnsubscribeReasons({ token }: { token: string }) {
+export function UnsubscribeReasons() {
+  const token = useSearchParams().get('t') ?? '';
   const stop = useMutation({ mutationFn: () => unsubscribe(token) });
   const why = useMutation({
     mutationFn: ({ reason, note }: { reason: Reason; note?: string }) =>

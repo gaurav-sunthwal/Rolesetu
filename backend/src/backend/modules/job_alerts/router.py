@@ -8,7 +8,7 @@ from backend.db.session import get_db
 from backend.modules.job_alerts import service
 
 # No sign-in: the encrypted token in the email's link says who it is.
-router = APIRouter(prefix="/job-alerts", tags=["job-alerts"])
+router = APIRouter(prefix="/public/job-alerts", tags=["job-alerts"])
 
 
 class UnsubscribeWrite(BaseModel):

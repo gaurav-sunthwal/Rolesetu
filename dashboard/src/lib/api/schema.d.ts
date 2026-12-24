@@ -3110,7 +3110,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/job-alerts/unsubscribe': {
+  '/api/v1/public/job-alerts/unsubscribe': {
     parameters: {
       query?: never;
       header?: never;
@@ -3124,7 +3124,7 @@ export interface paths {
      * @description Stops the daily job alert for the person whose email held the link; with a
      *     reason, also records why.
      */
-    post: operations['unsubscribe_api_v1_job_alerts_unsubscribe_post'];
+    post: operations['unsubscribe_api_v1_public_job_alerts_unsubscribe_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -13444,7 +13444,7 @@ export interface operations {
       };
     };
   };
-  unsubscribe_api_v1_job_alerts_unsubscribe_post: {
+  unsubscribe_api_v1_public_job_alerts_unsubscribe_post: {
     parameters: {
       query?: never;
       header?: never;
