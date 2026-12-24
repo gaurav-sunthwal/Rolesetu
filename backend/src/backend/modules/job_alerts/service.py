@@ -9,6 +9,7 @@ email: a server that stops halfway may miss one, but never sends a person two in
 """
 
 import asyncio
+import json
 import logging
 import uuid
 from dataclasses import dataclass
@@ -33,7 +34,7 @@ from backend.modules.admin.models import OutreachEmail
 from backend.modules.career_jobs.service import best_jobs
 from backend.modules.feedback.repository import SENT_BY
 from backend.modules.job_alerts import emails
-from backend.modules.job_alerts.models import JobAlertOptOut
+from backend.modules.job_alerts.models import JobAlertEvent, JobAlertOptOut
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +108,62 @@ async def unsubscribe(
     await db.commit()
 
 
+EventKind = Literal["open", "apply", "match", "all"]
+_LINKS = "/api/v1/public/job-alerts"
+
+
+def _token(email_id: uuid.UUID, kind: str, job_key: str, url: str) -> str:
+    return quote(encrypt_text(json.dumps([str(email_id), kind, job_key, url])), safe="")
+
+
+def pixel_url(site: str, email_id: uuid.UUID) -> str:
+    return f"{site}{_LINKS}/open?t={_token(email_id, 'open', '', '')}"
+
+
+def tracker(site: str, email_id: uuid.UUID) -> emails.Track:
+    """Sends each link of one email through /go, which counts the click and redirects.
+    The target is inside the encrypted token, so the link can't be pointed elsewhere."""
+
+    def track(kind: str, url: str, job_key: str) -> str:
+        return f"{site}{_LINKS}/go?t={_token(email_id, kind, job_key, url)}"
+
+    return track
+
+
+@dataclass(frozen=True)
+class Link:
+    email_id: uuid.UUID
+    kind: EventKind
+    job_key: str
+    url: str
+
+
+def read_link(token: str) -> Link | None:
+    """The link a token was made for, or None when it wasn't made by us."""
+    try:
+        email_id, kind, job_key, url = json.loads(decrypt_text(token))
+        link = Link(uuid.UUID(email_id), kind, job_key, url)
+    except (InvalidToken, ValueError, TypeError):
+        return None
+    if kind not in ("open", "apply", "match", "all") or (
+        kind != "open" and not url.startswith(("https://", "http://"))
+    ):
+        return None
+    return link
+
+
+async def record_event(db: AsyncSession, link: Link) -> None:
+    """Counts an open or click once per email, kind and job; repeats change nothing."""
+    statement = insert(JobAlertEvent).values(
+        id=uuid.uuid4(), email_id=link.email_id, kind=link.kind, job_key=link.job_key[:100]
+    )
+    try:
+        await db.execute(statement.on_conflict_do_nothing())
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()  # The email's record is gone (account deleted).
+
+
 def _today_start(now: datetime) -> datetime:
     return datetime.combine(now.astimezone(IST).date(), time(0), IST)
 
@@ -146,15 +203,18 @@ async def send_due(now: datetime | None = None) -> int:
             jobs, total = await best_jobs(db, person.user_id, JOBS_PER_EMAIL)
             if not jobs:
                 continue  # Not scored yet: nothing worth sending today.
+            email_id = uuid.uuid4()
             alert = emails.daily_jobs(
                 full_name=person.name,
                 jobs=jobs,
                 total=total,
                 site=site,
                 unsubscribe=unsubscribe_url(site, person.user_id),
+                track=tracker(site, email_id),
+                pixel=pixel_url(site, email_id),
             )
             record = OutreachEmail(
-                id=uuid.uuid4(),
+                id=email_id,
                 user_id=person.user_id,
                 admin_email=SENT_BY,
                 kind=JOB_ALERT,

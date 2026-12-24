@@ -104,3 +104,4 @@ export type FunnelEvent = Schemas['FunnelEventRead'];
 export type DroppedUser = Schemas['DroppedUser'];
 export type SenderStatus = Schemas['SenderStatus'];
 export type TestSent = Schemas['TestSent'];
+export type JobAlertReport = Schemas['JobAlertReport'];

@@ -1869,6 +1869,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/job-alerts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Job Alerts
+     * @description The daily job email: sent, opened and clicked, by day and by person, and who
+     *     unsubscribed and why.
+     */
+    get: operations['read_job_alerts_api_v1_admin_job_alerts_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/posthog': {
     parameters: {
       query?: never;
@@ -3653,6 +3674,126 @@ export interface components {
       left: number | null;
       /** Limit */
       limit: number;
+    };
+    /** AlertCounts */
+    AlertCounts: {
+      /**
+       * Sent
+       * @default 0
+       */
+      sent: number;
+      /**
+       * Opened
+       * @default 0
+       */
+      opened: number;
+      /**
+       * Clicked
+       * @default 0
+       */
+      clicked: number;
+      /**
+       * Apply Clicks
+       * @default 0
+       */
+      apply_clicks: number;
+      /**
+       * Match Clicks
+       * @default 0
+       */
+      match_clicks: number;
+      /**
+       * All Jobs Clicks
+       * @default 0
+       */
+      all_jobs_clicks: number;
+    };
+    /** AlertDay */
+    AlertDay: {
+      /**
+       * Sent
+       * @default 0
+       */
+      sent: number;
+      /**
+       * Opened
+       * @default 0
+       */
+      opened: number;
+      /**
+       * Clicked
+       * @default 0
+       */
+      clicked: number;
+      /**
+       * Apply Clicks
+       * @default 0
+       */
+      apply_clicks: number;
+      /**
+       * Match Clicks
+       * @default 0
+       */
+      match_clicks: number;
+      /**
+       * All Jobs Clicks
+       * @default 0
+       */
+      all_jobs_clicks: number;
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+    };
+    /** AlertPerson */
+    AlertPerson: {
+      /**
+       * Sent
+       * @default 0
+       */
+      sent: number;
+      /**
+       * Opened
+       * @default 0
+       */
+      opened: number;
+      /**
+       * Clicked
+       * @default 0
+       */
+      clicked: number;
+      /**
+       * Apply Clicks
+       * @default 0
+       */
+      apply_clicks: number;
+      /**
+       * Match Clicks
+       * @default 0
+       */
+      match_clicks: number;
+      /**
+       * All Jobs Clicks
+       * @default 0
+       */
+      all_jobs_clicks: number;
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Email */
+      email: string;
+      /** Name */
+      name: string | null;
+      /**
+       * Last Sent
+       * Format: date-time
+       */
+      last_sent: string;
+      /** Unsubscribed */
+      unsubscribed: boolean;
     };
     /** ApplicationCreate */
     ApplicationCreate: {
@@ -5726,6 +5867,18 @@ export interface components {
       /** Notes */
       notes?: string | null;
     };
+    /** JobAlertReport */
+    JobAlertReport: {
+      /** Days Covered */
+      days_covered: number;
+      totals: components['schemas']['AlertCounts'];
+      /** Days */
+      days: components['schemas']['AlertDay'][];
+      /** People */
+      people: components['schemas']['AlertPerson'][];
+      /** Opt Outs */
+      opt_outs: components['schemas']['OptOutRow'][];
+    };
     /**
      * JobMarket
      * @description This week's public job listings, counted by role, city and company.
@@ -6256,6 +6409,27 @@ export interface components {
     NoteWrite: {
       /** Note */
       note: string;
+    };
+    /** OptOutRow */
+    OptOutRow: {
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Email */
+      email: string;
+      /** Name */
+      name: string | null;
+      /** Reason */
+      reason: string | null;
+      /** Note */
+      note: string | null;
+      /**
+       * At
+       * Format: date-time
+       */
+      at: string;
     };
     /** OrderAdminRead */
     OrderAdminRead: {
@@ -11368,6 +11542,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_job_alerts_api_v1_admin_job_alerts_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['JobAlertReport'];
         };
       };
     };

@@ -74,6 +74,7 @@ const GROUPS: NavGroup[] = [
       { href: '/users', label: 'Users', icon: 'users' },
       { href: '/unusual-activity', label: 'Unusual activity', icon: 'shield' },
       { href: '/waitlist', label: 'Waiting list', icon: 'clock' },
+      { href: '/job-alerts', label: 'Job email', icon: 'mail' },
     ],
   },
   {

@@ -104,3 +104,46 @@ def test_unsubscribe_link_carries_the_person_encrypted(encryption_key: None) -> 
 async def test_forged_unsubscribe_link_is_refused(encryption_key: None) -> None:
     with pytest.raises(ValidationFailedError):
         await service.unsubscribe(None, "not-a-real-token-at-all", None, None)  # type: ignore[arg-type]
+
+
+def _token_of(url: str) -> str:
+    return parse_qs(urlsplit(url).query)["t"][0]
+
+
+def test_tracked_links_carry_their_target_encrypted(encryption_key: None) -> None:
+    email_id = uuid.uuid4()
+    url = service.tracker(SITE, email_id)("apply", "https://jobs.example.com/42?x=1", "abc123")
+    assert url.startswith(f"{SITE}/api/v1/public/job-alerts/go?t=") and "example" not in url
+    assert service.read_link(_token_of(url)) == service.Link(
+        email_id, "apply", "abc123", "https://jobs.example.com/42?x=1"
+    )
+    pixel = service.read_link(_token_of(service.pixel_url(SITE, email_id)))
+    assert pixel is not None and pixel.kind == "open"
+
+
+def test_links_not_made_by_us_are_refused(encryption_key: None) -> None:
+    assert service.read_link("made-up") is None
+    # Even a real token can only send people to a web address.
+    bad = service.tracker(SITE, uuid.uuid4())("apply", "javascript:alert(1)", "k")
+    assert service.read_link(_token_of(bad)) is None
+
+
+def test_every_link_in_the_email_is_tracked_and_the_pixel_is_there() -> None:
+    def track(kind: str, url: str, job_key: str) -> str:
+        return f"https://t.example/{kind}/{job_key}"
+
+    alert = emails.daily_jobs(
+        full_name="Asha",
+        jobs=[_job(80)],
+        total=9,
+        site=SITE,
+        unsubscribe=UNSUB,
+        track=track,
+        pixel="https://t.example/open.gif",
+    )
+    key = _job(80).key
+    for link in (f"/apply/{key}", f"/match/{key}", "/all/"):
+        assert f'href="https://t.example{link}"' in alert.html
+        assert f"https://t.example{link}" in alert.text
+    assert 'src="https://t.example/open.gif"' in alert.html
+    assert "boards.greenhouse.io" not in alert.html

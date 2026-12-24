@@ -59,6 +59,7 @@ from backend.modules.ext_events import repository as events_repo
 from backend.modules.ext_events.schemas import ExtAnalytics, ExtEventRead, ExtEventStats
 from backend.modules.ext_installs import repository as installs_repo
 from backend.modules.ext_installs.schemas import InstallStats
+from backend.modules.job_alerts import report as job_alerts_report
 from backend.modules.search_indexing import index_status
 from backend.modules.search_indexing.index_status import IndexSummary, PageStatus, SearchPageRead
 from backend.modules.search_indexing.performance import SearchPerformance, search_performance
@@ -161,6 +162,15 @@ async def switch_database(
 ) -> None:
     """Moves the app to the main or backup database. Heroku restarts it on that one."""
     await database_switch.switch(target)
+
+
+@router.get("/job-alerts", response_model=job_alerts_report.JobAlertReport)
+async def read_job_alerts(
+    db: AsyncSession = Depends(get_db), _: Admin = Depends(get_admin)
+) -> job_alerts_report.JobAlertReport:
+    """The daily job email: sent, opened and clicked, by day and by person, and who
+    unsubscribed and why."""
+    return await job_alerts_report.report(db)
 
 
 @router.get("/posthog", response_model=PosthogReport)
