@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { field, primaryButton } from '@/components/ui';
 import type { EmailCompose, EmailKind } from '@/lib/types';
 
 /**
@@ -27,8 +28,6 @@ export function EmailComposer({
   const [subject, setSubject] = useState(initial.subject);
   const [message, setMessage] = useState(initial.message);
   const ready = subject.trim().length > 0 && message.trim().length > 0;
-  const field =
-    'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900';
 
   return (
     <form
@@ -39,35 +38,32 @@ export function EmailComposer({
       }}
     >
       <label className="block">
-        <span className="text-xs font-medium text-zinc-500">Subject</span>
+        <span className="text-ink-3 text-xs font-medium">Subject</span>
         <input
           value={subject}
           onChange={(event) => setSubject(event.target.value)}
           maxLength={200}
-          className={`${field} mt-1`}
+          className={`${field} mt-1 w-full`}
         />
       </label>
       <label className="block">
-        <span className="text-xs font-medium text-zinc-500">Message</span>
+        <span className="text-ink-3 text-xs font-medium">Message</span>
         <textarea
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           maxLength={5000}
           rows={9}
-          className={`${field} mt-1 leading-relaxed`}
+          className={`${field} mt-1 h-auto! py-2 leading-relaxed`}
         />
       </label>
-      <p className="text-xs text-zinc-500">
-        <code className="rounded bg-zinc-100 px-1">{placeholder}</code> becomes each person&apos;s
+      <p className="text-ink-3 text-xs">
+        <code className="bg-raised rounded px-1">{placeholder}</code> becomes each person&apos;s
         first name. It goes as plain text from Gaurav Sunthwal.{' '}
         {kind === 'extension_nudge'
           ? 'The Chrome Web Store link, how to connect the extension and your sign-off are added below your message.'
           : 'Your sign-off is added below your message.'}
       </p>
-      <button
-        disabled={!ready || sending}
-        className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
-      >
+      <button disabled={!ready || sending} className={primaryButton}>
         {sending ? 'Sending…' : sendLabel}
       </button>
     </form>

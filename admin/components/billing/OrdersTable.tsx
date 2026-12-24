@@ -53,8 +53,8 @@ export function OrdersTable({
   return (
     <>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="border-y border-zinc-200">
+        <table className="stack w-full text-sm">
+          <thead className="border-line border-y">
             <tr>
               <th className={th}>When</th>
               {showUser && <th className={th}>User</th>}
@@ -68,26 +68,26 @@ export function OrdersTable({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-line divide-y">
             {orders.map((order) => {
               const state = stateOf(order);
               const live = order.status === 'paid' && state.label !== 'Ended';
               return (
                 <tr key={order.id}>
-                  <td className={`${td} whitespace-nowrap`}>
+                  <td data-label="When" className={`${td} whitespace-nowrap`}>
                     {formatDateTime(order.paid_at ?? order.created_at)}
                   </td>
                   {showUser && (
-                    <td className={td}>
+                    <td data-lead className={td}>
                       <Link
                         href={`/users/${order.user_id}`}
-                        className="font-semibold hover:underline"
+                        className="font-medium hover:underline"
                       >
                         {order.user_email}
                       </Link>
                     </td>
                   )}
-                  <td className={td}>
+                  <td data-lead={!showUser || undefined} data-label="What" className={td}>
                     {order.kind === 'grant' ? 'Given by an admin' : 'Payment'}
                     {order.razorpay_url && (
                       <a
@@ -100,24 +100,26 @@ export function OrdersTable({
                       </a>
                     )}
                   </td>
-                  <td className={`${td} tabular-nums`}>
+                  <td data-label="Amount" className={`${td} tabular-nums`}>
                     {order.kind === 'grant' ? 'Free' : formatMoney(order.amount, order.currency)}
                   </td>
-                  <td className={td}>
+                  <td data-label="State" className={td}>
                     <Badge tone={state.tone}>{state.label}</Badge>
                   </td>
-                  <td className={`${td} whitespace-nowrap text-zinc-600`}>
+                  <td data-label="Pro from – to" className={`${td} text-ink-2 whitespace-nowrap`}>
                     {order.pro_starts_at && order.pro_ends_at
                       ? `${formatDate(order.pro_starts_at)} – ${formatDate(order.pro_ends_at)}`
                       : '–'}
                   </td>
-                  <td className={`${td} max-w-56 text-zinc-600`}>{order.note ?? '–'}</td>
-                  <td className={`${td} text-right whitespace-nowrap`}>
+                  <td data-wide data-label="Note" className={`${td} text-ink-2 max-w-56 min-w-44`}>
+                    {order.note ?? '–'}
+                  </td>
+                  <td data-wide className={`${td} text-right whitespace-nowrap empty:hidden`}>
                     {order.status === 'paid' && order.kind === 'payment' && (
                       <button
                         type="button"
                         onClick={() => setPending({ order, kind: 'refund' })}
-                        className="rounded-lg px-2.5 py-1 text-xs font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50"
+                        className="text-bad mr-2 h-9 rounded-lg px-3 text-xs font-medium ring-1 ring-red-200 transition-colors hover:bg-red-50 sm:h-7 sm:px-2.5"
                       >
                         Refund
                       </button>
@@ -126,7 +128,7 @@ export function OrdersTable({
                       <button
                         type="button"
                         onClick={() => setPending({ order, kind: 'revoke' })}
-                        className="ml-2 rounded-lg px-2.5 py-1 text-xs font-semibold text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50"
+                        className="text-ink-2 ring-line hover:bg-raised h-9 rounded-lg px-3 text-xs font-medium ring-1 transition-colors sm:h-7 sm:px-2.5"
                       >
                         Remove
                       </button>

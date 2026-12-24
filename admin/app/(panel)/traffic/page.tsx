@@ -2,24 +2,17 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Suspense, type ReactNode } from 'react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 
 import { AiCrawlers } from '@/components/AiCrawlers';
-import { BarList, INK, SplitBar } from '@/components/charts';
+import { BarList, SERIES, SplitBar, StackedDays } from '@/components/charts';
 import { SignupSources } from '@/components/SignupSources';
 import {
   Card,
   Empty,
   ErrorNote,
+  Metric,
+  MetricRow,
+  field,
   PageHeader,
   Skeleton,
   StatsLoading,
@@ -29,17 +22,17 @@ import {
   th,
 } from '@/components/ui';
 import { api, errorMessage, LIVE_REFRESH_MS } from '@/lib/api';
-import { formatDate, formatDay } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import type { TrafficReport } from '@/lib/types';
 import { useUrlFilter } from '@/lib/url-filter';
 
 const PERIODS = [7, 30, 90] as const;
 
 const CHANNELS = [
-  { key: 'search', label: 'Search engines', color: INK.accent },
-  { key: 'ai', label: 'AI assistants', color: '#8b5cf6' },
-  { key: 'referral', label: 'Other sites & links', color: '#f59e0b' },
-  { key: 'direct', label: 'Direct', color: '#d4d4d8' },
+  { key: 'search', label: 'Search engines', color: SERIES[0] },
+  { key: 'ai', label: 'AI assistants', color: SERIES[1] },
+  { key: 'referral', label: 'Other sites & links', color: SERIES[2] },
+  { key: 'direct', label: 'Direct', color: SERIES[3] },
 ] as const;
 type ChannelKey = (typeof CHANNELS)[number]['key'];
 
@@ -154,79 +147,11 @@ function Overview({ report }: { report: TrafficReport }) {
     },
   ];
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <MetricRow>
       {items.map((item) => (
-        <Card key={item.label} className="p-4">
-          <p className="text-ink-2 text-xs">{item.label}</p>
-          <p className="text-ink mt-1 text-2xl font-medium tabular-nums">{item.value}</p>
-          <p className="text-ink-3 mt-1 text-xs">{item.note}</p>
-        </Card>
+        <Metric key={item.label} {...item} />
       ))}
-    </div>
-  );
-}
-
-function DailyChart({ report, onPick }: { report: TrafficReport; onPick: (day: string) => void }) {
-  return (
-    <div className="h-64" role="img" aria-label="Visitors per day by where they came from">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart
-          data={report.daily}
-          margin={{ top: 8, right: 4, bottom: 0, left: -12 }}
-          onClick={(state) => {
-            if (state.activeLabel != null) onPick(String(state.activeLabel));
-          }}
-          className="cursor-pointer"
-        >
-          <CartesianGrid vertical={false} stroke={INK.grid} />
-          <XAxis
-            dataKey="day"
-            tickFormatter={(day: string) => formatDay(day)}
-            tick={{ fontSize: 11, fill: INK.label }}
-            tickLine={false}
-            axisLine={false}
-            minTickGap={24}
-          />
-          <YAxis
-            tick={{ fontSize: 11, fill: INK.label }}
-            tickLine={false}
-            axisLine={false}
-            allowDecimals={false}
-            width={40}
-          />
-          <Tooltip
-            cursor={{ fill: INK.track }}
-            labelFormatter={(day) => formatDay(String(day))}
-            formatter={(value, name) => [
-              n(Number(value)),
-              CHANNELS.find((c) => c.key === name)?.label ?? String(name),
-            ]}
-          />
-          {CHANNELS.map((channel, index) => (
-            <Bar
-              key={channel.key}
-              dataKey={channel.key}
-              stackId="visits"
-              fill={channel.color}
-              radius={index === CHANNELS.length - 1 ? [3, 3, 0, 0] : 0}
-              isAnimationActive={false}
-            >
-              {report.daily.map((row) => (
-                <Cell key={row.day} fillOpacity={report.day && row.day !== report.day ? 0.3 : 1} />
-              ))}
-            </Bar>
-          ))}
-        </BarChart>
-      </ResponsiveContainer>
-      <p className="mt-2 flex flex-wrap gap-4 text-xs text-zinc-500">
-        {CHANNELS.map((channel) => (
-          <span key={channel.key} className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full" style={{ backgroundColor: channel.color }} />
-            {channel.label}
-          </span>
-        ))}
-      </p>
-    </div>
+    </MetricRow>
   );
 }
 
@@ -234,7 +159,7 @@ function Sources({ report, onPick }: { report: TrafficReport; onPick: (source: s
   if (report.sources.length === 0) return <Empty>No visitors in this period.</Empty>;
   return (
     <div className="-mx-5 overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="stack stack-3 w-full text-sm">
         <thead className="border-line border-b">
           <tr>
             <th className={th}>Source</th>
@@ -248,7 +173,7 @@ function Sources({ report, onPick }: { report: TrafficReport; onPick: (source: s
         <tbody className="divide-line divide-y">
           {report.sources.map((row) => (
             <tr key={`${row.channel}-${row.source}`}>
-              <td className={td}>
+              <td data-lead data-label="Source" className={td}>
                 {row.source ? (
                   <button
                     onClick={() => onPick(row.source ?? '')}
@@ -262,15 +187,19 @@ function Sources({ report, onPick }: { report: TrafficReport; onPick: (source: s
                 )}
                 {row.channel && <span className="text-ink-3"> · {KIND[row.channel]}</span>}
               </td>
-              <td className={`${td} text-right tabular-nums`}>{n(row.visitors)}</td>
-              <td className={`${td} text-ink-2 text-right tabular-nums`}>
+              <td data-label="Visitors" className={`${td} text-right tabular-nums`}>
+                {n(row.visitors)}
+              </td>
+              <td data-label="Share" className={`${td} text-ink-2 text-right tabular-nums`}>
                 {percent(row.visitors, report.visitors)}
               </td>
-              <td className={`${td} text-right tabular-nums`}>
+              <td data-label="vs before" className={`${td} text-right tabular-nums`}>
                 <Change now={row.visitors} before={row.previous} />
               </td>
-              <td className={`${td} text-right tabular-nums`}>{n(row.signups)}</td>
-              <td className={`${td} text-ink-2 text-right tabular-nums`}>
+              <td data-label="Sign-ups" className={`${td} text-right tabular-nums`}>
+                {n(row.signups)}
+              </td>
+              <td data-label="Sign-up rate" className={`${td} text-ink-2 text-right tabular-nums`}>
                 {row.visitors > 0 ? percent(row.signups, row.visitors) : '–'}
               </td>
             </tr>
@@ -285,7 +214,7 @@ function Landings({ report }: { report: TrafficReport }) {
   if (report.landings.length === 0) return <Empty>No landing pages recorded yet.</Empty>;
   return (
     <div className="-mx-5 overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="stack w-full text-sm">
         <thead className="border-line border-b">
           <tr>
             <th className={th}>Page</th>
@@ -300,10 +229,18 @@ function Landings({ report }: { report: TrafficReport }) {
         <tbody className="divide-line divide-y">
           {report.landings.map((page) => (
             <tr key={page.landing}>
-              <td className={`${td} font-mono text-xs`}>{page.landing}</td>
-              <td className={`${td} text-right font-medium tabular-nums`}>{n(page.visitors)}</td>
+              <td data-lead className={`${td} font-mono text-xs`}>
+                {page.landing}
+              </td>
+              <td data-label="Visitors" className={`${td} text-right font-medium tabular-nums`}>
+                {n(page.visitors)}
+              </td>
               {CHANNELS.map((channel) => (
-                <td key={channel.key} className={`${td} text-ink-2 text-right tabular-nums`}>
+                <td
+                  key={channel.key}
+                  data-label={channel.label}
+                  className={`${td} text-ink-2 text-right tabular-nums`}
+                >
                   {page[channel.key as ChannelKey] || '–'}
                 </td>
               ))}
@@ -326,7 +263,7 @@ function Campaigns({ report }: { report: TrafficReport }) {
   }
   return (
     <div className="-mx-5 overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="stack w-full text-sm">
         <thead className="border-line border-b">
           <tr>
             <th className={th}>Source</th>
@@ -339,11 +276,21 @@ function Campaigns({ report }: { report: TrafficReport }) {
         <tbody className="divide-line divide-y">
           {report.campaigns.map((row) => (
             <tr key={`${row.source}-${row.medium}-${row.campaign}-${row.content}`}>
-              <td className={`${td} font-medium`}>{sourceName(row.source)}</td>
-              <td className={`${td} text-ink-2`}>{row.medium ?? '–'}</td>
-              <td className={`${td} text-ink-2`}>{row.campaign ?? '–'}</td>
-              <td className={`${td} text-ink-2`}>{row.content ?? '–'}</td>
-              <td className={`${td} text-right tabular-nums`}>{n(row.visitors)}</td>
+              <td data-lead data-label="Source" className={`${td} font-medium`}>
+                {sourceName(row.source)}
+              </td>
+              <td data-label="Medium" className={`${td} text-ink-2`}>
+                {row.medium ?? '–'}
+              </td>
+              <td data-label="Campaign" className={`${td} text-ink-2`}>
+                {row.campaign ?? '–'}
+              </td>
+              <td data-label="Content" className={`${td} text-ink-2`}>
+                {row.content ?? '–'}
+              </td>
+              <td data-label="Visitors" className={`${td} text-right tabular-nums`}>
+                {n(row.visitors)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -396,7 +343,7 @@ function Traffic() {
             min={data?.daily[0]?.day}
             max={data?.daily.at(-1)?.day}
             onChange={(event) => setDay(event.target.value || null)}
-            className="border-line text-ink rounded-lg border bg-transparent px-2 py-1 text-sm"
+            className={field}
           />
         </label>
         {data?.day && (
@@ -432,13 +379,16 @@ function Traffic() {
 
           <Section
             title="Visitors per day"
-            note="Click a day to see only that day on the whole page; click it again for all days."
+            note="Tap a day to see only that day on the whole page; tap it again for all days."
           >
             {data.daily.every((row) => !row.search && !row.ai && !row.referral && !row.direct) ? (
               <Empty>No visitors in this period.</Empty>
             ) : (
-              <DailyChart
-                report={data}
+              <StackedDays
+                days={data.daily}
+                groups={CHANNELS}
+                label="Visitors per day by where they came from"
+                picked={data.day}
                 onPick={(picked) => setDay(picked === day ? null : picked)}
               />
             )}
@@ -446,7 +396,7 @@ function Traffic() {
 
           <Section
             title="Where visitors came from"
-            note="Click a source to see only its visitors on the whole page. Sign-ups are accounts made in this period that arrived from that source."
+            note="Tap a source to see only its visitors on the whole page. Sign-ups are accounts made in this period that arrived from that source."
           >
             <Sources report={data} onPick={setSource} />
           </Section>
@@ -471,7 +421,7 @@ function Traffic() {
                 parts={data.devices.map((row, index) => ({
                   label: row.label ? (DEVICES[row.label] ?? row.label) : 'Not known',
                   value: row.visitors,
-                  color: row.label ? [INK.accent, '#8b5cf6', '#f59e0b'][index % 3] : '#d4d4d8',
+                  color: row.label ? (SERIES[Math.min(index, 2)] ?? SERIES[2]) : SERIES[3],
                 }))}
               />
             </Section>

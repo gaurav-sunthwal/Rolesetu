@@ -54,8 +54,8 @@ export function JobChecksList({
         <Empty>No job checks in this period.</Empty>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="border-b border-zinc-200">
+          <table className="stack w-full text-sm">
+            <thead className="border-line border-b">
               <tr>
                 <th className={th}>When</th>
                 <th className={th}>User</th>
@@ -65,7 +65,7 @@ export function JobChecksList({
                 <th className={th}>Page read</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-line divide-y">
               {rows.map((check) => {
                 const status = STATUS[check.status as keyof typeof STATUS] ?? {
                   label: check.status,
@@ -74,39 +74,41 @@ export function JobChecksList({
                 const title = [check.role, check.company].filter(Boolean).join(' · ');
                 return (
                   <tr key={check.id}>
-                    <td className={`${td} whitespace-nowrap text-zinc-600`}>
+                    <td data-label="When" className={`${td} text-ink-2 whitespace-nowrap`}>
                       {formatDateTime(check.created_at)}
                     </td>
-                    <td className={td}>
+                    <td data-lead data-label="User" className={td}>
                       <Link href={`/users/${check.user_id}`} className="hover:underline">
                         {check.user_email}
                       </Link>
                     </td>
-                    <td className={`${td} max-w-sm`}>
+                    <td data-label="Job" className={`${td} max-w-sm`}>
                       {check.url ? (
                         <a
                           href={check.url}
                           target="_blank"
                           rel="noreferrer noopener"
-                          className="font-semibold hover:underline"
+                          className="font-medium hover:underline"
                         >
                           {title || check.url}
                         </a>
                       ) : (
-                        <span className="font-semibold">{title || 'Pasted description'}</span>
+                        <span className="font-medium">{title || 'Pasted description'}</span>
                       )}
                     </td>
-                    <td className={`${td} font-semibold tabular-nums`}>{check.score ?? '—'}</td>
-                    <td className={td}>
+                    <td data-label="Score" className={`${td} font-medium tabular-nums`}>
+                      {check.score ?? '—'}
+                    </td>
+                    <td data-label="Result" className={td}>
                       <span title={check.error ?? undefined}>
                         <Badge tone={status.tone}>{status.label}</Badge>
                       </span>
                     </td>
-                    <td className={td}>
+                    <td data-label="Page read" className={td}>
                       {check.paid_read ? (
                         <Badge tone="amber">Paid reader</Badge>
                       ) : (
-                        <span className="text-zinc-400">—</span>
+                        <span className="text-ink-3">—</span>
                       )}
                     </td>
                   </tr>

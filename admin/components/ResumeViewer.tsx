@@ -70,9 +70,9 @@ export default function ResumeViewer({
   const zoomIndex = ZOOMS.indexOf(zoom);
 
   return (
-    <div className="bg-zinc-100">
-      <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-white px-4 py-2 text-sm">
-        <span className="text-zinc-500">
+    <div className="bg-raised">
+      <div className="border-line bg-card flex flex-wrap items-center gap-2 border-b px-4 py-2 text-sm">
+        <span className="text-ink-3">
           {pages > 0 ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : 'Loading…'}
         </span>
         <div className="ml-auto flex items-center gap-2">
@@ -107,13 +107,13 @@ export default function ResumeViewer({
             className="skeleton mx-auto aspect-[1/1.414] w-full max-w-[820px] rounded"
           />
         ) : file.isError ? (
-          <p role="alert" className="py-10 text-center text-sm text-red-700">
+          <p role="alert" className="text-bad py-10 text-center text-sm">
             The resume could not be opened. {errorMessage(file.error)}
           </p>
         ) : file.data.type.startsWith('text/') ? (
           <PlainText blob={file.data} />
         ) : renderError ? (
-          <p role="alert" className="py-10 text-center text-sm text-red-700">
+          <p role="alert" className="text-bad py-10 text-center text-sm">
             {renderError} Use Download to open it in another app.
           </p>
         ) : (
@@ -145,7 +145,7 @@ export default function ResumeViewer({
 function PlainText({ blob }: { blob: Blob }) {
   const text = useQuery({ queryKey: ['blob-text', blob], queryFn: () => blob.text() });
   return (
-    <pre className="mx-auto max-w-[820px] rounded bg-white p-6 text-sm whitespace-pre-wrap shadow-sm">
+    <pre className="bg-card mx-auto max-w-[820px] rounded p-6 text-sm whitespace-pre-wrap shadow-sm">
       {text.data ?? ''}
     </pre>
   );

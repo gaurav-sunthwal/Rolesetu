@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 
+import { CountUp } from '@/components/CountUp';
+
 // Status colours carry meaning only, and stay toned down to sit inside the neutrals.
 const TONES = {
   zinc: 'bg-raised text-ink-2',
   green: 'bg-emerald-50 text-emerald-700',
   amber: 'bg-amber-50 text-amber-800',
-  red: 'bg-red-50 text-red-700',
+  red: 'bg-red-50 text-bad',
   blue: 'bg-blue-50 text-accent-ink',
 } as const;
 
@@ -53,8 +55,55 @@ export function PageHeader({
     <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
       <div className="min-w-0">
         <h1 className="text-ink text-2xl leading-tight font-medium sm:text-[28px]">{title}</h1>
-        {subtitle && <p className="text-ink-2 mt-1 max-w-2xl text-sm">{subtitle}</p>}
+        {subtitle && <p className="text-ink-2 mt-1.5 max-w-2xl text-sm text-pretty">{subtitle}</p>}
       </div>
+      {children}
+    </div>
+  );
+}
+
+/** One figure: its name, the number, and a line of context. */
+export function Metric({
+  label,
+  value,
+  note,
+  inset = false,
+}: {
+  label: ReactNode;
+  value: string | number;
+  note?: ReactNode;
+  /** Inside another card: a quiet tint instead of a second card. */
+  inset?: boolean;
+}) {
+  return (
+    <section className={`p-4 ${inset ? 'bg-raised rounded-xl' : `${cardSurface} sm:p-5`}`}>
+      <p className="text-ink-2 text-sm">{label}</p>
+      <p className="text-ink mt-2 text-2xl leading-none font-medium tracking-tight break-words tabular-nums sm:text-[28px]">
+        <CountUp value={value} />
+      </p>
+      {note && <p className={`mt-2.5 text-xs ${inset ? 'text-ink-2' : 'text-ink-3'}`}>{note}</p>}
+    </section>
+  );
+}
+
+/** A row of figures: two across on a phone (an odd last one fills its row), up to `columns` on a wide screen. */
+export function MetricRow({
+  children,
+  columns = 4,
+}: {
+  children: ReactNode;
+  columns?: 3 | 4 | 5 | 6;
+}) {
+  const wide = {
+    3: 'sm:grid-cols-3',
+    4: 'lg:grid-cols-4',
+    5: 'sm:grid-cols-3 xl:grid-cols-5',
+    6: 'sm:grid-cols-3 xl:grid-cols-6',
+  }[columns];
+  return (
+    <div
+      className={`grid grid-cols-2 gap-3 sm:gap-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2 ${wide}`}
+    >
       {children}
     </div>
   );
@@ -199,7 +248,7 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(tab.value)}
-            className={`h-8 flex-1 rounded-md px-3 text-sm whitespace-nowrap transition-colors duration-150 sm:flex-none ${active ? 'bg-card text-ink ring-line font-medium shadow-[0_1px_2px_rgb(0_0_0/0.06)] ring-1' : 'text-ink-2 hover:text-ink'}`}
+            className={`h-9 flex-1 rounded-md px-3 text-sm whitespace-nowrap transition-colors duration-150 sm:h-8 sm:flex-none ${active ? 'bg-card text-ink ring-line font-medium shadow-[0_1px_2px_rgb(0_0_0/0.06)] ring-1' : 'text-ink-2 hover:text-ink'}`}
           >
             {tab.label}
           </button>
@@ -211,16 +260,25 @@ export function Tabs<T extends string>({
 
 export const th = 'px-3 py-2.5 text-left text-xs font-medium whitespace-nowrap text-ink-3 sm:px-4';
 export const td = 'px-3 py-3 align-middle sm:px-4';
-export const button =
-  'inline-flex h-9 items-center justify-center rounded-lg bg-card px-3.5 text-sm font-medium text-ink ring-1 ring-line shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,transform] duration-150 hover:bg-raised active:scale-[0.98] disabled:opacity-60';
+
+// Taller on a phone, where a finger does the pressing.
+const control =
+  'inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:h-9 sm:px-3.5';
+export const button = `${control} bg-card text-ink ring-1 ring-line shadow-[0_1px_2px_rgb(0_0_0/0.04)] hover:bg-raised`;
+/** The one action a form is there for. */
+export const primaryButton = `${control} bg-ink text-white hover:bg-ink/85`;
+export const dangerButton = `${control} bg-bad text-white hover:bg-red-700`;
+/** Anything typed into or picked from. Add a width where it is used. */
+export const field =
+  'h-10 rounded-lg border border-field bg-card px-3 text-sm font-normal text-ink transition-colors duration-150 placeholder:text-ink-3 focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent/25 sm:h-9';
 
 /** A filter button; `active` is the one in use. */
 export const pill = (active: boolean) =>
-  `h-8 shrink-0 rounded-lg px-3 text-sm whitespace-nowrap transition-colors duration-150 ${active ? 'bg-ink font-medium text-white' : 'bg-card text-ink-2 ring-1 ring-line hover:text-ink'}`;
+  `inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm whitespace-nowrap transition-[background-color,color,transform] duration-150 active:scale-[0.98] sm:h-8 sm:px-3 ${active ? 'bg-ink font-medium text-white' : 'bg-card text-ink-2 ring-1 ring-line hover:text-ink'}`;
 
 /**
  * A row of filter pills. On a phone it scrolls sideways in one line instead of
  * wrapping into a tall block that pushes the list off the screen.
  */
 export const pillRow =
-  '-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0';
+  '-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:py-0';

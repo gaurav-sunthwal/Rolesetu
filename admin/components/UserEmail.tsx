@@ -27,7 +27,9 @@ export function UserEmail({ userId, sent }: { userId: string; sent: OutreachEmai
 
   return (
     <Card>
-      <h2 className="border-b border-zinc-200 px-4 py-3 font-semibold">Email this person</h2>
+      <h2 className="border-line text-ink border-b px-4 py-3 text-[15px] font-medium">
+        Email this person
+      </h2>
       <div className="p-4">
         {defaults.isPending || templates.isPending ? (
           <Loading rows={4} />
@@ -36,7 +38,7 @@ export function UserEmail({ userId, sent }: { userId: string; sent: OutreachEmai
         ) : templates.isError ? (
           <ErrorNote message={errorMessage(templates.error)} onRetry={() => templates.refetch()} />
         ) : !defaults.data.configured ? (
-          <p className="text-sm font-medium text-red-700">
+          <p className="text-bad text-sm font-medium">
             Email is not set up on the server. Add GMAIL_SENDER_REFRESH_TOKEN to the API to send
             from here.
           </p>
@@ -62,32 +64,32 @@ export function UserEmail({ userId, sent }: { userId: string; sent: OutreachEmai
               onSend={(email) => send.mutate(email)}
             />
             {send.isError && (
-              <p role="alert" className="mt-2 text-sm font-medium text-red-700">
+              <p role="alert" className="text-bad mt-2 text-sm font-medium">
                 {errorMessage(send.error)}
               </p>
             )}
             {send.isSuccess && send.data.status === 'failed' && (
-              <p role="alert" className="mt-2 text-sm font-medium text-red-700">
+              <p role="alert" className="text-bad mt-2 text-sm font-medium">
                 {send.data.error ?? 'It did not send. Try again later.'}
               </p>
             )}
           </>
         )}
       </div>
-      <div className="border-t border-zinc-200">
-        <p className="px-4 pt-3 text-xs font-medium text-zinc-500">Sent from the panel</p>
+      <div className="border-line border-t">
+        <p className="text-ink-3 px-4 pt-3 text-xs font-medium">Sent from the panel</p>
         {sent.length === 0 ? (
           <Empty>Nothing sent yet.</Empty>
         ) : (
-          <ul className="divide-y divide-zinc-100 text-sm">
+          <ul className="divide-line divide-y text-sm">
             {sent.map((email) => (
               <li key={email.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
-                <span className="whitespace-nowrap text-zinc-600">
+                <span className="text-ink-2 whitespace-nowrap">
                   {formatDateTime(email.created_at)}
                 </span>
                 <Badge tone={email.status === 'sent' ? 'green' : 'red'}>{email.status}</Badge>
-                <span className="min-w-0 flex-1 truncate font-semibold">{email.subject}</span>
-                <span className="text-xs text-zinc-500">by {email.admin_email}</span>
+                <span className="min-w-0 flex-1 truncate font-medium">{email.subject}</span>
+                <span className="text-ink-3 min-w-0 text-xs break-all">by {email.admin_email}</span>
               </li>
             ))}
           </ul>
@@ -113,7 +115,7 @@ function TemplatePicker({
 }) {
   return (
     <fieldset className="mb-4">
-      <legend className="text-xs font-medium text-zinc-500">Start from</legend>
+      <legend className="text-ink-3 text-xs font-medium">Start from</legend>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         {templates.map((template) => {
           const active = template.id === picked;
@@ -124,14 +126,14 @@ function TemplatePicker({
               onClick={() => onPick(template.id)}
               aria-pressed={active}
               className={`rounded-lg border px-3 py-2 text-left transition-colors ${
-                active ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-400'
+                active ? 'border-ink bg-raised' : 'border-line hover:border-field'
               }`}
             >
-              <span className="flex items-center gap-2 text-sm font-semibold">
+              <span className="flex items-center gap-2 text-sm font-medium">
                 {template.label}
                 {template.recommended && <Badge tone="green">Best fit</Badge>}
               </span>
-              <span className="mt-0.5 block text-xs text-zinc-500">{template.hint}</span>
+              <span className="text-ink-3 mt-0.5 block text-xs">{template.hint}</span>
             </button>
           );
         })}

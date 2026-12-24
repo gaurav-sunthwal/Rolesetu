@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { ActionLog } from '@/components/billing/ActionLog';
 import { ConfirmAction } from '@/components/billing/ConfirmAction';
 import { OrdersTable } from '@/components/billing/OrdersTable';
-import { Badge, button, Card, ErrorNote, Loading } from '@/components/ui';
+import { Badge, button, Card, ErrorNote, Loading, field, primaryButton } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import type { BillingOrder, UserBilling } from '@/lib/types';
@@ -31,13 +31,13 @@ function GiveForm({ userId, onDone }: { userId: string; onDone: () => void }) {
 
   return (
     <form
-      className="space-y-3 border-t border-zinc-200 p-4"
+      className="border-line space-y-3 border-t p-4"
       onSubmit={(event) => {
         event.preventDefault();
         give.mutate();
       }}
     >
-      <p className="text-sm font-semibold">Give Pro for free</p>
+      <p className="text-sm font-medium">Give Pro for free</p>
       <div className="flex flex-wrap items-end gap-2">
         {QUICK_DAYS.map((preset) => (
           <button
@@ -45,8 +45,8 @@ function GiveForm({ userId, onDone }: { userId: string; onDone: () => void }) {
             type="button"
             aria-pressed={days === preset}
             onClick={() => setDays(preset)}
-            className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
-              days === preset ? 'bg-zinc-900 text-white' : 'ring-1 ring-zinc-200 hover:bg-zinc-50'
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+              days === preset ? 'bg-ink text-white' : 'ring-line hover:bg-raised ring-1'
             }`}
           >
             {preset === 365 ? '1 year' : `${preset} days`}
@@ -60,7 +60,7 @@ function GiveForm({ userId, onDone }: { userId: string; onDone: () => void }) {
             max={366}
             value={days}
             onChange={(event) => setDays(Number(event.target.value))}
-            className="w-20 rounded-lg px-2 py-1.5 ring-1 ring-zinc-300"
+            className={`w-20 ${field}`}
           />{' '}
           days
         </label>
@@ -72,11 +72,11 @@ function GiveForm({ userId, onDone }: { userId: string; onDone: () => void }) {
           onChange={(event) => setNote(event.target.value)}
           maxLength={200}
           placeholder="e.g. Beta tester, made up for an outage"
-          className="mt-1 block w-full max-w-lg rounded-lg px-3 py-2 ring-1 ring-zinc-300"
+          className={`mt-1 block w-full max-w-lg ${field}`}
         />
       </label>
       {give.isError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-bad text-sm">
           {errorMessage(give.error)}
         </p>
       )}
@@ -84,7 +84,7 @@ function GiveForm({ userId, onDone }: { userId: string; onDone: () => void }) {
         <button
           type="submit"
           disabled={give.isPending || note.trim().length < 3 || days < 1 || days > 366}
-          className="rounded-lg bg-zinc-900 px-4 py-1.5 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
+          className={primaryButton}
         >
           {give.isPending ? 'Giving…' : `Give ${days} days of Pro`}
         </button>
@@ -92,7 +92,7 @@ function GiveForm({ userId, onDone }: { userId: string; onDone: () => void }) {
           Cancel
         </button>
       </div>
-      <p className="text-xs text-zinc-500">
+      <p className="text-ink-3 text-xs">
         Starts when any paid time they have ends, so they never lose days they paid for.
       </p>
     </form>
@@ -111,8 +111,8 @@ export function UserBillingCard({ userId, email }: { userId: string; email: stri
 
   return (
     <Card>
-      <div className="flex flex-wrap items-center gap-3 border-b border-zinc-200 px-4 py-3">
-        <h2 className="font-semibold">Plan and payments</h2>
+      <div className="border-line flex flex-wrap items-center gap-3 border-b px-4 py-3">
+        <h2 className="text-ink text-[15px] font-medium">Plan and payments</h2>
         {billing.data && (
           <Badge tone={billing.data.plan === 'pro' ? 'green' : 'zinc'}>
             {billing.data.plan === 'pro'
@@ -130,7 +130,7 @@ export function UserBillingCard({ userId, email }: { userId: string; email: stri
             <button
               type="button"
               onClick={() => setEnding(true)}
-              className="rounded-lg px-3 py-1.5 text-sm font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50"
+              className="text-bad rounded-lg px-3 py-1.5 text-sm font-medium ring-1 ring-red-200 hover:bg-red-50"
             >
               End Pro now
             </button>
@@ -148,8 +148,8 @@ export function UserBillingCard({ userId, email }: { userId: string; email: stri
         <>
           <OrdersTable orders={billing.data.orders} showUser={false} />
           {billing.data.actions.length > 0 && (
-            <div className="border-t border-zinc-200">
-              <h3 className="px-4 pt-3 text-sm font-semibold">Changes by admins</h3>
+            <div className="border-line border-t">
+              <h3 className="px-4 pt-3 text-sm font-medium">Changes by admins</h3>
               <ActionLog actions={billing.data.actions} showUser={false} />
             </div>
           )}

@@ -5,7 +5,20 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { ExtensionTimeline } from '@/components/ExtensionTimeline';
-import { Card, Empty, ErrorNote, Loading, PageHeader, pillRow, td, th } from '@/components/ui';
+import { BarList } from '@/components/charts';
+import {
+  Card,
+  Empty,
+  ErrorNote,
+  Loading,
+  PageHeader,
+  pillRow,
+  td,
+  th,
+  Metric,
+  MetricRow,
+  pill,
+} from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import type { InstallStats } from '@/lib/types';
@@ -33,18 +46,6 @@ const n = (value: number) => value.toLocaleString();
 const pct = (part: number, whole: number) =>
   whole > 0 ? `${Math.round((part * 100) / whole)}%` : '–';
 
-function Metric({ label, value, note }: { label: string; value: string | number; note?: string }) {
-  return (
-    <Card className="p-5">
-      <p className="text-xs font-medium text-zinc-500">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums">
-        {typeof value === 'number' ? n(value) : value}
-      </p>
-      {note && <p className="mt-1 text-xs text-zinc-500">{note}</p>}
-    </Card>
-  );
-}
-
 function Section({
   title,
   note,
@@ -56,67 +57,61 @@ function Section({
 }) {
   return (
     <Card>
-      <h2 className="px-4 pt-4 font-semibold">{title}</h2>
-      <p className="px-4 pb-3 text-sm text-zinc-500">{note}</p>
+      <h2 className="text-ink px-4 pt-4 text-[15px] font-medium">{title}</h2>
+      <p className="text-ink-3 px-4 pb-3 text-sm">{note}</p>
       {children}
     </Card>
-  );
-}
-
-function Bar({ value, max, color = 'bg-accent' }: { value: number; max: number; color?: string }) {
-  const width = max > 0 ? Math.max(2, Math.round((value * 100) / max)) : 0;
-  return (
-    <div className="h-2 flex-1 rounded-full bg-zinc-100" aria-hidden>
-      <div className={`h-2 rounded-full ${color}`} style={{ width: `${width}%` }} />
-    </div>
   );
 }
 
 function Funnel({ steps }: { steps: InstallStats['funnel'] }) {
   const first = steps[0]?.installs ?? 0;
   return (
-    <ol className="space-y-3 px-4 pb-4">
-      {steps.map((step, index) => (
-        <li
-          key={step.step}
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:flex-nowrap"
-        >
-          <span className="w-full sm:w-64 sm:shrink-0">
-            {index + 1}. {step.label}
-          </span>
-          <Bar value={step.installs} max={first} />
-          <span className="shrink-0 text-right text-zinc-600 tabular-nums sm:w-36">
-            {n(step.installs)} · {pct(step.installs, first)}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div className="px-4 pb-5">
+      <BarList
+        unit="installs at each step"
+        accent
+        max={first}
+        rows={steps.map((step, index) => ({
+          label: `${index + 1}. ${step.label}`,
+          value: step.installs,
+          text: (
+            <>
+              {n(step.installs)}{' '}
+              <span className="text-ink-3 ml-1.5 font-normal">{pct(step.installs, first)}</span>
+            </>
+          ),
+        }))}
+      />
+    </div>
   );
 }
 
 function Groups({ rows, label }: { rows: InstallStats['by_os']; label: string }) {
   if (rows.length === 0) return <Empty>Nothing yet.</Empty>;
   return (
-    <table className="w-full text-sm">
-      <thead className="border-y border-zinc-200">
-        <tr>
-          <th className={th}>{label}</th>
-          <th className={th}>Installs</th>
-          <th className={th}>Connected</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-zinc-100">
-        {rows.map((row) => (
-          <tr key={row.label}>
-            <td className={`${td} font-medium`}>{row.label}</td>
-            <td className={`${td} tabular-nums`}>{n(row.installs)}</td>
-            <td className={`${td} tabular-nums`}>
-              {n(row.connected)} ({pct(row.connected, row.installs)})
-            </td>
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead className="border-line border-y">
+          <tr>
+            <th className={th}>{label}</th>
+            <th className={th}>Installs</th>
+            <th className={th}>Connected</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody className="divide-line divide-y">
+          {rows.map((row) => (
+            <tr key={row.label}>
+              <td className={`${td} font-medium`}>{row.label}</td>
+              <td className={`${td} tabular-nums`}>{n(row.installs)}</td>
+              <td className={`${td} tabular-nums`}>
+                {n(row.connected)} ({pct(row.connected, row.installs)})
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -140,8 +135,8 @@ function Recent({
   if (rows.length === 0) return <Empty>No installs reported yet in this period.</Empty>;
   return (
     <div className="max-h-[32rem] overflow-auto">
-      <table className="w-full text-sm">
-        <thead className="sticky top-0 border-y border-zinc-200 bg-white">
+      <table className="stack w-full text-sm">
+        <thead className="border-line bg-card sticky top-0 border-y">
           <tr>
             <th className={th}>Installed</th>
             <th className={th}>Time zone · language</th>
@@ -151,13 +146,13 @@ function Recent({
             <th className={th}>Removed</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-100">
+        <tbody className="divide-line divide-y">
           {rows.map((row) => (
             <tr
               key={row.install_id}
-              className={selected === row.install_id ? 'bg-blue-50' : 'hover:bg-zinc-50'}
+              className={selected === row.install_id ? 'bg-blue-50' : 'hover:bg-raised'}
             >
-              <td className={`${td} whitespace-nowrap`}>
+              <td data-lead data-label="Installed" className={`${td} whitespace-nowrap`}>
                 <button
                   type="button"
                   className="text-accent-ink text-left font-medium hover:underline"
@@ -167,15 +162,15 @@ function Recent({
                   {formatDateTime(row.installed_at)}
                 </button>
               </td>
-              <td className={td}>
+              <td data-label="Time zone · language" className={td}>
                 {row.timezone ?? '–'} · {row.language ?? '–'}
               </td>
-              <td className={td}>
+              <td data-label="System" className={td}>
                 {[row.os, row.browser, row.version && `v${row.version}`]
                   .filter(Boolean)
                   .join(' · ') || '–'}
               </td>
-              <td className={td}>
+              <td data-label="Got as far as" className={td}>
                 {row.user_id ? (
                   <Link href={`/users/${row.user_id}`} className="text-accent-ink hover:underline">
                     {row.reached}
@@ -184,8 +179,10 @@ function Recent({
                   row.reached
                 )}
               </td>
-              <td className={`${td} text-amber-700`}>{flags(row).join(' · ') || '–'}</td>
-              <td className={`${td} whitespace-nowrap`}>
+              <td data-label="Signs" className={`${td} text-amber-700`}>
+                {flags(row).join(' · ') || '–'}
+              </td>
+              <td data-label="Removed" className={`${td} whitespace-nowrap`}>
                 {row.uninstalled_at ? formatDateTime(row.uninstalled_at) : '–'}
               </td>
             </tr>
@@ -212,29 +209,35 @@ function WithoutAccount({
   return (
     <Section
       title="Using it without an account"
-      note="Browsers that did something in this period (opened the popup, a job page, the setup page) but have not signed in, whenever they installed. Automated browsers are left out. Click a time to see that browser's journey."
+      note="Browsers that did something in this period (opened the popup, a job page, the setup page) but have not signed in, whenever they installed. Automated browsers are left out. Tap a time to see that browser's journey."
     >
-      <div className="grid gap-4 px-4 pb-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric
-          label="Active, no account"
-          value={data.active}
-          note={`${n(data.still_installed)} still have it · ${n(data.active_with_account)} signed-in people active`}
-        />
-        <Metric
-          label="Used it on job pages"
-          value={data.on_job_pages}
-          note={`${pct(data.on_job_pages, data.active)} of them`}
-        />
-        <Metric
-          label="Saw a job's skills"
-          value={data.saw_preview}
-          note={`${n(data.previews)} previews shown · ${n(data.opened_setup)} opened setup`}
-        />
-        <Metric
-          label="Came back another day"
-          value={data.came_back}
-          note={`${pct(data.came_back, data.active)}: active on 2 or more days`}
-        />
+      <div className="px-4 pb-4">
+        <MetricRow>
+          <Metric
+            inset
+            label="Active, no account"
+            value={data.active}
+            note={`${n(data.still_installed)} still have it · ${n(data.active_with_account)} signed-in people active`}
+          />
+          <Metric
+            inset
+            label="Used it on job pages"
+            value={data.on_job_pages}
+            note={`${pct(data.on_job_pages, data.active)} of them`}
+          />
+          <Metric
+            inset
+            label="Saw a job's skills"
+            value={data.saw_preview}
+            note={`${n(data.previews)} previews shown · ${n(data.opened_setup)} opened setup`}
+          />
+          <Metric
+            inset
+            label="Came back another day"
+            value={data.came_back}
+            note={`${pct(data.came_back, data.active)}: active on 2 or more days`}
+          />
+        </MetricRow>
       </div>
       {data.rows.length === 0 ? (
         <Empty>
@@ -243,8 +246,8 @@ function WithoutAccount({
         </Empty>
       ) : (
         <div className="max-h-[32rem] overflow-auto">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 border-y border-zinc-200 bg-white">
+          <table className="stack w-full text-sm">
+            <thead className="border-line bg-card sticky top-0 border-y">
               <tr>
                 <th className={th}>Last active</th>
                 <th className={th}>Installed</th>
@@ -257,13 +260,13 @@ function WithoutAccount({
                 <th className={th}>Removed</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-line divide-y">
               {data.rows.map((row) => (
                 <tr
                   key={row.install_id}
-                  className={selected === row.install_id ? 'bg-blue-50' : 'hover:bg-zinc-50'}
+                  className={selected === row.install_id ? 'bg-blue-50' : 'hover:bg-raised'}
                 >
-                  <td className={`${td} whitespace-nowrap`}>
+                  <td data-lead data-label="Last active" className={`${td} whitespace-nowrap`}>
                     <button
                       type="button"
                       className="text-accent-ink text-left font-medium hover:underline"
@@ -273,18 +276,28 @@ function WithoutAccount({
                       {formatDateTime(row.last_active_at)}
                     </button>
                   </td>
-                  <td className={`${td} whitespace-nowrap`}>{formatDateTime(row.installed_at)}</td>
-                  <td className={`${td} tabular-nums`}>{n(row.days_active)}</td>
-                  <td className={`${td} tabular-nums`}>{n(row.job_pages)}</td>
-                  <td className={`${td} tabular-nums`}>{n(row.previews)}</td>
-                  <td className={`${td} tabular-nums`}>{n(row.setup_opens)}</td>
-                  <td className={td}>
+                  <td data-label="Installed" className={`${td} whitespace-nowrap`}>
+                    {formatDateTime(row.installed_at)}
+                  </td>
+                  <td data-label="Days active" className={`${td} tabular-nums`}>
+                    {n(row.days_active)}
+                  </td>
+                  <td data-label="Job pages" className={`${td} tabular-nums`}>
+                    {n(row.job_pages)}
+                  </td>
+                  <td data-label="Skill previews" className={`${td} tabular-nums`}>
+                    {n(row.previews)}
+                  </td>
+                  <td data-label="Opened setup" className={`${td} tabular-nums`}>
+                    {n(row.setup_opens)}
+                  </td>
+                  <td data-label="Time zone · language" className={td}>
                     {row.timezone ?? '–'} · {row.language ?? '–'}
                   </td>
-                  <td className={td}>
+                  <td data-label="System" className={td}>
                     {[row.os, row.version && `v${row.version}`].filter(Boolean).join(' · ') || '–'}
                   </td>
-                  <td className={`${td} whitespace-nowrap`}>
+                  <td data-label="Removed" className={`${td} whitespace-nowrap`}>
                     {row.uninstalled_at ? formatDateTime(row.uninstalled_at) : '–'}
                   </td>
                 </tr>
@@ -297,106 +310,38 @@ function WithoutAccount({
   );
 }
 
-// Newest version first; enough distinct colours for the versions anyone still runs.
-const VERSION_COLORS = [
-  '#2563eb',
-  '#10b981',
-  '#f59e0b',
-  '#8b5cf6',
-  '#ef4444',
-  '#06b6d4',
-  '#a1a1aa',
-];
-
-/**
- * How many browsers run each version (a donut, newest first), and how many
- * Chrome updated into each one by itself in the period.
- */
+/** How many browsers run each version, newest first, and how many moved up by themselves. */
 function Versions({ rows }: { rows: InstallStats['versions_in_use'] }) {
   const total = rows.reduce((sum, row) => sum + row.browsers, 0);
   const newest = rows[0];
   if (total === 0 || !newest) {
     return <Empty>No browser reported its version in this period.</Empty>;
   }
-  const radius = 15.915; // circumference of 100, so each share is its own length
-  const shown = rows.filter((row) => row.browsers > 0);
-  // Each arc starts where the ones before it end, from the top of the circle.
-  const arcs = shown.map((row, index) => {
-    const before = shown.slice(0, index).reduce((sum, earlier) => sum + earlier.browsers, 0);
-    return {
-      ...row,
-      share: (row.browsers * 100) / total,
-      offset: 25 - (before * 100) / total,
-      color: VERSION_COLORS[Math.min(index, VERSION_COLORS.length - 1)],
-    };
-  });
-  const colorOf = new Map(arcs.map((arc) => [arc.version, arc.color]));
   return (
-    <div className="flex flex-col items-center gap-6 px-4 pb-4 sm:flex-row sm:items-start">
-      <div className="relative h-48 w-48 shrink-0">
-        <svg
-          viewBox="0 0 42 42"
-          className="h-full w-full"
-          role="img"
-          aria-label="Browsers by extension version"
-        >
-          <circle cx="21" cy="21" r={radius} fill="none" stroke="#f4f4f5" strokeWidth="6" />
-          {arcs.map((arc) => (
-            <circle
-              key={arc.version}
-              cx="21"
-              cy="21"
-              r={radius}
-              fill="none"
-              stroke={arc.color}
-              strokeWidth="6"
-              strokeDasharray={`${arc.share} ${100 - arc.share}`}
-              strokeDashoffset={arc.offset}
-            >
-              <title>{`v${arc.version}: ${n(arc.browsers)} (${pct(arc.browsers, total)})`}</title>
-            </circle>
-          ))}
-        </svg>
-        <div className="absolute inset-0 grid place-items-center text-center">
-          <div>
-            <p className="text-2xl font-semibold tabular-nums">{n(total)}</p>
-            <p className="text-xs text-zinc-500">browsers</p>
-          </div>
-        </div>
-      </div>
-      <div className="w-full">
-        <p className="mb-3 text-sm">
-          <span className="font-semibold">{pct(newest.browsers, total)}</span> are on the newest
-          version (v{newest.version}). {n(newest.updated_into)} updated into it by themselves.
-        </p>
-        <table className="w-full text-sm">
-          <thead className="border-y border-zinc-200">
-            <tr>
-              <th className={th}>Version</th>
-              <th className={th}>Browsers on it</th>
-              <th className={th}>Auto-updated into it</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100">
-            {rows.map((row) => (
-              <tr key={row.version}>
-                <td className={`${td} font-medium`}>
-                  <span
-                    className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle"
-                    style={{ background: colorOf.get(row.version) ?? '#e4e4e7' }}
-                    aria-hidden
-                  />
-                  v{row.version}
-                </td>
-                <td className={`${td} tabular-nums`}>
-                  {n(row.browsers)} ({pct(row.browsers, total)})
-                </td>
-                <td className={`${td} tabular-nums`}>{n(row.updated_into)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div className="px-4 pb-5">
+      <p className="text-ink-2 mb-5 text-sm">
+        <span className="text-ink text-2xl font-medium tabular-nums">
+          {pct(newest.browsers, total)}
+        </span>{' '}
+        of {n(total)} browsers are on the newest version, v{newest.version}
+      </p>
+      <BarList
+        unit="browsers on each version"
+        max={total}
+        rows={rows.map((row, index) => ({
+          label: `v${row.version}`,
+          value: row.browsers,
+          lead: index === 0,
+          text: (
+            <>
+              {n(row.browsers)}{' '}
+              <span className="text-ink-3 ml-1.5 font-normal">
+                {n(row.updated_into)} updated into it
+              </span>
+            </>
+          ),
+        }))}
+      />
     </div>
   );
 }
@@ -417,7 +362,7 @@ function Journey({ installId, onClose }: { installId: string; onClose: () => voi
   return (
     <div>
       <div className="mb-2 flex justify-end">
-        <button type="button" className="text-sm text-zinc-500 hover:underline" onClick={onClose}>
+        <button type="button" className="text-ink-3 text-sm hover:underline" onClick={onClose}>
           Close journey
         </button>
       </div>
@@ -448,11 +393,7 @@ export default function ExtensionInstallsPage() {
               type="button"
               aria-pressed={hours === preset.hours}
               onClick={() => setHours(preset.hours)}
-              className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
-                hours === preset.hours
-                  ? 'bg-zinc-900 text-white'
-                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
-              }`}
+              className={pill(hours === preset.hours)}
             >
               {preset.label}
             </button>
@@ -483,7 +424,7 @@ export default function ExtensionInstallsPage() {
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <MetricRow>
             <Metric
               label="Installs"
               value={data.installs}
@@ -504,7 +445,7 @@ export default function ExtensionInstallsPage() {
               value={n(Math.max(data.automated, data.crowded))}
               note={`${n(data.automated)} automated browsers · ${n(data.crowded)} from addresses with 3+ installs`}
             />
-          </div>
+          </MetricRow>
 
           <Section
             title="From install to first use"
@@ -521,7 +462,7 @@ export default function ExtensionInstallsPage() {
 
           <Section
             title="Latest installs"
-            note="Click the time to see everything that install did. Many installs from one address, or an automated browser, point to a bot rather than a person."
+            note="Tap the time to see everything that install did. Many installs from one address, or an automated browser, point to a bot rather than a person."
           >
             <Recent rows={data.recent} selected={selected} onSelect={setSelected} />
           </Section>

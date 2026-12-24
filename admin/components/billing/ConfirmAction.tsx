@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { button } from '@/components/ui';
+import { button, field } from '@/components/ui';
 import { errorMessage } from '@/lib/api';
 
 /**
@@ -58,7 +58,7 @@ export function ConfirmAction({
         if (busy) event.preventDefault();
       }}
       aria-labelledby="confirm-title"
-      className="m-auto w-[min(480px,calc(100vw-2rem))] rounded-xl bg-white p-0 shadow-2xl backdrop:bg-zinc-950/60"
+      className="bg-card m-auto w-[min(480px,calc(100vw-2rem))] rounded-xl p-0 shadow-2xl backdrop:bg-black/60"
     >
       <form
         method="dialog"
@@ -68,11 +68,11 @@ export function ConfirmAction({
           if (ready) void confirm();
         }}
       >
-        <h2 id="confirm-title" className="text-lg font-semibold">
+        <h2 id="confirm-title" className="text-lg font-medium">
           {title}
         </h2>
-        <div className="space-y-2 text-sm text-zinc-700">{children}</div>
-        <label className="block text-sm font-semibold">
+        <div className="text-ink-2 space-y-2 text-sm">{children}</div>
+        <label className="block text-sm font-medium">
           Reason (kept in the log)
           <input
             value={note}
@@ -80,7 +80,7 @@ export function ConfirmAction({
             maxLength={200}
             autoFocus
             placeholder="e.g. Support request, charged twice"
-            className="mt-1 block w-full rounded-lg px-3 py-2 font-normal ring-1 ring-zinc-300 focus:ring-2 focus:ring-zinc-900 focus:outline-none"
+            className={`mt-1 block w-full ${field}`}
           />
         </label>
         {error && (
@@ -95,8 +95,8 @@ export function ConfirmAction({
           <button
             type="submit"
             disabled={!ready}
-            className={`rounded-lg px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50 ${
-              danger ? 'bg-red-600 hover:bg-red-700' : 'bg-zinc-900 hover:bg-black'
+            className={`rounded-lg px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50 ${
+              danger ? 'bg-red-600 hover:bg-red-700' : 'bg-ink hover:bg-ink/85'
             }`}
           >
             {busy ? 'Working…' : confirmLabel}

@@ -16,6 +16,8 @@
   --color-ink-2: #525252;
   --color-ink-3: #737373;
   --color-line: rgb(23 23 23 / 0.08);
+  /* Around things you type into, which need a border you can see. */
+  --color-field: rgb(23 23 23 / 0.2);
   --color-accent: #2061f5;
   --color-accent-ink: #1950cc;
   --color-good: #16a34a;
@@ -24,6 +26,7 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-rise: rise 0.4s var(--ease-out) both;
+  --animate-grow: grow 0.6s var(--ease-out) both;
 
   @keyframes shimmer {
     from {
@@ -31,6 +34,11 @@
     }
     to {
       background-position: -200% 0;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
     }
   }
   @keyframes rise {
@@ -47,6 +55,22 @@
 
 :root {
   color-scheme: light;
+}
+
+/* One wide thing on a page must never make a phone zoom the whole page out. */
+html,
+body {
+  overflow-x: clip;
+}
+
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }
 
 body {
@@ -76,6 +100,134 @@ body {
   .ledger-total {
     border-bottom: 3px double var(--color-ink);
     padding-bottom: 2px;
+  }
+}
+
+/*
+ * On a phone or tablet a wide table becomes one block per row: the lead cell as its title,
+ * then each value under its column's name (`data-label`). Outside any layer, so it
+ * wins over the padding and alignment utilities the cells carry for desktop.
+ */
+@media (max-width: 1023px) {
+  table.stack,
+  table.stack tbody {
+    display: block;
+    min-width: 0;
+  }
+  table.stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table.stack tbody tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
+    gap: 0.75rem 1rem;
+    padding: 1rem;
+  }
+  /* Mostly short numbers: three across instead of two. */
+  table.stack-3 tbody tr {
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  }
+  table.stack tbody :is(td, th) {
+    display: block;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  table.stack [data-label]:not([data-lead])::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    color: var(--color-ink-3);
+    font: 400 0.75rem/1rem var(--font-sans);
+  }
+  table.stack [data-lead] {
+    order: -1;
+    font-weight: 500;
+  }
+  table.stack :is([data-lead], [data-wide]) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Holds screen-reader labels inside, which would otherwise widen the page. */
+.overflow-x-auto {
+  position: relative;
+}
+
+/* A tapped chart takes focus; only a keyboard needs to see it. */
+.recharts-wrapper :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* The sheet of pages slides up from the bottom edge, and back down when closed. */
+.sheet {
+  transform: translateY(100%);
+  transition:
+    transform 0.32s var(--ease-out),
+    overlay 0.32s allow-discrete,
+    display 0.32s allow-discrete;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.32);
+  opacity: 0;
+  transition:
+    opacity 0.32s var(--ease-out),
+    overlay 0.32s allow-discrete,
+    display 0.32s allow-discrete;
+}
+.sheet[open] {
+  transform: none;
+}
+.sheet[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .sheet[open] {
+    transform: translateY(100%);
+  }
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/*
+ * The phone's top bar says "Rolesetu Admin" until the page's own heading has
+ * scrolled away, then the page's name. Where that isn't supported, just the name.
+ */
+.bar-brand {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .bar-brand {
+    display: block;
+    animation: bar-title linear both reverse;
+  }
+  /* A page too short to scroll keeps this: only the brand shows. */
+  .bar-title {
+    opacity: 0;
+    animation: bar-title linear both;
+  }
+  .bar-brand,
+  .bar-title {
+    animation-timeline: scroll(root);
+    animation-range: 32px 72px;
+  }
+  @keyframes bar-title {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 

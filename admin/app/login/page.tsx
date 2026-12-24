@@ -65,7 +65,7 @@ export default function LoginPage() {
         <button
           onClick={signIn}
           disabled={busy || admin.isFetching}
-          className="bg-ink mt-6 flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-black active:scale-[0.98] disabled:opacity-60"
+          className="bg-ink hover:bg-ink/85 mt-6 flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-60"
         >
           <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
             <path
@@ -77,7 +77,7 @@ export default function LoginPage() {
         </button>
         {refused ? (
           <div className="mt-5 rounded-xl bg-red-50 p-4 text-sm ring-1 ring-red-200" role="alert">
-            <p className="font-medium text-red-700">{errorMessage(admin.error)}</p>
+            <p className="text-bad font-medium">{errorMessage(admin.error)}</p>
             <p className="text-ink-2 mt-1">
               Signed in as {account.email}. An admin is an email listed in ADMIN_EMAILS on the API.
             </p>
@@ -89,7 +89,7 @@ export default function LoginPage() {
             </button>
           </div>
         ) : error ? (
-          <p className="mt-4 text-sm font-medium text-red-700" role="alert">
+          <p className="text-bad mt-4 text-sm font-medium" role="alert">
             {error}
           </p>
         ) : null}

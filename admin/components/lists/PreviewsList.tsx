@@ -39,8 +39,8 @@ export function PreviewsList({ hours, host = null, paid = false, failed = false 
         <Empty>No job links in this period.</Empty>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="border-b border-zinc-200">
+          <table className="stack w-full text-sm">
+            <thead className="border-line border-b">
               <tr>
                 <th className={th}>When</th>
                 <th className={th}>Site</th>
@@ -49,34 +49,36 @@ export function PreviewsList({ hours, host = null, paid = false, failed = false 
                 <th className={th}>Read by</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-line divide-y">
               {rows.map((row) => (
                 <tr key={row.id}>
-                  <td className={`${td} whitespace-nowrap text-zinc-600`}>
+                  <td data-label="When" className={`${td} text-ink-2 whitespace-nowrap`}>
                     {formatDateTime(row.created_at)}
                   </td>
-                  <td className={`${td} font-semibold`}>{row.host ?? '—'}</td>
-                  <td className={`${td} max-w-sm`}>
+                  <td data-lead data-label="Site" className={`${td} font-medium`}>
+                    {row.host ?? '—'}
+                  </td>
+                  <td data-label="Job" className={`${td} max-w-sm`}>
                     {row.title || row.company ? (
                       [row.title, row.company].filter(Boolean).join(' · ')
                     ) : (
-                      <span className="text-zinc-400">—</span>
+                      <span className="text-ink-3">—</span>
                     )}
                   </td>
-                  <td className={td}>
+                  <td data-label="Result" className={td}>
                     {row.read ? (
                       <Badge tone="green">Read</Badge>
                     ) : (
                       <Badge tone="red">Could not read</Badge>
                     )}
                   </td>
-                  <td className={td}>
+                  <td data-label="Read by" className={td}>
                     {row.reader === 'rendered' ? (
                       <Badge tone="amber">Paid reader</Badge>
                     ) : row.reader === 'direct' ? (
                       'Direct'
                     ) : (
-                      <span className="text-zinc-400">Not fetched</span>
+                      <span className="text-ink-3">Not fetched</span>
                     )}
                   </td>
                 </tr>

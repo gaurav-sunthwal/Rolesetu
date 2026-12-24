@@ -39,7 +39,7 @@ export function ExtensionTimeline({
 
   return (
     <Card>
-      <h2 className="border-b border-zinc-200 px-4 py-3 font-semibold">{title}</h2>
+      <h2 className="border-line text-ink border-b px-4 py-3 text-[15px] font-medium">{title}</h2>
       {events.isPending ? (
         <Loading rows={4} />
       ) : events.isError ? (
@@ -48,8 +48,8 @@ export function ExtensionTimeline({
         <Empty>No extension activity in the last 90 days.</Empty>
       ) : (
         <div className="max-h-96 overflow-auto">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 border-b border-zinc-200 bg-white">
+          <table className="stack w-full text-sm">
+            <thead className="border-line bg-card sticky top-0 border-b">
               <tr>
                 <th className={th}>When</th>
                 <th className={th}>What</th>
@@ -58,18 +58,26 @@ export function ExtensionTimeline({
                 <th className={th}>Version</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-line divide-y">
               {events.data.map((event, index) => (
                 <tr key={`${event.at}-${index}`}>
-                  <td className={`${td} whitespace-nowrap`}>{formatDateTime(event.at)}</td>
-                  <td className={`${td} font-medium`}>{event.name.replaceAll('_', ' ')}</td>
-                  <td className={td}>{event.host ?? '–'}</td>
-                  <td className={`${td} text-zinc-600`}>
+                  <td data-label="When" className={`${td} whitespace-nowrap`}>
+                    {formatDateTime(event.at)}
+                  </td>
+                  <td data-lead data-label="What" className={`${td} font-medium`}>
+                    {event.name.replaceAll('_', ' ')}
+                  </td>
+                  <td data-label="Site" className={td}>
+                    {event.host ?? '–'}
+                  </td>
+                  <td data-label="Details" className={`${td} text-ink-2`}>
                     {[event.count !== null ? `count: ${event.count}` : '', describe(event.props)]
                       .filter(Boolean)
                       .join(' · ') || '–'}
                   </td>
-                  <td className={`${td} font-mono`}>{event.version ?? '–'}</td>
+                  <td data-label="Version" className={`${td} font-mono`}>
+                    {event.version ?? '–'}
+                  </td>
                 </tr>
               ))}
             </tbody>

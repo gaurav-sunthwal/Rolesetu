@@ -2,9 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Suspense, type ReactNode } from 'react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-import { BarList, INK, SplitBar } from '@/components/charts';
+import { BarList, INK, SERIES, SplitBar, StackedDays } from '@/components/charts';
 import {
   Card,
   Empty,
@@ -18,7 +17,7 @@ import {
   th,
 } from '@/components/ui';
 import { api, errorMessage, LIVE_REFRESH_MS } from '@/lib/api';
-import { formatDate, formatDay } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import type { AtsContact, FeatureReport } from '@/lib/types';
 import { useUrlFilter } from '@/lib/url-filter';
 
@@ -34,16 +33,20 @@ const FAILED: Record<string, string> = {
   not_a_resume: 'Not a resume (no Experience, Education or Skills sections)',
 };
 
-type Series = { key: keyof FeatureReport['daily'][number]; label: string; color: string };
+type Series = {
+  key: Exclude<keyof FeatureReport['daily'][number], 'day'>;
+  label: string;
+  color: string;
+};
 
 const ATS_SERIES: Series[] = [
-  { key: 'ats_signed_out', label: 'Signed out', color: '#d4d4d8' },
+  { key: 'ats_signed_out', label: 'Signed out', color: SERIES[3] },
   { key: 'ats_signed_in', label: 'Signed in', color: INK.accent },
 ];
 const JOB_SERIES: Series[] = [
   { key: 'job_scores', label: 'Scores shown', color: INK.accent },
-  { key: 'job_applies', label: 'Apply clicks', color: '#10b981' },
-  { key: 'job_shares', label: 'Shares', color: '#f59e0b' },
+  { key: 'job_applies', label: 'Apply clicks', color: SERIES[2] },
+  { key: 'job_shares', label: 'Shares', color: SERIES[1] },
 ];
 
 function Section({
@@ -74,67 +77,6 @@ function Stats({ items }: { items: { label: string; value: string; note: ReactNo
           <p className="text-ink-3 mt-1 text-xs">{item.note}</p>
         </Card>
       ))}
-    </div>
-  );
-}
-
-function Daily({
-  report,
-  series,
-  label,
-}: {
-  report: FeatureReport;
-  series: Series[];
-  label: string;
-}) {
-  return (
-    <div className="h-56" role="img" aria-label={label}>
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={report.daily} margin={{ top: 8, right: 4, bottom: 0, left: -12 }}>
-          <CartesianGrid vertical={false} stroke={INK.grid} />
-          <XAxis
-            dataKey="day"
-            tickFormatter={(day: string) => formatDay(day)}
-            tick={{ fontSize: 11, fill: INK.label }}
-            tickLine={false}
-            axisLine={false}
-            minTickGap={24}
-          />
-          <YAxis
-            tick={{ fontSize: 11, fill: INK.label }}
-            tickLine={false}
-            axisLine={false}
-            allowDecimals={false}
-            width={40}
-          />
-          <Tooltip
-            cursor={{ fill: INK.track }}
-            labelFormatter={(day) => formatDay(String(day))}
-            formatter={(value, name) => [
-              n(Number(value)),
-              series.find((s) => s.key === name)?.label ?? String(name),
-            ]}
-          />
-          {series.map((s, index) => (
-            <Bar
-              key={s.key}
-              dataKey={s.key}
-              stackId="day"
-              fill={s.color}
-              radius={index === series.length - 1 ? [3, 3, 0, 0] : 0}
-              isAnimationActive={false}
-            />
-          ))}
-        </BarChart>
-      </ResponsiveContainer>
-      <p className="mt-2 flex flex-wrap gap-4 text-xs text-zinc-500">
-        {series.map((s) => (
-          <span key={s.key} className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full" style={{ backgroundColor: s.color }} />
-            {s.label}
-          </span>
-        ))}
-      </p>
     </div>
   );
 }
@@ -174,7 +116,7 @@ function AtsChecker({ report }: { report: FeatureReport }) {
         {ats.checks === 0 ? (
           <Empty>No ATS checks in this period.</Empty>
         ) : (
-          <Daily report={report} series={ATS_SERIES} label="ATS checks per day" />
+          <StackedDays days={report.daily} groups={ATS_SERIES} label="ATS checks per day" />
         )}
       </Section>
 
@@ -208,7 +150,7 @@ function AtsChecker({ report }: { report: FeatureReport }) {
           <SplitBar
             parts={[
               { label: 'Uploaded PDF', value: ats.from_pdf, color: INK.accent },
-              { label: 'Pasted text', value: ats.from_text, color: '#f59e0b' },
+              { label: 'Pasted text', value: ats.from_text, color: SERIES[1] },
             ]}
           />
           <div className="mt-6">
@@ -277,7 +219,7 @@ function JobPages({ report }: { report: FeatureReport }) {
         {job.scores_shown + job.applies + job.shares === 0 ? (
           <Empty>Nothing on job pages yet in this period.</Empty>
         ) : (
-          <Daily report={report} series={JOB_SERIES} label="Job page actions per day" />
+          <StackedDays days={report.daily} groups={JOB_SERIES} label="Job page actions per day" />
         )}
       </Section>
     </div>
@@ -357,7 +299,7 @@ function AtsContacts() {
             Download CSV ({n(rows.length)})
           </button>
           <div className="-mx-5 max-h-[32rem] overflow-auto">
-            <table className="w-full text-sm">
+            <table className="stack w-full text-sm">
               <thead className="border-line bg-card sticky top-0 border-b">
                 <tr>
                   <th className={th}>Name</th>
@@ -372,18 +314,28 @@ function AtsContacts() {
               <tbody className="divide-line divide-y">
                 {rows.map((row) => (
                   <tr key={`${row.kind}-${row.email}`}>
-                    <td className={td}>
+                    <td data-lead data-label="Name" className={td}>
                       {row.name ?? <span className="text-ink-3">–</span>}
                       {row.pro && <span className="text-accent"> · Pro</span>}
                     </td>
-                    <td className={`${td} text-ink-2`}>{row.email}</td>
-                    <td className={`${td} text-ink-2`}>{FROM[row.kind]}</td>
-                    <td className={`${td} text-right tabular-nums`}>{n(row.checks)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{row.last_score ?? '–'}</td>
-                    <td className={`${td} text-ink-2 whitespace-nowrap`}>
+                    <td data-label="Email" className={`${td} text-ink-2`}>
+                      {row.email}
+                    </td>
+                    <td data-label="From" className={`${td} text-ink-2`}>
+                      {FROM[row.kind]}
+                    </td>
+                    <td data-label="Checks" className={`${td} text-right tabular-nums`}>
+                      {n(row.checks)}
+                    </td>
+                    <td data-label="Last score" className={`${td} text-right tabular-nums`}>
+                      {row.last_score ?? '–'}
+                    </td>
+                    <td data-label="Last check" className={`${td} text-ink-2 whitespace-nowrap`}>
                       {formatDate(row.last_at)}
                     </td>
-                    <td className={td}>{row.wants_tips ? 'Yes' : 'No'}</td>
+                    <td data-label="Wants tips" className={td}>
+                      {row.wants_tips ? 'Yes' : 'No'}
+                    </td>
                   </tr>
                 ))}
               </tbody>

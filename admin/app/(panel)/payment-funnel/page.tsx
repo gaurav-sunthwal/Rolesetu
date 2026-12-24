@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { BarList } from '@/components/charts';
 import {
   Badge,
   Card,
@@ -100,78 +101,81 @@ function Funnel({ data }: { data: PaymentFunnel }) {
   return (
     <div className="space-y-6">
       <Card className="p-5">
-        <h2 className="font-semibold">Steps</h2>
-        <p className="text-sm text-zinc-500">People who reached each step at least once.</p>
-        <ol className="mt-4 space-y-3">
-          {data.steps.map((step, index) => {
-            const previous = index > 0 ? (data.steps[index - 1]?.users ?? 0) : step.users;
-            return (
-              <li
-                key={step.step}
-                className="grid grid-cols-[12rem_1fr_9rem] items-center gap-3 text-sm"
-              >
-                <span className="font-medium">{step.label}</span>
-                <span className="h-3 overflow-hidden rounded-full bg-zinc-100">
-                  <span
-                    className="bg-accent block h-full rounded-full"
-                    style={{ width: `${top ? Math.max(2, (step.users / top) * 100) : 0}%` }}
-                  />
-                </span>
-                <span className="text-right tabular-nums">
-                  <strong>{n(step.users)}</strong>
-                  {index > 0 ? (
-                    <span className="text-zinc-500">
-                      {' '}
-                      · {pct(step.users, previous)} of previous
+        <h2 className="text-ink text-[15px] font-medium">Steps</h2>
+        <p className="text-ink-3 text-sm">People who reached each step at least once.</p>
+        <div className="mt-5">
+          <BarList
+            unit="people at each step"
+            accent
+            max={top}
+            rows={data.steps.map((step, index) => ({
+              label: step.label,
+              value: step.users,
+              text: (
+                <>
+                  {n(step.users)}
+                  {index > 0 && (
+                    <span className="text-ink-3 ml-1.5 font-normal">
+                      {pct(step.users, data.steps[index - 1]?.users ?? 0)} of previous
                     </span>
-                  ) : null}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+                  )}
+                </>
+              ),
+            }))}
+          />
+        </div>
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="px-4 pt-4 font-semibold">Why payments failed</h2>
-          <p className="px-4 pb-3 text-sm text-zinc-500">
+          <h2 className="text-ink px-4 pt-4 text-[15px] font-medium">Why payments failed</h2>
+          <p className="text-ink-3 px-4 pb-3 text-sm">
             Razorpay&rsquo;s own reason where it gave one.
           </p>
           {data.failures.length === 0 ? (
             <Empty>No failed payments in this period.</Empty>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="border-t border-zinc-100">
-                <tr>
-                  <th className={th}>Reason</th>
-                  <th className={th}>Where</th>
-                  <th className={`${th} text-right`}>Times</th>
-                  <th className={`${th} text-right`}>People</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100">
-                {data.failures.map((failure) => (
-                  <tr key={`${failure.step}-${failure.reason}`}>
-                    <td className={`${td} max-w-xs`}>{failure.reason}</td>
-                    <td className={`${td} text-zinc-500`}>{nameOf(failure.step)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{n(failure.count)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{n(failure.users)}</td>
+            <div className="overflow-x-auto">
+              <table className="stack w-full text-sm">
+                <thead className="border-line border-t">
+                  <tr>
+                    <th className={th}>Reason</th>
+                    <th className={th}>Where</th>
+                    <th className={`${th} text-right`}>Times</th>
+                    <th className={`${th} text-right`}>People</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-line divide-y">
+                  {data.failures.map((failure) => (
+                    <tr key={`${failure.step}-${failure.reason}`}>
+                      <td data-lead data-label="Reason" className={`${td} max-w-xs`}>
+                        {failure.reason}
+                      </td>
+                      <td data-label="Where" className={`${td} text-ink-3`}>
+                        {nameOf(failure.step)}
+                      </td>
+                      <td data-label="Times" className={`${td} text-right tabular-nums`}>
+                        {n(failure.count)}
+                      </td>
+                      <td data-label="People" className={`${td} text-right tabular-nums`}>
+                        {n(failure.users)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </Card>
 
         <Card className="p-4">
-          <h2 className="font-semibold">Autopay</h2>
-          <p className="text-sm text-zinc-500">What Razorpay reported, in people.</p>
+          <h2 className="text-ink text-[15px] font-medium">Autopay</h2>
+          <p className="text-ink-3 text-sm">What Razorpay reported, in people.</p>
           <dl className="mt-3 grid grid-cols-2 gap-2">
             {Object.entries(data.autopay).map(([step, count]) => (
-              <div key={step} className="rounded-lg bg-zinc-50 px-3 py-2">
-                <dt className="text-xs text-zinc-500">{nameOf(step)}</dt>
-                <dd className="text-lg font-semibold tabular-nums">{n(count)}</dd>
+              <div key={step} className="bg-raised rounded-lg px-3 py-2">
+                <dt className="text-ink-3 text-xs">{nameOf(step)}</dt>
+                <dd className="text-lg font-medium tabular-nums">{n(count)}</dd>
               </div>
             ))}
           </dl>
@@ -179,15 +183,15 @@ function Funnel({ data }: { data: PaymentFunnel }) {
       </div>
 
       <Card>
-        <h2 className="px-4 pt-4 font-semibold">Left halfway</h2>
-        <p className="px-4 pb-3 text-sm text-zinc-500">
+        <h2 className="text-ink px-4 pt-4 text-[15px] font-medium">Left halfway</h2>
+        <p className="text-ink-3 px-4 pb-3 text-sm">
           Started paying and never finished. Open a row for the whole story. Each gets one reminder
           email an hour later.
         </p>
         {data.dropped.length === 0 ? (
           <Empty>Nobody left halfway in this period.</Empty>
         ) : (
-          <ul className="divide-y divide-zinc-100 border-t border-zinc-100">
+          <ul className="divide-line border-line divide-y border-t">
             {data.dropped.map((user) => (
               <DroppedRow key={user.user_id} user={user} />
             ))}
@@ -206,17 +210,17 @@ function DroppedRow({ user }: { user: DroppedUser }) {
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="grid w-full gap-1 px-4 py-3 text-left text-sm hover:bg-zinc-50 md:grid-cols-[2fr_2fr_2fr_1fr] md:items-center"
+        className="hover:bg-raised grid w-full gap-1 px-4 py-3 text-left text-sm md:grid-cols-[2fr_2fr_2fr_1fr] md:items-center"
       >
         <span className="min-w-0">
-          <span className="block truncate font-semibold">{user.name || user.email}</span>
-          <span className="block truncate text-xs text-zinc-500">{user.email}</span>
+          <span className="block truncate font-medium">{user.name || user.email}</span>
+          <span className="text-ink-3 block truncate text-xs">{user.email}</span>
         </span>
         <span>
           {nameOf(user.last_step)}
-          <span className="block text-xs text-zinc-500">{timeAgo(user.last_at)}</span>
+          <span className="text-ink-3 block text-xs">{timeAgo(user.last_at)}</span>
         </span>
-        <span className={user.last_error ? 'text-red-700' : 'text-zinc-400'}>
+        <span className={user.last_error ? 'text-bad' : 'text-ink-3'}>
           {user.last_error ?? 'No error: they just left'}
         </span>
         <span>
@@ -240,8 +244,8 @@ function Timeline({ userId }: { userId: string }) {
   if (query.isPending) return <Loading rows={3} />;
   if (query.isError) return <ErrorNote message={errorMessage(query.error)} />;
   return (
-    <div className="bg-zinc-50/60 px-4 py-4 md:pl-8">
-      <ol className="space-y-2 border-l border-zinc-200 pl-4 text-sm">
+    <div className="bg-raised px-4 py-4 md:pl-8">
+      <ol className="border-line space-y-2 border-l pl-4 text-sm">
         {query.data.map((event, index) => {
           const detail = Object.entries(event.detail ?? {})
             .filter(([, value]) => value !== null && value !== '')
@@ -250,19 +254,19 @@ function Timeline({ userId }: { userId: string }) {
           return (
             <li key={`${event.created_at}-${index}`}>
               <span className="font-medium">{nameOf(event.step)}</span>{' '}
-              <span className="text-xs text-zinc-500">
+              <span className="text-ink-3 text-xs">
                 {formatDateTime(event.created_at)} · {event.source}
               </span>
-              {detail ? <span className="block text-xs text-zinc-600">{detail}</span> : null}
+              {detail ? <span className="text-ink-2 block text-xs">{detail}</span> : null}
             </li>
           );
         })}
       </ol>
       <Link
         href={`/users/${userId}`}
-        className="text-accent-ink mt-3 inline-block text-sm font-semibold hover:underline"
+        className="text-accent-ink mt-3 inline-block text-sm font-medium hover:underline"
       >
-        Open profile →
+        Open profile
       </Link>
     </div>
   );

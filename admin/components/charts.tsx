@@ -1,10 +1,13 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -21,13 +24,48 @@ export const INK = {
   neutral: '#a3a3a3',
   track: '#f4f4f5',
   grid: '#efefef',
-  label: '#8a8a8a',
+  label: '#737373',
   good: '#16a34a',
   bad: '#dc2626',
 } as const;
 
+/**
+ * For the few charts that must tell groups apart. In this order the hues stay
+ * distinct for colour-blind readers; grey is for "unknown" or "the rest".
+ */
+export const SERIES = [INK.accent, '#e8760c', '#0d9488', '#c4c4c8'] as const;
+
 const n = (value: number) => value.toLocaleString('en-IN');
-const AXIS = { fontSize: 11, fill: INK.label, fontFamily: 'var(--font-geist-mono)' };
+const short = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
+const X_AXIS = {
+  dataKey: 'day',
+  tickFormatter: (day: string) => formatDay(day),
+  tick: { fontSize: 11, fill: INK.label },
+  tickLine: false,
+  axisLine: false,
+  minTickGap: 28,
+  tickMargin: 8,
+} as const;
+const Y_AXIS = {
+  tickFormatter: (value: number) => short.format(value),
+  tick: { fontSize: 11, fill: INK.label },
+  tickLine: false,
+  axisLine: false,
+  allowDecimals: false,
+  width: 36,
+} as const;
+const CHART_MARGIN = { top: 8, right: 12, bottom: 0, left: -4 } as const;
+
+/** The box that names a day and its numbers while a chart is hovered or touched. */
+function ChartTip({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="bg-card ring-line rounded-lg px-3 py-2 text-xs shadow-[0_8px_24px_rgb(0_0_0/0.08)] ring-1">
+      <p className="text-ink-3">{title}</p>
+      {children}
+    </div>
+  );
+}
 
 type Point = { day: string; value: number };
 
@@ -48,7 +86,7 @@ export function TrendChart({
   return (
     <div style={{ height }} role="img" aria-label={`${unit} per day`}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={points} margin={{ top: 8, right: 4, bottom: 0, left: -12 }}>
+        <AreaChart data={points} margin={CHART_MARGIN}>
           <defs>
             <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor={INK.accent} stopOpacity={0.14} />
@@ -56,16 +94,8 @@ export function TrendChart({
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke={INK.grid} />
-          <XAxis
-            dataKey="day"
-            tickFormatter={(day: string) => formatDay(day)}
-            tick={AXIS}
-            tickLine={false}
-            axisLine={false}
-            minTickGap={32}
-            tickMargin={8}
-          />
-          <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} width={44} />
+          <XAxis {...X_AXIS} />
+          <YAxis {...Y_AXIS} />
           <Tooltip
             cursor={{ stroke: '#d4d4d4' }}
             animationDuration={160}
@@ -75,13 +105,11 @@ export function TrendChart({
               label,
             }: TooltipContentProps<TooltipValueType, string | number>) =>
               active && payload?.[0] ? (
-                <div className="bg-card ring-line rounded-lg px-3 py-2 text-xs shadow-[0_8px_24px_rgb(0_0_0/0.08)] ring-1">
-                  <p className="text-ink-3">{formatDay(String(label))}</p>
+                <ChartTip title={formatDay(String(label))}>
                   <p className="text-ink mt-0.5 text-sm font-medium tabular-nums">
-                    {n(Number(payload[0].value))}{' '}
-                    <span className="text-ink-2 font-sans">{unit}</span>
+                    {n(Number(payload[0].value))} <span className="text-ink-2">{unit}</span>
                   </p>
-                </div>
+                </ChartTip>
               ) : null
             }
           />
@@ -92,7 +120,7 @@ export function TrendChart({
             strokeWidth={2}
             fill={`url(#${gradient})`}
             activeDot={{ r: 4, stroke: '#fff', strokeWidth: 2, fill: INK.accent }}
-            animationDuration={500}
+            animationDuration={600}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -100,33 +128,190 @@ export function TrendChart({
   );
 }
 
-export type BarRow = { label: string; value: number; extra?: number; lead?: boolean };
+/**
+ * One bar per day with one day picked out in full colour. Moving over the chart
+ * or tapping anywhere in a day's column picks that day.
+ */
+export function DayBars({
+  points,
+  unit,
+  picked,
+  onPick,
+}: {
+  points: Point[];
+  unit: string;
+  picked: string | undefined;
+  onPick: (day: string) => void;
+}) {
+  const pick = ({ activeLabel }: { activeLabel?: string | number }) => {
+    if (activeLabel != null) onPick(String(activeLabel));
+  };
+  return (
+    <div className="h-52 sm:h-64" role="img" aria-label={`${unit} per day`}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={points}
+          margin={CHART_MARGIN}
+          barCategoryGap={points.length > 60 ? 0 : '18%'}
+          onMouseMove={pick}
+          onClick={pick}
+        >
+          <CartesianGrid vertical={false} stroke={INK.grid} />
+          <XAxis {...X_AXIS} />
+          <YAxis {...Y_AXIS} />
+          <Tooltip cursor={{ fill: INK.track }} content={() => null} />
+          <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={36} animationDuration={500}>
+            {points.map((point) => (
+              <Cell
+                key={point.day}
+                fill={INK.accent}
+                fillOpacity={point.day === picked ? 1 : 0.32}
+              />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+type Group<K extends string> = { key: K; label: string; color: string };
+
+function Swatch({ color }: { color: string }) {
+  return (
+    <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+  );
+}
+
+/**
+ * One bar per day, stacked by group, with every group's number on hover or touch.
+ * With `onPick`, tapping a day picks it and the other days fade back.
+ */
+export function StackedDays<K extends string>({
+  days,
+  groups,
+  label,
+  picked,
+  onPick,
+}: {
+  days: ({ day: string } & Record<K, number>)[];
+  groups: readonly Group<K>[];
+  label: string;
+  picked?: string | null;
+  onPick?: (day: string) => void;
+}) {
+  return (
+    <div>
+      <div className="h-60 sm:h-72" role="img" aria-label={label}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={days}
+            margin={CHART_MARGIN}
+            barCategoryGap={days.length > 60 ? '8%' : '18%'}
+            // A tap sends move and click together; a delayed move would pick the previous day.
+            throttledEvents={[]}
+            onClick={({ activeLabel }) => {
+              if (activeLabel != null) onPick?.(String(activeLabel));
+            }}
+            className={onPick ? 'cursor-pointer' : undefined}
+          >
+            <CartesianGrid vertical={false} stroke={INK.grid} />
+            <XAxis {...X_AXIS} />
+            <YAxis {...Y_AXIS} />
+            <Tooltip
+              cursor={{ fill: INK.track }}
+              animationDuration={160}
+              content={({ active, payload, label: day }) =>
+                active && payload?.length ? (
+                  <ChartTip title={formatDay(String(day))}>
+                    {groups.map((group) => (
+                      <p key={group.key} className="mt-1 flex items-center gap-2">
+                        <Swatch color={group.color} />
+                        <span className="text-ink-2 mr-3 flex-1">{group.label}</span>
+                        <span className="font-medium tabular-nums">
+                          {n(
+                            Number(payload.find((item) => item.dataKey === group.key)?.value ?? 0),
+                          )}
+                        </span>
+                      </p>
+                    ))}
+                  </ChartTip>
+                ) : null
+              }
+            />
+            {groups.map((group, index) => (
+              <Bar
+                key={group.key}
+                dataKey={group.key}
+                stackId="day"
+                fill={group.color}
+                stroke="var(--color-card)"
+                strokeWidth={1}
+                maxBarSize={36}
+                radius={index === groups.length - 1 ? [4, 4, 0, 0] : 0}
+                animationDuration={500}
+              >
+                {days.map((row) => (
+                  <Cell key={row.day} fillOpacity={picked && row.day !== picked ? 0.3 : 1} />
+                ))}
+              </Bar>
+            ))}
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="text-ink-2 mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+        {groups.map((group) => (
+          <span key={group.key} className="flex items-center gap-1.5">
+            <Swatch color={group.color} />
+            {group.label}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+export type BarRow = {
+  label: string;
+  value: number;
+  extra?: number;
+  lead?: boolean;
+  /** Said instead of the bare number, such as "40 people, 44% of the step before". */
+  text?: ReactNode;
+};
 
 /**
  * A ranked list with thin bars against one shared maximum. Bars are neutral; a
  * `lead` row takes the accent. With `extra`, a second part (such as failures)
- * is drawn after the first in the bad colour.
+ * is drawn after the first in the bad colour. `max` sets what a full bar means;
+ * `accent` puts every bar in the accent, for the steps of a funnel.
  */
 export function BarList({
   rows,
   unit,
   extraLabel,
+  max: full,
+  accent = false,
 }: {
   rows: BarRow[];
   unit: string;
   extraLabel?: string;
+  max?: number;
+  accent?: boolean;
 }) {
-  const max = Math.max(1, ...rows.map((row) => row.value + (row.extra ?? 0)));
+  const max = full || Math.max(1, ...rows.map((row) => row.value + (row.extra ?? 0)));
   return (
     <ul className="space-y-4" aria-label={unit}>
-      {rows.map((row) => {
-        const width = (value: number) => `${(value / max) * 100}%`;
+      {rows.map((row, index) => {
+        const width = (value: number) => `${Math.min(100, (value / max) * 100)}%`;
         return (
-          <li key={row.label}>
+          <li key={`${row.label}-${index}`}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="text-ink-2 min-w-0 truncate">{row.label}</span>
+              <span className={`min-w-0 break-words ${row.value ? 'text-ink-2' : 'text-ink-3'}`}>
+                {row.label}
+              </span>
               <span className="text-ink shrink-0 font-medium tabular-nums">
-                {n(row.value)}
+                {row.text ?? n(row.value)}
                 {extraLabel && (row.extra ?? 0) > 0 && (
                   <span className="text-bad ml-2">
                     {n(row.extra ?? 0)} {extraLabel}
@@ -139,10 +324,11 @@ export function BarList({
               aria-hidden
             >
               <span
-                className="h-full rounded-full"
+                className="animate-grow h-full origin-left rounded-full"
                 style={{
                   width: width(row.value),
-                  backgroundColor: row.lead ? INK.accent : extraLabel ? INK.good : INK.neutral,
+                  backgroundColor:
+                    row.lead || accent ? INK.accent : extraLabel ? INK.good : INK.neutral,
                 }}
               />
               {(row.extra ?? 0) > 0 && (
@@ -171,7 +357,7 @@ export function SplitBar({ parts }: { parts: Part[] }) {
         {shown.map((part) => (
           <span
             key={part.label}
-            className="h-full first:rounded-l-full last:rounded-r-full"
+            className="animate-grow h-full origin-left first:rounded-l-full last:rounded-r-full"
             style={{ width: `${(part.value / total) * 100}%`, backgroundColor: part.color }}
           />
         ))}
@@ -179,10 +365,7 @@ export function SplitBar({ parts }: { parts: Part[] }) {
       <ul className="mt-3 space-y-2 text-sm">
         {parts.map((part) => (
           <li key={part.label} className="flex items-center gap-2">
-            <span
-              className="size-2 shrink-0 rounded-full"
-              style={{ backgroundColor: part.color }}
-            />
+            <Swatch color={part.color} />
             <span className="text-ink-2 min-w-0 flex-1 truncate">{part.label}</span>
             <span className="text-ink font-medium tabular-nums">{n(part.value)}</span>
             <span className="text-ink-3 w-10 text-right text-xs tabular-nums">

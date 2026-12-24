@@ -16,6 +16,8 @@ import {
   pillRow,
   td,
   th,
+  field,
+  primaryButton,
 } from '@/components/ui';
 import { BulkEmail } from '@/components/BulkEmail';
 import { api, errorMessage } from '@/lib/api';
@@ -73,11 +75,9 @@ function Users() {
             onChange={(event) => setTyped(event.target.value)}
             aria-label="Search users"
             placeholder="Search"
-            className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 sm:w-64 sm:flex-none"
+            className={`min-w-0 flex-1 ${field} sm:w-64 sm:flex-none`}
           />
-          <button className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black">
-            Search
-          </button>
+          <button className={primaryButton}>Search</button>
         </form>
       </PageHeader>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -116,12 +116,12 @@ function Users() {
           </Empty>
         ) : (
           <>
-            <ul className="divide-y divide-zinc-100 sm:hidden">
+            <ul className="divide-line divide-y lg:hidden">
               {rows.map((user) => (
                 <li key={user.id}>
                   <Link
                     href={`/users/${user.id}`}
-                    className="flex gap-3 px-4 py-3.5 transition active:bg-zinc-900/[0.03]"
+                    className="active:bg-raised flex gap-3 px-4 py-3.5 transition"
                   >
                     <span
                       aria-hidden
@@ -131,17 +131,17 @@ function Users() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-3">
-                        <span className="min-w-0 truncate font-semibold">
+                        <span className="min-w-0 truncate font-medium">
                           {user.name ?? user.email}
                         </span>
-                        <span className="shrink-0 text-xs text-zinc-500">
+                        <span className="text-ink-3 shrink-0 text-xs">
                           {formatDate(user.created_at)}
                         </span>
                       </div>
                       {user.name && (
-                        <span className="block truncate text-xs text-zinc-500">{user.email}</span>
+                        <span className="text-ink-3 block truncate text-xs">{user.email}</span>
                       )}
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-zinc-600">
+                      <div className="text-ink-2 mt-2 flex flex-wrap items-center gap-1.5 text-xs">
                         {user.has_profile ? (
                           <Badge tone="green">Profile</Badge>
                         ) : (
@@ -159,9 +159,9 @@ function Users() {
                 </li>
               ))}
             </ul>
-            <div className="hidden overflow-x-auto sm:block">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full text-sm">
-                <thead className="border-b border-zinc-200">
+                <thead className="border-line border-b">
                   <tr>
                     <th className={th}>User</th>
                     <th className={th}>Profile</th>
@@ -174,18 +174,16 @@ function Users() {
                     <th className={th}>Joined</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-line divide-y">
                   {rows.map((user) => (
                     <tr key={user.id}>
                       <td className={td}>
                         <Link href={`/users/${user.id}`} className="block min-w-0">
-                          <span className="block font-semibold hover:underline">
+                          <span className="block font-medium hover:underline">
                             {user.name ?? user.email}
                           </span>
                           {user.name && (
-                            <span className="block truncate text-xs text-zinc-500">
-                              {user.email}
-                            </span>
+                            <span className="text-ink-3 block truncate text-xs">{user.email}</span>
                           )}
                         </Link>
                       </td>
@@ -202,23 +200,23 @@ function Users() {
                         {user.gmail_connected ? (
                           <Badge tone="blue">Connected</Badge>
                         ) : (
-                          <span className="text-zinc-400">—</span>
+                          <span className="text-ink-3">—</span>
                         )}
                       </td>
                       <td className={td}>
                         {user.extension_connected ? (
                           <Badge tone="blue">Connected</Badge>
                         ) : (
-                          <span className="text-zinc-400">—</span>
+                          <span className="text-ink-3">—</span>
                         )}
                       </td>
-                      <td className={`${td} text-zinc-600`}>
+                      <td className={`${td} text-ink-2`}>
                         {user.last_check_at ? timeAgo(user.last_check_at) : '—'}
                       </td>
-                      <td className={`${td} text-zinc-600`}>
+                      <td className={`${td} text-ink-2`}>
                         {user.last_emailed_at ? timeAgo(user.last_emailed_at) : '—'}
                       </td>
-                      <td className={`${td} text-zinc-600`}>{formatDate(user.created_at)}</td>
+                      <td className={`${td} text-ink-2`}>{formatDate(user.created_at)}</td>
                     </tr>
                   ))}
                 </tbody>

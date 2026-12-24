@@ -20,6 +20,9 @@ import {
   PageHeader,
   td,
   th,
+  dangerButton,
+  field,
+  primaryButton,
 } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatBytes, formatDate, formatDateTime, timeAgo } from '@/lib/format';
@@ -28,7 +31,7 @@ import type { AccountDeleted, UserDetail } from '@/lib/types';
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium text-zinc-500">{label}</dt>
+      <dt className="text-ink-3 text-xs font-medium">{label}</dt>
       <dd className="mt-1 text-sm">{children}</dd>
     </div>
   );
@@ -37,7 +40,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card>
-      <h2 className="border-b border-zinc-200 px-4 py-3 font-semibold">{title}</h2>
+      <h2 className="border-line text-ink border-b px-4 py-3 text-[15px] font-medium">{title}</h2>
       {children}
     </Card>
   );
@@ -53,7 +56,7 @@ function ProfileSection({ profile }: { profile: UserDetail['profile'] }) {
   }
   return (
     <Section title="Profile">
-      <dl className="grid gap-5 p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-5 p-4 lg:grid-cols-4">
         <Fact label="Name">{profile.full_name ?? '—'}</Fact>
         <Fact label="Headline">{profile.headline ?? '—'}</Fact>
         <Fact label="Field">{profile.field_key ?? '—'}</Fact>
@@ -61,14 +64,14 @@ function ProfileSection({ profile }: { profile: UserDetail['profile'] }) {
         <Fact label="Location">{profile.location ?? '—'}</Fact>
         <Fact label="Completeness">{profile.completeness}%</Fact>
         {profile.scope_summary ? (
-          <div className="sm:col-span-2 lg:col-span-4">
+          <div className="col-span-2 lg:col-span-4">
             <Fact label="Scope">{profile.scope_summary}</Fact>
           </div>
         ) : null}
       </dl>
-      <div className="space-y-4 border-t border-zinc-200 p-4 text-sm">
+      <div className="border-line space-y-4 border-t p-4 text-sm">
         <div>
-          <p className="text-xs font-medium text-zinc-500">Skills ({profile.skills.length})</p>
+          <p className="text-ink-3 text-xs font-medium">Skills ({profile.skills.length})</p>
           <p className="mt-1.5 flex flex-wrap gap-1.5">
             {profile.skills.length === 0
               ? '—'
@@ -76,16 +79,14 @@ function ProfileSection({ profile }: { profile: UserDetail['profile'] }) {
           </p>
         </div>
         <div>
-          <p className="text-xs font-medium text-zinc-500">
-            Experience ({profile.experience.length})
-          </p>
+          <p className="text-ink-3 text-xs font-medium">Experience ({profile.experience.length})</p>
           <ul className="mt-1.5 space-y-1">
             {profile.experience.length === 0
               ? '—'
               : profile.experience.map((job) => (
                   <li key={job.id}>
-                    <span className="font-semibold">{job.title}</span> at {job.company}
-                    <span className="text-zinc-500">
+                    <span className="font-medium">{job.title}</span> at {job.company}
+                    <span className="text-ink-3">
                       {job.start ? ` · ${job.start} to ${job.end ?? 'present'}` : ''}
                     </span>
                   </li>
@@ -108,12 +109,12 @@ function ResumeFiles({ userId, resumes }: { userId: string; resumes: UserDetail[
       {resumes.length === 0 ? (
         <Empty>No resume uploaded.</Empty>
       ) : (
-        <ul className="divide-y divide-zinc-100 text-sm">
+        <ul className="divide-line divide-y text-sm">
           {resumes.map((resume) => (
             <li key={resume.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-              <span className="font-semibold">{resume.filename}</span>
-              <span className="text-zinc-500">{formatBytes(resume.size_bytes)}</span>
-              <span className="text-zinc-500">{formatDateTime(resume.created_at)}</span>
+              <span className="font-medium">{resume.filename}</span>
+              <span className="text-ink-3">{formatBytes(resume.size_bytes)}</span>
+              <span className="text-ink-3">{formatDateTime(resume.created_at)}</span>
               <Badge>{resume.status}</Badge>
               <button onClick={() => setOpen(resume)} className={`${button} ml-auto`}>
                 View resume
@@ -122,7 +123,7 @@ function ResumeFiles({ userId, resumes }: { userId: string; resumes: UserDetail[
           ))}
         </ul>
       )}
-      <p className="border-t border-zinc-200 px-4 py-2.5 text-xs text-zinc-500">
+      <p className="border-line text-ink-3 border-t px-4 py-2.5 text-xs">
         Open a resume only to help this person.
       </p>
       {open && (
@@ -159,18 +160,15 @@ function DeleteAccount({ id, email }: { id: string; email: string }) {
   if (leftover) {
     return (
       <Card className="p-4 ring-amber-200">
-        <h2 className="font-semibold text-amber-900">Data deleted, sign-in still there</h2>
-        <p className="mt-1 max-w-2xl text-sm text-zinc-700">
+        <h2 className="text-[15px] font-medium text-amber-900">
+          Data deleted, sign-in still there
+        </h2>
+        <p className="text-ink-2 mt-1 max-w-2xl text-sm">
           Everything Rolesetu stored for {email} is gone. Their Firebase sign-in was not removed:{' '}
           {leftover}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <a
-            href={FIREBASE_USERS_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black"
-          >
+          <a href={FIREBASE_USERS_URL} target="_blank" rel="noreferrer" className={primaryButton}>
             Open Firebase users
           </a>
           <button onClick={() => router.replace('/users')} className={button}>
@@ -183,8 +181,8 @@ function DeleteAccount({ id, email }: { id: string; email: string }) {
 
   return (
     <Card className="p-4 ring-red-200">
-      <h2 className="font-semibold text-red-800">Delete this account</h2>
-      <p className="mt-1 max-w-2xl text-sm text-zinc-600">
+      <h2 className="text-[15px] font-medium text-red-800">Delete this account</h2>
+      <p className="text-ink-2 mt-1 max-w-2xl text-sm">
         Removes the profile, resume files, job checks, applications, saved answers and the Gmail
         connection, then their Google sign-in. It cannot be undone.
       </p>
@@ -201,17 +199,17 @@ function DeleteAccount({ id, email }: { id: string; email: string }) {
           aria-label={`Type ${email} to confirm`}
           placeholder={`Type ${email} to confirm`}
           autoComplete="off"
-          className="w-80 max-w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-red-700"
+          className={`w-80 max-w-full ${field}`}
         />
         <button
           disabled={!matches || remove.isPending}
-          className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-40"
+          className={`${dangerButton} disabled:opacity-40`}
         >
           {remove.isPending ? 'Deleting…' : 'Delete account'}
         </button>
       </form>
       {remove.isError && (
-        <p role="alert" className="mt-2 text-sm font-medium text-red-700">
+        <p role="alert" className="text-bad mt-2 text-sm font-medium">
           {errorMessage(remove.error)}
         </p>
       )}
@@ -247,14 +245,14 @@ export default function UserPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/users" className="text-sm font-semibold text-zinc-500 hover:text-zinc-900">
+        <Link href="/users" className="text-ink-3 hover:text-ink text-sm font-medium">
           ← Users
         </Link>
         <PageHeader title={user.name ?? user.email} subtitle={user.name ? user.email : undefined} />
       </div>
 
       <Card>
-        <dl className="grid gap-5 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-5 p-4 lg:grid-cols-4">
           <Fact label="Joined">{formatDate(user.created_at)}</Fact>
           <Fact label="Job checks">{user.job_checks}</Fact>
           <Fact label="Applications">{user.applications}</Fact>
@@ -277,8 +275,8 @@ export default function UserPage() {
           <Empty>No job checks yet.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b border-zinc-200">
+            <table className="stack w-full text-sm">
+              <thead className="border-line border-b">
                 <tr>
                   <th className={th}>Role</th>
                   <th className={th}>Company</th>
@@ -287,26 +285,30 @@ export default function UserPage() {
                   <th className={th}>When</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-line divide-y">
                 {job_checks.map((check) => (
                   <tr key={check.id}>
-                    <td className={td}>
+                    <td data-lead data-label="Role" className={td}>
                       {check.url ? (
                         <a
                           href={check.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-semibold hover:underline"
+                          className="font-medium hover:underline"
                         >
                           {check.role ?? 'Untitled job'}
                         </a>
                       ) : (
-                        <span className="font-semibold">{check.role ?? 'Untitled job'}</span>
+                        <span className="font-medium">{check.role ?? 'Untitled job'}</span>
                       )}
                     </td>
-                    <td className={`${td} text-zinc-600`}>{check.company ?? '—'}</td>
-                    <td className={`${td} font-semibold tabular-nums`}>{check.score ?? '—'}</td>
-                    <td className={td}>
+                    <td data-label="Company" className={`${td} text-ink-2`}>
+                      {check.company ?? '—'}
+                    </td>
+                    <td data-label="Score" className={`${td} font-medium tabular-nums`}>
+                      {check.score ?? '—'}
+                    </td>
+                    <td data-label="Status" className={td}>
                       <Badge
                         tone={
                           check.status === 'completed'
@@ -319,7 +321,9 @@ export default function UserPage() {
                         {check.status}
                       </Badge>
                     </td>
-                    <td className={`${td} text-zinc-600`}>{timeAgo(check.created_at)}</td>
+                    <td data-label="When" className={`${td} text-ink-2`}>
+                      {timeAgo(check.created_at)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -333,8 +337,8 @@ export default function UserPage() {
           <Empty>No applications tracked yet.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b border-zinc-200">
+            <table className="stack w-full text-sm">
+              <thead className="border-line border-b">
                 <tr>
                   <th className={th}>Role</th>
                   <th className={th}>Company</th>
@@ -343,16 +347,24 @@ export default function UserPage() {
                   <th className={th}>Added</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-line divide-y">
                 {applications.map((item) => (
                   <tr key={item.id}>
-                    <td className={`${td} font-semibold`}>{item.role}</td>
-                    <td className={`${td} text-zinc-600`}>{item.company}</td>
-                    <td className={td}>
+                    <td data-lead data-label="Role" className={`${td} font-medium`}>
+                      {item.role}
+                    </td>
+                    <td data-label="Company" className={`${td} text-ink-2`}>
+                      {item.company}
+                    </td>
+                    <td data-label="Status" className={td}>
                       <Badge tone="blue">{item.status}</Badge>
                     </td>
-                    <td className={`${td} tabular-nums`}>{item.match_score ?? '—'}</td>
-                    <td className={`${td} text-zinc-600`}>{timeAgo(item.created_at)}</td>
+                    <td data-label="Score" className={`${td} tabular-nums`}>
+                      {item.match_score ?? '—'}
+                    </td>
+                    <td data-label="Added" className={`${td} text-ink-2`}>
+                      {timeAgo(item.created_at)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

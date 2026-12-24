@@ -17,6 +17,8 @@ import {
   pillRow,
   td,
   th,
+  Metric,
+  MetricRow,
 } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
@@ -52,21 +54,12 @@ function NotConnected() {
   );
 }
 
-function Tile({ label, value }: { label: string; value: number }) {
-  return (
-    <Card className="p-4">
-      <p className="text-ink-3 text-xs">{label}</p>
-      <p className="text-ink mt-1 text-2xl font-medium tabular-nums">{n(value)}</p>
-    </Card>
-  );
-}
-
 /** What broke, most often first: website exceptions and the extension's own failures. */
 function Errors({ report }: { report: PosthogReport }) {
   return (
     <Card>
       <div className="border-line flex items-center justify-between gap-3 border-b px-4 py-3">
-        <h2 className="font-semibold">Errors ({report.errors.length})</h2>
+        <h2 className="text-ink text-[15px] font-medium">Errors ({report.errors.length})</h2>
         {report.errors_url && (
           <a
             href={report.errors_url}
@@ -82,7 +75,7 @@ function Errors({ report }: { report: PosthogReport }) {
         <Empty>No errors in this period.</Empty>
       ) : (
         <div className="max-h-[32rem] overflow-auto">
-          <table className="w-full text-sm">
+          <table className="stack w-full text-sm">
             <thead className="border-line bg-page sticky top-0 border-b">
               <tr>
                 <th className={th}>Where</th>
@@ -96,14 +89,28 @@ function Errors({ report }: { report: PosthogReport }) {
             <tbody className="divide-line divide-y">
               {report.errors.map((error) => (
                 <tr key={`${error.source}-${error.error}`}>
-                  <td className={td}>{error.source === 'website' ? 'Website' : 'Extension'}</td>
-                  <td className={`${td} max-w-md truncate font-medium`} title={error.error}>
+                  <td data-lead data-label="Where" className={td}>
+                    {error.source === 'website' ? 'Website' : 'Extension'}
+                  </td>
+                  <td
+                    data-label="Error"
+                    className={`${td} max-w-md truncate font-medium`}
+                    title={error.error}
+                  >
                     {error.error}
                   </td>
-                  <td className={`${td} text-ink-2 max-w-56 truncate`}>{error.detail ?? '–'}</td>
-                  <td className={`${td} tabular-nums`}>{n(error.events)}</td>
-                  <td className={`${td} tabular-nums`}>{n(error.people)}</td>
-                  <td className={`${td} whitespace-nowrap`}>{formatDateTime(error.last_seen)}</td>
+                  <td data-label="Page or version" className={`${td} text-ink-2 max-w-56 truncate`}>
+                    {error.detail ?? '–'}
+                  </td>
+                  <td data-label="Times" className={`${td} tabular-nums`}>
+                    {n(error.events)}
+                  </td>
+                  <td data-label="People" className={`${td} tabular-nums`}>
+                    {n(error.people)}
+                  </td>
+                  <td data-label="Last seen" className={`${td} whitespace-nowrap`}>
+                    {formatDateTime(error.last_seen)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -128,13 +135,13 @@ function Report({ report }: { report: PosthogReport }) {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Tile label="People" value={report.people} />
-        <Tile label="Signed in" value={report.signed_in_people} />
-        <Tile label="Page views" value={report.pageviews} />
-        <Tile label="Sessions" value={report.sessions} />
-        <Tile label="Extension events" value={report.extension_events} />
-      </div>
+      <MetricRow columns={5}>
+        <Metric label="People" value={report.people} />
+        <Metric label="Signed in" value={report.signed_in_people} />
+        <Metric label="Page views" value={report.pageviews} />
+        <Metric label="Sessions" value={report.sessions} />
+        <Metric label="Extension events" value={report.extension_events} />
+      </MetricRow>
 
       <Card className="p-5">
         <h2 className="text-ink text-[15px] font-medium">People per day</h2>
@@ -174,14 +181,14 @@ function Report({ report }: { report: PosthogReport }) {
       </div>
 
       <Card>
-        <h2 className="border-line border-b px-4 py-3 font-semibold">
+        <h2 className="border-line text-ink border-b px-4 py-3 text-[15px] font-medium">
           Latest people ({report.people_list.length})
         </h2>
         {report.people_list.length === 0 ? (
           <Empty>Nobody in this period.</Empty>
         ) : (
           <div className="max-h-[32rem] overflow-auto">
-            <table className="w-full text-sm">
+            <table className="stack w-full text-sm">
               <thead className="border-line bg-page sticky top-0 border-b">
                 <tr>
                   <th className={th}>Who</th>
@@ -198,7 +205,7 @@ function Report({ report }: { report: PosthogReport }) {
               <tbody className="divide-line divide-y">
                 {report.people_list.map((person) => (
                   <tr key={person.distinct_id}>
-                    <td className={`${td} max-w-56 truncate`}>
+                    <td data-lead data-label="Who" className={`${td} max-w-56 truncate`}>
                       <a
                         href={person.url}
                         target="_blank"
@@ -209,18 +216,30 @@ function Report({ report }: { report: PosthogReport }) {
                         {person.email ?? person.name ?? 'Anonymous visitor'}
                       </a>
                     </td>
-                    <td className={`${td} whitespace-nowrap`}>
+                    <td data-label="Last seen" className={`${td} whitespace-nowrap`}>
                       {formatDateTime(person.last_seen)}
                     </td>
-                    <td className={`${td} whitespace-nowrap`}>
+                    <td data-label="First seen" className={`${td} whitespace-nowrap`}>
                       {formatDateTime(person.first_seen)}
                     </td>
-                    <td className={td}>{person.came_from ?? '–'}</td>
-                    <td className={td}>{person.utm_source ?? '–'}</td>
-                    <td className={td}>{person.country ?? '–'}</td>
-                    <td className={td}>{person.browser ?? '–'}</td>
-                    <td className={`${td} tabular-nums`}>{n(person.pageviews)}</td>
-                    <td className={`${td} tabular-nums`}>{n(person.events)}</td>
+                    <td data-label="Came from" className={td}>
+                      {person.came_from ?? '–'}
+                    </td>
+                    <td data-label="Campaign" className={td}>
+                      {person.utm_source ?? '–'}
+                    </td>
+                    <td data-label="Country" className={td}>
+                      {person.country ?? '–'}
+                    </td>
+                    <td data-label="Browser" className={td}>
+                      {person.browser ?? '–'}
+                    </td>
+                    <td data-label="Pages" className={`${td} tabular-nums`}>
+                      {n(person.pageviews)}
+                    </td>
+                    <td data-label="Events" className={`${td} tabular-nums`}>
+                      {n(person.events)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

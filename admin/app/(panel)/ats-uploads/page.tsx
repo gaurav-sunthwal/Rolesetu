@@ -75,8 +75,8 @@ function AtsUploads() {
           <Empty>No resumes uploaded yet.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b border-zinc-200">
+            <table className="stack w-full text-sm">
+              <thead className="border-line border-b">
                 <tr>
                   <th className={th}>When</th>
                   <th className={th}>On the resume</th>
@@ -89,7 +89,7 @@ function AtsUploads() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-line divide-y">
                 {rows.map((upload) => {
                   const result = OUTCOMES[upload.outcome as keyof typeof OUTCOMES] ?? {
                     label: upload.outcome,
@@ -97,31 +97,33 @@ function AtsUploads() {
                   };
                   return (
                     <tr key={upload.id}>
-                      <td className={`${td} whitespace-nowrap text-zinc-600`}>
+                      <td data-label="When" className={`${td} text-ink-2 whitespace-nowrap`}>
                         {formatDateTime(upload.created_at)}
                       </td>
-                      <td className={td}>
-                        <div className="font-semibold">{upload.name ?? '—'}</div>
-                        <div className="text-zinc-500">{upload.email ?? 'No email found'}</div>
+                      <td data-lead data-label="On the resume" className={td}>
+                        <div className="font-medium">{upload.name ?? '—'}</div>
+                        <div className="text-ink-3">{upload.email ?? 'No email found'}</div>
                       </td>
-                      <td className={td}>
+                      <td data-label="Account" className={td}>
                         {upload.user_id ? (
                           <Link href={`/users/${upload.user_id}`} className="hover:underline">
                             {upload.user_email}
                           </Link>
                         ) : (
-                          <span className="text-zinc-400">Signed out</span>
+                          <span className="text-ink-3">Signed out</span>
                         )}
                       </td>
-                      <td className={`${td} whitespace-nowrap text-zinc-600`}>
+                      <td data-label="File" className={`${td} text-ink-2 whitespace-nowrap`}>
                         {upload.kind === 'pdf' ? 'PDF' : 'Pasted text'} ·{' '}
                         {formatBytes(upload.size_bytes)}
                       </td>
-                      <td className={td}>
+                      <td data-label="Result" className={td}>
                         <Badge tone={result.tone}>{result.label}</Badge>
                       </td>
-                      <td className={`${td} font-semibold tabular-nums`}>{upload.score ?? '—'}</td>
-                      <td className={td}>
+                      <td data-label="Score" className={`${td} font-medium tabular-nums`}>
+                        {upload.score ?? '—'}
+                      </td>
+                      <td data-wide className={td}>
                         <button onClick={() => setOpen(upload)} className={button}>
                           View
                         </button>

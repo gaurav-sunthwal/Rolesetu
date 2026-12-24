@@ -2,7 +2,15 @@
 
 import { useState } from 'react';
 
-import { Badge, Card, ErrorNote, Loading, button } from '@/components/ui';
+import {
+  Badge,
+  Card,
+  ErrorNote,
+  Loading,
+  button,
+  dangerButton,
+  primaryButton,
+} from '@/components/ui';
 import { errorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import { PLATFORM_NAMES, startConnecting, useDisconnect, useSocialOverview } from '@/lib/social';
@@ -38,11 +46,11 @@ function AccountRow({ account }: { account: SocialAccount }) {
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold">
+        <p className="text-sm font-medium">
           {account.name}{' '}
-          <span className="font-normal text-zinc-500">· {PLATFORM_NAMES[account.platform]}</span>
+          <span className="text-ink-3 font-normal">· {PLATFORM_NAMES[account.platform]}</span>
         </p>
-        <p className="text-xs text-zinc-500">
+        <p className="text-ink-3 text-xs">
           Connected by {account.connected_by} on {formatDateTime(account.created_at)}
           {account.followers !== null &&
             ` · ${account.followers.toLocaleString()} ${account.platform === 'youtube' ? 'subscribers' : 'followers'}`}
@@ -63,7 +71,7 @@ function AccountRow({ account }: { account: SocialAccount }) {
           <button
             onClick={() => disconnect.mutate(account.id)}
             disabled={disconnect.isPending}
-            className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+            className={dangerButton}
           >
             {disconnect.isPending ? 'Disconnecting…' : 'Disconnect'}
           </button>
@@ -77,7 +85,7 @@ function AccountRow({ account }: { account: SocialAccount }) {
         </button>
       )}
       {disconnect.isError && (
-        <p role="alert" className="w-full text-sm text-red-700">
+        <p role="alert" className="text-bad w-full text-sm">
           {errorMessage(disconnect.error)}
         </p>
       )}
@@ -103,9 +111,9 @@ export function Connections() {
 
   return (
     <Card>
-      <div className="border-b border-zinc-200 px-4 py-3">
-        <h2 className="font-semibold">Connected accounts</h2>
-        <p className="text-sm text-zinc-500">
+      <div className="border-line border-b px-4 py-3">
+        <h2 className="text-ink text-[15px] font-medium">Connected accounts</h2>
+        <p className="text-ink-3 text-sm">
           Posts go out through each platform&apos;s official API. Reconnecting an account refreshes
           its login.
         </p>
@@ -122,13 +130,13 @@ export function Connections() {
                 (item) => item.provider === provider,
               )?.configured;
               return (
-                <div key={provider} className="rounded-lg p-3 ring-1 ring-zinc-200">
-                  <p className="text-sm font-semibold">{label}</p>
-                  <p className="mt-0.5 text-xs text-zinc-500">{covers}</p>
+                <div key={provider} className="ring-line rounded-lg p-3 ring-1">
+                  <p className="text-sm font-medium">{label}</p>
+                  <p className="text-ink-3 mt-0.5 text-xs">{covers}</p>
                   <button
                     onClick={() => connect(provider)}
                     disabled={!configured || connecting !== null}
-                    className="mt-3 rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
+                    className={`mt-3 ${primaryButton}`}
                   >
                     {connecting === provider ? 'Opening…' : `Connect ${label}`}
                   </button>
@@ -142,18 +150,18 @@ export function Connections() {
             })}
           </div>
           {error && (
-            <p role="alert" className="px-4 pb-3 text-sm text-red-700">
+            <p role="alert" className="text-bad px-4 pb-3 text-sm">
               {error}
             </p>
           )}
           {overview.data.accounts.length > 0 ? (
-            <ul className="divide-y divide-zinc-100 border-t border-zinc-200">
+            <ul className="divide-line border-line divide-y border-t">
               {overview.data.accounts.map((account) => (
                 <AccountRow key={account.id} account={account} />
               ))}
             </ul>
           ) : (
-            <p className="border-t border-zinc-200 px-4 py-6 text-center text-sm text-zinc-500">
+            <p className="border-line text-ink-3 border-t px-4 py-6 text-center text-sm">
               No accounts connected yet. Connect one above to start posting.
             </p>
           )}

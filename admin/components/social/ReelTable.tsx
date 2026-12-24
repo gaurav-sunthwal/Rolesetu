@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { PreviewFeed, titleOf } from '@/components/social/PostQueue';
-import { Card, Empty, ErrorNote, Loading, button, td, th } from '@/components/ui';
+import { Card, Empty, ErrorNote, Loading, button, field, td, th } from '@/components/ui';
 import { errorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import { PLATFORM_NAMES, useSocialOverview, useSocialPosts, useUploadNow } from '@/lib/social';
@@ -88,15 +88,15 @@ function Chip({ target }: { target: SocialTarget }) {
     target.status === 'posted'
       ? { text: '✓', tone: 'bg-emerald-50 text-emerald-800', label: 'posted' }
       : target.status === 'failed'
-        ? { text: '✗', tone: 'bg-red-50 text-red-700', label: 'failed' }
+        ? { text: '✗', tone: 'bg-red-50 text-bad', label: 'failed' }
         : target.status === 'publishing'
           ? { text: '…', tone: 'bg-amber-50 text-amber-800', label: 'posting now' }
-          : { text: '⏳', tone: 'bg-zinc-100 text-zinc-600', label: 'waiting' };
+          : { text: '⏳', tone: 'bg-raised text-ink-2', label: 'waiting' };
   const name = PLATFORM_NAMES[target.platform];
   const title = `${name}: ${look.label}${target.views !== null ? `, ${target.views.toLocaleString()} views` : ''}${target.error ? `. ${target.error}` : ''}`;
   const chip = (
     <span
-      className={`inline-flex min-w-7 justify-center rounded-md px-1.5 py-0.5 text-xs font-semibold ${look.tone}`}
+      className={`inline-flex min-w-7 justify-center rounded-md px-1.5 py-0.5 text-xs font-medium ${look.tone}`}
       title={title}
     >
       {look.text}
@@ -140,13 +140,16 @@ function PlatformCell({
     (target ? target.status === 'pending' || target.status === 'failed' : canAdd);
   const name = PLATFORM_NAMES[platform];
   const small =
-    'rounded-md px-1.5 py-0.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-orange-400';
+    'rounded-md px-1.5 py-0.5 text-xs font-medium max-lg:px-3 max-lg:py-2 focus-visible:outline-2 focus-visible:outline-accent';
 
   return (
-    <div className="flex flex-col items-center gap-1" onClick={(event) => event.stopPropagation()}>
-      {target ? <Chip target={target} /> : <span className="text-zinc-300">—</span>}
+    <div
+      className="flex flex-col items-start gap-1 lg:items-center"
+      onClick={(event) => event.stopPropagation()}
+    >
+      {target ? <Chip target={target} /> : <span className="text-ink-3">—</span>}
       {upload.isPending ? (
-        <span className="text-xs text-zinc-500">Starting…</span>
+        <span className="text-ink-3 text-xs">Starting…</span>
       ) : upload.isSuccess ? (
         <span className="text-xs text-emerald-700">Uploading</span>
       ) : confirming ? (
@@ -155,14 +158,14 @@ function PlatformCell({
             onClick={() =>
               upload.mutate({ id: post.id, platform }, { onSettled: () => setConfirming(false) })
             }
-            className={`${small} bg-zinc-900 text-white hover:bg-black`}
+            className={`${small} bg-ink hover:bg-ink/85 text-white`}
             aria-label={`Yes, upload to ${name} now`}
           >
             Yes
           </button>
           <button
             onClick={() => setConfirming(false)}
-            className={`${small} ring-1 ring-zinc-300 hover:bg-zinc-100`}
+            className={`${small} ring-field hover:bg-raised ring-1`}
           >
             No
           </button>
@@ -171,7 +174,7 @@ function PlatformCell({
         uploadable && (
           <button
             onClick={() => setConfirming(true)}
-            className={`${small} text-accent-ink ring-1 ring-zinc-300 hover:bg-zinc-100`}
+            className={`${small} text-accent-ink ring-field hover:bg-raised ring-1`}
             aria-label={`Upload to ${name}`}
             title={`Upload to ${name} now`}
           >
@@ -180,16 +183,13 @@ function PlatformCell({
         )
       )}
       {upload.error && (
-        <span role="alert" className="max-w-32 text-xs text-red-700">
+        <span role="alert" className="text-bad max-w-32 text-xs">
           {errorMessage(upload.error)}
         </span>
       )}
     </div>
   );
 }
-
-const select =
-  'rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-orange-400';
 
 /**
  * Every reel in one table: where it is up, and its numbers. Filter by status,
@@ -269,22 +269,22 @@ export function ReelTable() {
       )}
 
       <div className="flex flex-wrap items-end gap-3" role="search" aria-label="Filter reels">
-        <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs font-medium text-zinc-500">
+        <label className="text-ink-3 flex min-w-48 flex-1 flex-col gap-1 text-xs font-medium">
           Search
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Words in the caption or title"
-            className={select}
+            className={field}
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-zinc-500">
+        <label className="text-ink-3 flex flex-col gap-1 text-xs font-medium">
           Status
           <select
             value={status ?? ''}
             onChange={(event) => setFilters({ status: event.target.value || null })}
-            className={select}
+            className={field}
           >
             <option value="">All reels</option>
             {Object.entries(STATUS_FILTERS).map(([value, label]) => (
@@ -294,12 +294,12 @@ export function ReelTable() {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-zinc-500">
+        <label className="text-ink-3 flex flex-col gap-1 text-xs font-medium">
           Platform
           <select
             value={platform ?? ''}
             onChange={(event) => setFilters({ platform: event.target.value || null })}
-            className={select}
+            className={field}
           >
             <option value="">Any platform</option>
             <optgroup label="Up on">
@@ -318,12 +318,12 @@ export function ReelTable() {
             </optgroup>
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-zinc-500">
+        <label className="text-ink-3 flex flex-col gap-1 text-xs font-medium">
           Date
           <select
             value={days ?? ''}
             onChange={(event) => setFilters({ days: event.target.value || null })}
-            className={select}
+            className={field}
           >
             <option value="">All time</option>
             {DAYS.map((d) => (
@@ -355,14 +355,14 @@ export function ReelTable() {
           <Empty>No reels yet. Upload one on the Upload tab.</Empty>
         ) : (
           <>
-            <p className="border-b border-zinc-200 px-4 py-3 text-sm text-zinc-500" role="status">
-              <span className="font-semibold text-zinc-900">{rows.length}</span>
+            <p className="border-line text-ink-3 border-b px-4 py-3 text-sm" role="status">
+              <span className="text-ink font-medium">{rows.length}</span>
               {filtered ? ` of ${all.length}` : ''} {rows.length === 1 ? 'reel' : 'reels'} ·{' '}
               {views.toLocaleString()} views · {likes.toLocaleString()} likes
               {posts.hasNextPage && ' · loading more…'}
             </p>
             {rows.length === 0 ? (
-              <div className="space-y-3 px-4 py-10 text-center text-sm text-zinc-500">
+              <div className="text-ink-3 space-y-3 px-4 py-10 text-center text-sm">
                 <p>No reels match these filters.</p>
                 <button
                   onClick={() => {
@@ -376,8 +376,8 @@ export function ReelTable() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[860px] text-sm">
-                  <thead className="border-b border-zinc-200 bg-zinc-50">
+                <table className="stack stack-3 w-full text-sm lg:min-w-[860px]">
+                  <thead className="border-line bg-raised border-b">
                     <tr>
                       <th className={th}>Reel</th>
                       {PLATFORMS.map((p) => (
@@ -395,10 +395,10 @@ export function ReelTable() {
                         >
                           <button
                             onClick={() => sortBy(key)}
-                            className={`inline-flex items-center gap-1 rounded hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-orange-400 ${sort === key ? 'font-semibold text-zinc-900' : ''}`}
+                            className={`hover:text-ink focus-visible:outline-accent inline-flex items-center gap-1 rounded focus-visible:outline-2 ${sort === key ? 'text-ink font-medium' : ''}`}
                           >
                             {label}
-                            <span aria-hidden className={sort === key ? '' : 'text-zinc-300'}>
+                            <span aria-hidden className={sort === key ? '' : 'text-ink-3'}>
                               {sort === key && ascending ? '↑' : '↓'}
                             </span>
                           </button>
@@ -406,7 +406,7 @@ export function ReelTable() {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-100">
+                  <tbody className="divide-line divide-y">
                     {rows.map((post) => {
                       const picture = post.thumbnail_url ?? post.image_url;
                       const watch = watchOf(post);
@@ -414,9 +414,9 @@ export function ReelTable() {
                         <tr
                           key={post.id}
                           onClick={() => post.video_url && setPreviewId(post.id)}
-                          className={post.video_url ? 'cursor-pointer hover:bg-zinc-50' : ''}
+                          className={post.video_url ? 'hover:bg-raised cursor-pointer' : ''}
                         >
-                          <td className={td}>
+                          <td data-lead className={td}>
                             <div className="flex items-center gap-3">
                               <button
                                 type="button"
@@ -426,7 +426,7 @@ export function ReelTable() {
                                   setPreviewId(post.id);
                                 }}
                                 aria-label={`Play ${titleOf(post)}`}
-                                className="group relative h-20 w-12 shrink-0 overflow-hidden rounded-md bg-zinc-200 ring-1 ring-zinc-200 focus-visible:outline-2 focus-visible:outline-orange-400 enabled:cursor-pointer"
+                                className="group bg-line ring-line focus-visible:outline-accent relative h-20 w-12 shrink-0 overflow-hidden rounded-md ring-1 focus-visible:outline-2 enabled:cursor-pointer"
                               >
                                 {picture && (
                                   // eslint-disable-next-line @next/next/no-img-element -- served by the API
@@ -452,35 +452,45 @@ export function ReelTable() {
                                     event.stopPropagation();
                                     setPreviewId(post.id);
                                   }}
-                                  className="line-clamp-2 max-w-md text-left font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-orange-400"
+                                  className="focus-visible:outline-accent line-clamp-2 max-w-md text-left font-medium hover:underline focus-visible:outline-2"
                                 >
                                   {titleOf(post)}
                                 </button>
                               ) : (
-                                <span className="line-clamp-2 max-w-md font-semibold">
+                                <span className="line-clamp-2 max-w-md font-medium">
                                   {titleOf(post)}
                                 </span>
                               )}
                             </div>
                           </td>
                           {PLATFORMS.map((p) => (
-                            <td key={p} className={`${td} text-center`}>
+                            <td
+                              key={p}
+                              data-label={PLATFORM_NAMES[p]}
+                              className={`${td} text-center`}
+                            >
                               <PlatformCell post={post} platform={p} canAdd={addable.includes(p)} />
                             </td>
                           ))}
-                          <td className={`${td} text-right whitespace-nowrap text-zinc-600`}>
+                          <td
+                            data-label="Posted"
+                            className={`${td} text-ink-2 text-right whitespace-nowrap`}
+                          >
                             {formatDateTime(dateOf(post))}
                           </td>
-                          <td className={`${td} text-right font-semibold tabular-nums`}>
+                          <td
+                            data-label="Views"
+                            className={`${td} text-right font-medium tabular-nums`}
+                          >
                             {count(total(post, 'views'))}
                           </td>
-                          <td className={`${td} text-right tabular-nums`}>
+                          <td data-label="Likes" className={`${td} text-right tabular-nums`}>
                             {count(total(post, 'likes'))}
                           </td>
-                          <td className={`${td} text-right tabular-nums`}>
+                          <td data-label="Comments" className={`${td} text-right tabular-nums`}>
                             {count(total(post, 'comments'))}
                           </td>
-                          <td className={`${td} text-right tabular-nums`}>
+                          <td data-label="Watch" className={`${td} text-right tabular-nums`}>
                             {watch === null ? '—' : `${(watch / 1000).toFixed(1)}s`}
                           </td>
                         </tr>

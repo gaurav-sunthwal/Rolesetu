@@ -75,8 +75,8 @@ function Applications() {
           </Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b border-zinc-200">
+            <table className="stack w-full text-sm">
+              <thead className="border-line border-b">
                 <tr>
                   <th className={th}>Added</th>
                   <th className={th}>User</th>
@@ -87,24 +87,30 @@ function Applications() {
                   <th className={th}>Applied</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-line divide-y">
                 {rows.map((item) => (
                   <tr key={item.id}>
-                    <td className={`${td} whitespace-nowrap text-zinc-600`}>
+                    <td data-label="Added" className={`${td} text-ink-2 whitespace-nowrap`}>
                       {formatDateTime(item.created_at)}
                     </td>
-                    <td className={td}>
+                    <td data-label="User" className={td}>
                       <Link href={`/users/${item.user_id}`} className="hover:underline">
                         {item.user_email}
                       </Link>
                     </td>
-                    <td className={`${td} font-semibold`}>{item.role}</td>
-                    <td className={td}>{item.company}</td>
-                    <td className={td}>
+                    <td data-lead className={`${td} font-medium`}>
+                      {item.role}
+                    </td>
+                    <td data-label="Company" className={td}>
+                      {item.company}
+                    </td>
+                    <td data-label="Status" className={td}>
                       <Badge tone={TONES[item.status] ?? 'zinc'}>{item.status}</Badge>
                     </td>
-                    <td className={`${td} tabular-nums`}>{item.match_score ?? '—'}</td>
-                    <td className={`${td} whitespace-nowrap text-zinc-600`}>
+                    <td data-label="Score" className={`${td} tabular-nums`}>
+                      {item.match_score ?? '—'}
+                    </td>
+                    <td data-label="Applied" className={`${td} text-ink-2 whitespace-nowrap`}>
                       {item.applied_at ? formatDate(item.applied_at) : '—'}
                     </td>
                   </tr>

@@ -179,7 +179,7 @@ export function NavGrid({ onNavigate }: { onNavigate: () => void }) {
       {SHOWN_GROUPS.map((group) => (
         <div key={group.title}>
           <p className="text-ink-3 px-1 pb-2 text-xs">{group.title}</p>
-          <ul className="grid grid-cols-2 gap-2">
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {group.links.map((link) => {
               const active = isActive(link.href, pathname);
               return (
@@ -218,21 +218,29 @@ const TABS: NavLink[] = [
 ];
 
 const tabClass = (active: boolean) =>
-  `relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] transition-colors duration-150 ${active ? 'font-medium text-ink' : 'text-ink-3'}`;
+  `relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] transition-[color,transform] duration-150 active:scale-95 ${active ? 'font-medium text-ink' : 'text-ink-3'}`;
 
 /** The bar along the bottom of the screen on phones. The open page gets a short accent rule. */
 export function BottomTabs({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
   const pathname = usePathname();
-  const onATab = TABS.some((tab) => isActive(tab.href, pathname));
-  const marker = <span aria-hidden className="bg-accent absolute top-0 h-0.5 w-8 rounded-b" />;
+  const openTab = TABS.findIndex((tab) => isActive(tab.href, pathname));
+  const more = moreOpen || openTab === -1;
   return (
     <nav
       aria-label="Quick links"
-      className="border-line bg-card fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="border-line bg-card fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="flex h-14">
+      <div className="relative mx-auto flex h-14 max-w-xl">
+        {/* One marker that slides to the open tab. */}
+        <span
+          aria-hidden
+          className="absolute top-0 left-0 flex w-1/5 justify-center transition-transform duration-300 ease-out"
+          style={{ transform: `translateX(${(more ? TABS.length : openTab) * 100}%)` }}
+        >
+          <span className="bg-accent h-0.5 w-8 rounded-b" />
+        </span>
         {TABS.map((tab) => {
-          const active = isActive(tab.href, pathname);
+          const active = isActive(tab.href, pathname) && !moreOpen;
           return (
             <Link
               key={tab.href}
@@ -240,7 +248,6 @@ export function BottomTabs({ onMore, moreOpen }: { onMore: () => void; moreOpen:
               aria-current={active ? 'page' : undefined}
               className={tabClass(active)}
             >
-              {active && marker}
               <Icon name={tab.icon} />
               {tab.label}
             </Link>
@@ -251,9 +258,8 @@ export function BottomTabs({ onMore, moreOpen }: { onMore: () => void; moreOpen:
           onClick={onMore}
           aria-expanded={moreOpen}
           aria-haspopup="dialog"
-          className={tabClass(moreOpen || !onATab)}
+          className={tabClass(more)}
         >
-          {(moreOpen || !onATab) && marker}
           <Icon name="grid" />
           More
         </button>

@@ -14,14 +14,12 @@ import {
   pillRow,
   td,
   th,
+  pill,
 } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { PERIODS, SOURCES, sourceLabel } from '@/lib/errors';
 import { timeAgo } from '@/lib/format';
 import type { ErrorSummary } from '@/lib/types';
-
-const pill = (active: boolean) =>
-  `rounded-lg px-3 py-1.5 text-sm font-semibold ${active ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-600 ring-1 ring-zinc-200 hover:text-black'}`;
 
 export default function ErrorsPage() {
   const [hours, setHours] = useState<number>(24);
@@ -46,7 +44,7 @@ export default function ErrorsPage() {
         title="Errors"
         subtitle="Everything that went wrong, grouped by problem. Most frequent first."
       >
-        <p className="text-xs text-zinc-500">Refreshes every 30 seconds</p>
+        <p className="text-ink-3 text-xs">Refreshes every 30 seconds</p>
       </PageHeader>
 
       <div className={`${pillRow} mb-3`} role="group" aria-label="Period">
@@ -95,8 +93,8 @@ export default function ErrorsPage() {
           <Empty>Nothing went wrong in this period.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b border-zinc-200">
+            <table className="stack w-full text-sm">
+              <thead className="border-line border-b">
                 <tr>
                   <th className={th}>Problem</th>
                   <th className={th}>Where</th>
@@ -105,10 +103,10 @@ export default function ErrorsPage() {
                   <th className={th}>First seen</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-line divide-y">
                 {errors.data.groups.map((group) => (
                   <tr key={group.fingerprint}>
-                    <td className={`${td} max-w-xl`}>
+                    <td data-lead data-label="Problem" className={`${td} max-w-xl`}>
                       <Link href={`/errors/${group.fingerprint}`} className="block">
                         <span className="flex flex-wrap items-center gap-2">
                           <Badge tone={group.level === 'error' ? 'red' : 'amber'}>
@@ -116,28 +114,30 @@ export default function ErrorsPage() {
                           </Badge>
                           {group.code && <span className="font-mono text-xs">{group.code}</span>}
                           {group.status && (
-                            <span className="text-xs text-zinc-500">{group.status}</span>
+                            <span className="text-ink-3 text-xs">{group.status}</span>
                           )}
                         </span>
-                        <span className="mt-1 line-clamp-2 block font-semibold hover:underline">
+                        <span className="mt-1 line-clamp-2 block font-medium hover:underline">
                           {group.message}
                         </span>
                       </Link>
                     </td>
-                    <td className={td}>
-                      <span className="block font-semibold">{sourceLabel(group.source)}</span>
+                    <td data-label="Where" className={td}>
+                      <span className="block font-medium">{sourceLabel(group.source)}</span>
                       {group.route && (
-                        <span className="block font-mono text-xs break-all text-zinc-500">
+                        <span className="text-ink-3 block font-mono text-xs break-all">
                           {group.method ? `${group.method} ` : ''}
                           {group.route}
                         </span>
                       )}
                     </td>
-                    <td className={`${td} font-semibold tabular-nums`}>{group.events}</td>
-                    <td className={`${td} whitespace-nowrap text-zinc-600`}>
+                    <td data-label="Times" className={`${td} font-medium tabular-nums`}>
+                      {group.events}
+                    </td>
+                    <td data-label="Last seen" className={`${td} text-ink-2 whitespace-nowrap`}>
                       {timeAgo(group.last_at)}
                     </td>
-                    <td className={`${td} whitespace-nowrap text-zinc-600`}>
+                    <td data-label="First seen" className={`${td} text-ink-2 whitespace-nowrap`}>
                       {timeAgo(group.first_at)}
                     </td>
                   </tr>

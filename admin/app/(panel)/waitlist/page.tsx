@@ -57,22 +57,24 @@ export default function WaitlistAdminPage() {
         ) : rows.length === 0 ? (
           <Empty>Nobody has joined the waiting list yet.</Empty>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="border-b border-zinc-200">
-              <tr>
-                <th className={th}>Email</th>
-                <th className={th}>Joined</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100">
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td className={`${td} font-semibold`}>{row.email}</td>
-                  <td className={`${td} text-zinc-600`}>{formatDateTime(row.created_at)}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-line border-b">
+                <tr>
+                  <th className={th}>Email</th>
+                  <th className={th}>Joined</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-line divide-y">
+                {rows.map((row) => (
+                  <tr key={row.id}>
+                    <td className={`${td} font-medium`}>{row.email}</td>
+                    <td className={`${td} text-ink-2`}>{formatDateTime(row.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
         <LoadMore
           show={list.hasNextPage}

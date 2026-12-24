@@ -32,9 +32,9 @@ export function BulkEmail() {
     <Card className="mb-6 w-full p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-semibold">Email everyone without the extension</h2>
+          <h2 className="text-ink text-[15px] font-medium">Email everyone without the extension</h2>
           {defaults.data && (
-            <p className="mt-1 text-sm text-zinc-600">
+            <p className="text-ink-2 mt-1 text-sm">
               {defaults.data.recipients === 0
                 ? 'Nobody to write to: everyone has the extension or was written to in the last 14 days.'
                 : `${defaults.data.recipients} ${defaults.data.recipients === 1 ? 'person has' : 'people have'} not connected it and were not written to in the last 14 days.${defaults.data.recipients > defaults.data.max_per_send ? ` One send reaches the first ${defaults.data.max_per_send}; send again later for the rest.` : ''}`}
@@ -43,7 +43,7 @@ export function BulkEmail() {
         </div>
         <button
           onClick={() => setOpen(false)}
-          className="text-sm font-semibold text-zinc-500 hover:text-zinc-900"
+          className="text-ink-3 hover:text-ink text-sm font-medium"
         >
           Close
         </button>
@@ -54,7 +54,7 @@ export function BulkEmail() {
         ) : defaults.isError ? (
           <ErrorNote message={errorMessage(defaults.error)} onRetry={() => defaults.refetch()} />
         ) : !defaults.data.configured ? (
-          <p className="text-sm font-medium text-red-700">
+          <p className="text-bad text-sm font-medium">
             Email is not set up on the server. Add GMAIL_SENDER_REFRESH_TOKEN to the API to send
             from here.
           </p>
@@ -75,7 +75,7 @@ export function BulkEmail() {
               onSend={(email) => send.mutate(email)}
             />
             {send.isError && (
-              <p role="alert" className="mt-2 text-sm font-medium text-red-700">
+              <p role="alert" className="text-bad mt-2 text-sm font-medium">
                 {errorMessage(send.error)}
               </p>
             )}

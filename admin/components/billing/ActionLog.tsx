@@ -30,8 +30,8 @@ export function ActionLog({
   if (actions.length === 0) return <Empty>No changes by admins yet.</Empty>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="border-y border-zinc-200">
+      <table className="stack w-full text-sm">
+        <thead className="border-line border-y">
           <tr>
             <th className={th}>When</th>
             <th className={th}>What</th>
@@ -40,16 +40,18 @@ export function ActionLog({
             <th className={th}>By</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-100">
+        <tbody className="divide-line divide-y">
           {actions.map((action) => (
             <tr key={action.id}>
-              <td className={`${td} whitespace-nowrap`}>{formatDateTime(action.created_at)}</td>
-              <td className={td}>
-                <span className="font-semibold">{WHAT[action.action] ?? action.action}</span>
-                {detail(action) && <span className="text-zinc-500"> · {detail(action)}</span>}
+              <td data-label="When" className={`${td} whitespace-nowrap`}>
+                {formatDateTime(action.created_at)}
+              </td>
+              <td data-lead data-label="What" className={td}>
+                <span className="font-medium">{WHAT[action.action] ?? action.action}</span>
+                {detail(action) && <span className="text-ink-3"> · {detail(action)}</span>}
               </td>
               {showUser && (
-                <td className={td}>
+                <td data-label="User" className={td}>
                   {action.user_id ? (
                     <Link href={`/users/${action.user_id}`} className="hover:underline">
                       {action.user_email ?? 'Deleted user'}
@@ -59,8 +61,12 @@ export function ActionLog({
                   )}
                 </td>
               )}
-              <td className={`${td} text-zinc-600`}>{action.note ?? '–'}</td>
-              <td className={`${td} text-zinc-600`}>{action.admin_email}</td>
+              <td data-label="Why" className={`${td} text-ink-2 min-w-44`}>
+                {action.note ?? '–'}
+              </td>
+              <td data-label="By" className={`${td} text-ink-2`}>
+                {action.admin_email}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -2,7 +2,7 @@
 
 import { useId, useState, type ChangeEvent } from 'react';
 
-import { Card, button, pill } from '@/components/ui';
+import { Card, button, field, pill, primaryButton } from '@/components/ui';
 import { errorMessage } from '@/lib/api';
 import {
   MAX_VIDEO_MB,
@@ -16,9 +16,8 @@ import {
 } from '@/lib/social';
 import type { SocialAccount, SocialPost } from '@/lib/types';
 
-const field =
-  'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900';
-const label = 'text-xs font-medium text-zinc-500';
+const wideField = `w-full ${field}`;
+const label = 'text-xs font-medium text-ink-3';
 
 type Video = { key: string; url: string | null; thumbnail: string | null };
 
@@ -155,9 +154,11 @@ export function PostComposer({
 
   return (
     <Card>
-      <div className="border-b border-zinc-200 px-4 py-3">
-        <h2 className="font-semibold">{editing ? 'Edit post' : 'New post or reel'}</h2>
-        <p className="text-sm text-zinc-500">
+      <div className="border-line border-b px-4 py-3">
+        <h2 className="text-ink text-[15px] font-medium">
+          {editing ? 'Edit post' : 'New post or reel'}
+        </h2>
+        <p className="text-ink-3 text-sm">
           Saved posts wait as drafts. Nothing goes out until you approve it in the queue.
         </p>
       </div>
@@ -177,10 +178,10 @@ export function PostComposer({
             value={text}
             onChange={(event) => setText(event.target.value)}
             rows={7}
-            className={`${field} mt-1 leading-relaxed`}
+            className={`${wideField} mt-1 h-auto! py-2 leading-relaxed`}
             placeholder="What do you want to say? #hashtags work on every platform."
           />
-          <p className={`mt-1 text-xs ${tooLong ? 'font-semibold text-red-700' : 'text-zinc-500'}`}>
+          <p className={`mt-1 text-xs ${tooLong ? 'text-bad font-medium' : 'text-ink-3'}`}>
             {text.trim().length.toLocaleString()} / {limit.toLocaleString()} characters
             {platforms.length > 0 && ` (${PLATFORM_NAMES[tightest]} limit)`}
           </p>
@@ -214,10 +215,10 @@ export function PostComposer({
                       src={video.url}
                       controls
                       preload="metadata"
-                      className="h-48 w-28 rounded-lg bg-black object-cover ring-1 ring-zinc-200"
+                      className="ring-line h-48 w-28 rounded-lg bg-black object-cover ring-1"
                     />
                   ) : (
-                    <p className="text-sm text-zinc-500">Reel uploaded.</p>
+                    <p className="text-ink-3 text-sm">Reel uploaded.</p>
                   )}
                   <button type="button" onClick={() => setVideo(null)} className={button}>
                     Remove reel
@@ -239,7 +240,7 @@ export function PostComposer({
                   </label>
                   {uploadingVideo && (
                     <div
-                      className="h-1.5 w-64 overflow-hidden rounded-full bg-zinc-200"
+                      className="bg-line h-1.5 w-64 overflow-hidden rounded-full"
                       role="progressbar"
                       aria-label="Upload progress"
                       aria-valuenow={Math.round((progress ?? 0) * 100)}
@@ -247,12 +248,12 @@ export function PostComposer({
                       aria-valuemax={100}
                     >
                       <div
-                        className="h-full bg-zinc-900 transition-[width]"
+                        className="bg-ink h-full transition-[width]"
                         style={{ width: `${Math.round((progress ?? 0) * 100)}%` }}
                       />
                     </div>
                   )}
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-ink-3 text-xs">
                     Vertical 9:16 MP4, 3 to 90 seconds, up to {MAX_VIDEO_MB} MB.
                   </p>
                 </div>
@@ -264,7 +265,7 @@ export function PostComposer({
               <img
                 src={imageUrl}
                 alt="The post's image"
-                className="h-24 w-24 rounded-lg object-cover ring-1 ring-zinc-200"
+                className="ring-line h-24 w-24 rounded-lg object-cover ring-1"
               />
               <button type="button" onClick={() => setImageUrl('')} className={button}>
                 Remove image
@@ -283,7 +284,7 @@ export function PostComposer({
                 />
               </label>
               <div>
-                <label htmlFor={imageLinkId} className="text-xs text-zinc-500">
+                <label htmlFor={imageLinkId} className="text-ink-3 text-xs">
                   or paste an https link to an image (a shared score card works too)
                 </label>
                 <input
@@ -292,13 +293,13 @@ export function PostComposer({
                   value={imageUrl}
                   onChange={(event) => setImageUrl(event.target.value)}
                   placeholder="https://…"
-                  className={`${field} mt-1`}
+                  className={`${wideField} mt-1`}
                 />
               </div>
             </div>
           )}
           {uploadError && (
-            <p role="alert" className="mt-1 text-sm text-red-700">
+            <p role="alert" className="text-bad mt-1 text-sm">
               {uploadError}
             </p>
           )}
@@ -307,13 +308,13 @@ export function PostComposer({
         <fieldset>
           <legend className={label}>Post to</legend>
           {active.length === 0 ? (
-            <p className="mt-1 text-sm text-zinc-500">Connect an account above first.</p>
+            <p className="text-ink-3 mt-1 text-sm">Connect an account above first.</p>
           ) : (
             <div className="mt-2 flex flex-wrap gap-2">
               {active.map((account) => (
                 <label
                   key={account.id}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm ring-1 focus-within:outline-2 focus-within:outline-blue-500 ${chosen.includes(account.id) ? 'bg-zinc-900 text-white ring-zinc-900' : 'bg-white ring-zinc-200 hover:bg-zinc-50'}`}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm ring-1 focus-within:outline-2 focus-within:outline-blue-500 ${chosen.includes(account.id) ? 'bg-ink ring-ink text-white' : 'bg-card ring-line hover:bg-raised'}`}
                 >
                   <input
                     type="checkbox"
@@ -330,7 +331,7 @@ export function PostComposer({
         </fieldset>
 
         {toYoutube && (
-          <div className="space-y-3 rounded-lg bg-zinc-50 p-3 ring-1 ring-zinc-200">
+          <div className="bg-raised ring-line space-y-3 rounded-lg p-3 ring-1">
             <div>
               <label htmlFor={titleId} className={label}>
                 YouTube title
@@ -341,9 +342,9 @@ export function PostComposer({
                 maxLength={YOUTUBE_TITLE_LIMIT}
                 onChange={(event) => setYoutubeTitle(event.target.value.replace(/[<>]/g, ''))}
                 placeholder="POV: subah ka pehla email #shorts"
-                className={`${field} mt-1`}
+                className={`${wideField} mt-1`}
               />
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="text-ink-3 mt-1 text-xs">
                 {youtubeTitle.trim().length} / {YOUTUBE_TITLE_LIMIT} characters
               </p>
             </div>
@@ -356,18 +357,18 @@ export function PostComposer({
                 value={youtubeDescription}
                 onChange={(event) => setYoutubeDescription(event.target.value)}
                 rows={3}
-                className={`${field} mt-1`}
+                className={`${wideField} mt-1 h-auto! py-2`}
               />
             </div>
           </div>
         )}
 
         {problem && chosen.length > 0 && (
-          <p className="text-sm font-semibold text-amber-700">{problem}</p>
+          <p className="text-sm font-medium text-amber-700">{problem}</p>
         )}
 
         {save.isError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-bad text-sm">
             {errorMessage(save.error)}
           </p>
         )}
@@ -376,7 +377,7 @@ export function PostComposer({
           <button
             type="submit"
             disabled={!ready || save.isPending || uploading || uploadingVideo}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
+            className={primaryButton}
           >
             {save.isPending ? 'Saving…' : editing ? 'Save changes' : 'Save draft'}
           </button>

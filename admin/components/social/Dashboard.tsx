@@ -10,7 +10,7 @@ import type { SocialDashboard, SocialPlatform } from '@/lib/types';
 
 function Gain({ value }: { value: number }) {
   return (
-    <span className={value > 0 ? 'text-emerald-700' : 'text-zinc-500'}>
+    <span className={value > 0 ? 'text-emerald-700' : 'text-ink-3'}>
       {value > 0 ? '+' : ''}
       {value.toLocaleString()} in 24h
     </span>
@@ -19,9 +19,9 @@ function Gain({ value }: { value: number }) {
 
 function Tile({ label, value, note }: { label: string; value: string; note: ReactNode }) {
   return (
-    <div className="rounded-xl bg-white p-4 ring-1 ring-zinc-200">
-      <p className="text-sm text-zinc-500">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+    <div className="bg-card ring-line rounded-xl p-4 ring-1">
+      <p className="text-ink-3 text-sm">{label}</p>
+      <p className="mt-1 text-3xl font-medium tracking-tight tabular-nums">{value}</p>
       <p className="mt-1 text-sm font-medium">{note}</p>
     </div>
   );
@@ -63,7 +63,7 @@ export function Dashboard() {
           <button
             onClick={() => refresh.mutate()}
             disabled={refresh.isPending}
-            className="bg-accent hover:bg-accent-ink rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            className="bg-accent hover:bg-accent-ink rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
           >
             {refresh.isPending ? 'Refreshing…' : '↻ Refresh numbers'}
           </button>
@@ -79,7 +79,7 @@ export function Dashboard() {
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-bad text-sm">
           {errorMessage(error)}
         </p>
       )}
@@ -115,7 +115,7 @@ export function Dashboard() {
                 connected('facebook') ? (
                   <Gain value={facebook?.views_24h ?? 0} />
                 ) : (
-                  <span className="text-zinc-500">Not connected</span>
+                  <span className="text-ink-3">Not connected</span>
                 )
               }
             />
@@ -123,7 +123,7 @@ export function Dashboard() {
               label="LinkedIn views"
               value="—"
               note={
-                <span className="text-zinc-500">
+                <span className="text-ink-3">
                   {connected('linkedin')
                     ? 'LinkedIn does not share views for profile posts'
                     : 'Not connected'}
@@ -133,26 +133,24 @@ export function Dashboard() {
             <Tile
               label="Likes"
               value={data.likes.toLocaleString()}
-              note={
-                <span className="text-zinc-500">{data.comments.toLocaleString()} comments</span>
-              }
+              note={<span className="text-ink-3">{data.comments.toLocaleString()} comments</span>}
             />
             <Tile
               label="Posted (24h)"
               value={data.posted_24h.toLocaleString()}
-              note={<span className="text-zinc-500">{data.posted_total} all time</span>}
+              note={<span className="text-ink-3">{data.posted_total} all time</span>}
             />
             <Tile
               label="Up next"
               value={data.queued.toLocaleString()}
               note={
-                <span className="text-zinc-500">
+                <span className="text-ink-3">
                   {next ? formatDateTime(next.scheduled_at) : 'queue empty'}
                 </span>
               }
             />
           </div>
-          <p className="text-xs text-zinc-500">
+          <p className="text-ink-3 text-xs">
             {data.refreshed_at
               ? `Numbers from ${timeAgo(data.refreshed_at)}. They update every few hours, or press Refresh numbers.`
               : 'Numbers appear a few hours after the first post goes up.'}

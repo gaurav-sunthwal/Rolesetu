@@ -15,6 +15,10 @@ import {
   LoadMore,
   PageHeader,
   pill,
+  field,
+  primaryButton,
+  Metric,
+  MetricRow,
 } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime, formatMoney } from '@/lib/format';
@@ -28,16 +32,6 @@ const FILTERS = [
   { label: 'Removed', status: 'revoked', kind: undefined },
   { label: 'Not paid', status: 'created', kind: undefined },
 ] as const;
-
-function Metric({ label, value, note }: { label: string; value: string | number; note?: string }) {
-  return (
-    <Card className="p-5">
-      <p className="text-xs font-medium text-zinc-500">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums">{value}</p>
-      {note && <p className="mt-1 text-xs text-zinc-500">{note}</p>}
-    </Card>
-  );
-}
 
 /** Changes a plan's price, length and whether it can be bought. */
 function PlanEditor({ plan }: { plan: BillingPlan }) {
@@ -73,13 +67,13 @@ function PlanEditor({ plan }: { plan: BillingPlan }) {
     return (
       <div className="flex flex-wrap items-center gap-3 p-4">
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">
+          <p className="font-medium">
             {plan.description}{' '}
             <Badge tone={plan.active ? 'green' : 'red'}>
               {plan.active ? 'On sale' : 'Not on sale'}
             </Badge>
           </p>
-          <p className="text-sm text-zinc-600">
+          <p className="text-ink-2 text-sm">
             {formatMoney(plan.amount, plan.currency)} for {plan.days} days
             {plan.updated_by && plan.updated_at
               ? ` · changed by ${plan.updated_by}, ${formatDateTime(plan.updated_at)}`
@@ -102,7 +96,7 @@ function PlanEditor({ plan }: { plan: BillingPlan }) {
       }}
     >
       <div className="flex flex-wrap gap-4">
-        <label className="text-sm font-semibold">
+        <label className="text-sm font-medium">
           Price (₹)
           <input
             type="number"
@@ -110,10 +104,10 @@ function PlanEditor({ plan }: { plan: BillingPlan }) {
             step="0.01"
             value={rupees}
             onChange={(event) => setRupees(event.target.value)}
-            className="mt-1 block w-28 rounded-lg px-3 py-2 font-normal ring-1 ring-zinc-300"
+            className={`mt-1 block w-28 ${field}`}
           />
         </label>
-        <label className="text-sm font-semibold">
+        <label className="text-sm font-medium">
           Days of Pro
           <input
             type="number"
@@ -121,16 +115,16 @@ function PlanEditor({ plan }: { plan: BillingPlan }) {
             max={366}
             value={days}
             onChange={(event) => setDays(Number(event.target.value))}
-            className="mt-1 block w-24 rounded-lg px-3 py-2 font-normal ring-1 ring-zinc-300"
+            className={`mt-1 block w-24 ${field}`}
           />
         </label>
-        <label className="min-w-64 flex-1 text-sm font-semibold">
+        <label className="min-w-64 flex-1 text-sm font-medium">
           Name on the receipt
           <input
             value={description}
             maxLength={120}
             onChange={(event) => setDescription(event.target.value)}
-            className="mt-1 block w-full rounded-lg px-3 py-2 font-normal ring-1 ring-zinc-300"
+            className={`mt-1 block w-full ${field}`}
           />
         </label>
       </div>
@@ -142,29 +136,25 @@ function PlanEditor({ plan }: { plan: BillingPlan }) {
         />
         On sale (off: nobody can buy it; people who have Pro keep it)
       </label>
-      <label className="block text-sm font-semibold">
+      <label className="block text-sm font-medium">
         Why (optional, kept in the log)
         <input
           value={note}
           maxLength={200}
           onChange={(event) => setNote(event.target.value)}
-          className="mt-1 block w-full max-w-lg rounded-lg px-3 py-2 font-normal ring-1 ring-zinc-300"
+          className={`mt-1 block w-full max-w-lg ${field}`}
         />
       </label>
       <p className="text-sm text-amber-800">
         Applies to the next payment at once. People who already paid keep what they paid for.
       </p>
       {save.isError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-bad text-sm">
           {errorMessage(save.error)}
         </p>
       )}
       <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={!valid || save.isPending}
-          className="rounded-lg bg-zinc-900 px-4 py-1.5 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
-        >
+        <button type="submit" disabled={!valid || save.isPending} className={primaryButton}>
           {save.isPending ? 'Saving…' : 'Save price'}
         </button>
         <button type="button" onClick={() => setEditing(false)} className={button}>
@@ -191,7 +181,7 @@ function Orders() {
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-        <h2 className="mr-auto font-semibold">Payments and given months</h2>
+        <h2 className="text-ink mr-auto text-[15px] font-medium">Payments and given months</h2>
         {FILTERS.map((option) => (
           <button
             key={option.label}
@@ -248,8 +238,8 @@ export default function BillingPage() {
         <div className="space-y-6">
           {(!data.payments_enabled || !data.webhook_enabled) && (
             <Card className="p-4 ring-amber-200">
-              <p className="font-semibold text-amber-900">Payments are not fully set up here</p>
-              <p className="mt-1 text-sm text-zinc-700">
+              <p className="font-medium text-amber-900">Payments are not fully set up here</p>
+              <p className="text-ink-2 mt-1 text-sm">
                 {!data.payments_enabled &&
                   'Razorpay keys are missing, so nobody can pay and refunds cannot be sent. '}
                 {!data.webhook_enabled &&
@@ -258,7 +248,7 @@ export default function BillingPage() {
             </Card>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <MetricRow>
             <Metric
               label="Pro now"
               value={data.pro_now}
@@ -279,14 +269,16 @@ export default function BillingPage() {
               value={data.expiring_7d}
               note={`Refunded so far: ${formatMoney(data.refunded_total, data.currency)}`}
             />
-          </div>
+          </MetricRow>
 
           <Card>
-            <h2 className="border-b border-zinc-200 px-4 py-3 font-semibold">Prices</h2>
+            <h2 className="border-line text-ink border-b px-4 py-3 text-[15px] font-medium">
+              Prices
+            </h2>
             {data.plans.length === 0 ? (
               <Empty>No plans.</Empty>
             ) : (
-              <div className="divide-y divide-zinc-100">
+              <div className="divide-line divide-y">
                 {data.plans.map((plan) => (
                   <PlanEditor key={`${plan.plan}-${plan.updated_at ?? ''}`} plan={plan} />
                 ))}
@@ -297,8 +289,8 @@ export default function BillingPage() {
           <Orders />
 
           <Card>
-            <h2 className="px-4 pt-4 font-semibold">Changes by admins</h2>
-            <p className="px-4 pb-3 text-sm text-zinc-500">
+            <h2 className="text-ink px-4 pt-4 text-[15px] font-medium">Changes by admins</h2>
+            <p className="text-ink-3 px-4 pb-3 text-sm">
               Every refund, removal, free month and price change, with who did it and why.
             </p>
             <ActionLog actions={data.recent_actions} />

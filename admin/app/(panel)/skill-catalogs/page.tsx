@@ -25,10 +25,10 @@ export default function SkillCatalogsPage() {
       <div className="space-y-4">
         {list.data?.map((catalog) => (
           <Card key={catalog.field_key}>
-            <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-4 py-3">
-              <h2 className="font-semibold">{catalog.field_key}</h2>
+            <div className="border-line flex flex-wrap items-center gap-2 border-b px-4 py-3">
+              <h2 className="text-ink text-[15px] font-medium">{catalog.field_key}</h2>
               <Badge>{catalog.source}</Badge>
-              <span className="text-xs text-zinc-500">
+              <span className="text-ink-3 text-xs">
                 {catalog.created_at ? formatDateTime(catalog.created_at) : '—'}
               </span>
             </div>
@@ -38,7 +38,7 @@ export default function SkillCatalogsPage() {
                   <Badge key={name}>{name}</Badge>
                 ))}
               </p>
-              <pre className="overflow-x-auto rounded-lg bg-zinc-50 p-3 text-xs leading-5 whitespace-pre-wrap text-zinc-800">
+              <pre className="bg-raised text-ink overflow-x-auto rounded-lg p-3 text-xs leading-5 whitespace-pre-wrap">
                 {catalog.catalog_text}
               </pre>
             </div>

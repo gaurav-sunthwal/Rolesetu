@@ -1,98 +1,113 @@
-import Link from 'next/link';
+'use client';
 
+import Link from 'next/link';
+import { useState } from 'react';
+
+import { DayBars } from '@/components/charts';
+import { CountUp } from '@/components/CountUp';
+import { Empty, button } from '@/components/ui';
 import { formatDay } from '@/lib/format';
 
 type Day = { day: string; signups: number; job_checks: number; applications?: number };
 
 // `list` is the page that shows one day of that series.
 const SERIES = [
-  {
-    key: 'signups',
-    label: 'Sign-ups',
-    color: 'bg-indigo-500',
-    list: (day: string) => `/users?joined_on=${day}`,
-  },
-  {
-    key: 'job_checks',
-    label: 'Job checks',
-    color: 'bg-sky-400',
-    list: (day: string) => `/job-checks?day=${day}`,
-  },
-  {
-    key: 'applications',
-    label: 'Applications',
-    color: 'bg-emerald-400',
-    list: (day: string) => `/applications?day=${day}`,
-  },
+  { key: 'signups', label: 'Sign-ups', list: (day: string) => `/users?joined_on=${day}` },
+  { key: 'job_checks', label: 'Job checks', list: (day: string) => `/job-checks?day=${day}` },
+  { key: 'applications', label: 'Applications', list: (day: string) => `/applications?day=${day}` },
 ] as const;
 
 /**
- * Bars per day, one per series present in the data. Each bar opens that day's
- * list. With many days only some dates are labelled, so they stay readable.
+ * One count at a time, a bar per day, since the three run at very different sizes.
+ * The totals switch between them. The line above the bars reads out the picked
+ * day (the newest to begin with) and opens that day's list; its arrows step a day
+ * at a time, for a thumb or a keyboard.
  */
 export function ActivityChart({ days }: { days: Day[] }) {
   const series = SERIES.filter((item) => days.some((day) => day[item.key] !== undefined));
-  const top = Math.max(1, ...days.flatMap((day) => series.map((item) => day[item.key] ?? 0)));
-  const labelEvery = Math.max(1, Math.ceil(days.length / 14));
-  // Past a month the bars are too thin for numbers to stay readable.
-  const showNumbers = days.length <= 31;
+  const [key, setKey] = useState<(typeof SERIES)[number]['key']>('signups');
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
+
+  const shown = series.find((item) => item.key === key) ?? series[0];
+  if (!shown) return <Empty>Nothing recorded on these days.</Empty>;
+
+  const found = days.findIndex((day) => day.day === pickedDay);
+  const at = found === -1 ? days.length - 1 : found;
+  const picked = days[at];
+  const value = picked?.[shown.key] ?? 0;
+  const step = (by: number) => setPickedDay(days[at + by]?.day ?? null);
 
   return (
     <div>
-      <p className="flex flex-wrap gap-4 text-xs text-zinc-500">
-        {series.map((item) => (
-          <span key={item.key} className="flex items-center gap-1.5">
-            <span className={`size-2 rounded-full ${item.color}`} /> {item.label}
-          </span>
-        ))}
-        <span>Click a bar to see that day.</span>
-      </p>
-      <div className={`mt-5 flex h-48 items-end ${days.length > 60 ? 'gap-px' : 'gap-1.5'}`}>
-        {days.map((day, index) => (
-          <div key={day.day} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
-            <div className="flex flex-1 items-end gap-0.5 pt-4">
-              {series.map((item) => {
-                const value = day[item.key] ?? 0;
-                // The number sits on top of its bar; the row's top padding makes room
-                // for the tallest bar's number.
-                const bar = (
-                  <span className="flex h-full w-full flex-col items-center justify-end">
-                    {value > 0 && showNumbers && (
-                      <span className="mb-0.5 text-[10px] leading-none whitespace-nowrap text-zinc-600 tabular-nums">
-                        {value}
-                      </span>
-                    )}
-                    <span
-                      className={`block w-full shrink-0 rounded-t-[3px] ${item.color}`}
-                      style={{ height: `${(value / top) * 100}%` }}
-                    />
-                  </span>
-                );
-                const label = `${formatDay(day.day)}: ${value} ${item.label.toLowerCase()}`;
-                // The whole column is the target, so a short bar is as easy to hit as a tall one.
-                return value ? (
-                  <Link
-                    key={item.key}
-                    href={item.list(day.day)}
-                    title={`${label}. Open the list`}
-                    aria-label={`${label}. Open the list`}
-                    className="flex h-full flex-1 cursor-pointer items-end rounded-t hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-zinc-900 [&>span]:hover:opacity-80"
-                  >
-                    {bar}
-                  </Link>
-                ) : (
-                  <span key={item.key} title={label} className="flex h-full flex-1 items-end">
-                    {bar}
-                  </span>
-                );
-              })}
-            </div>
-            <p className="h-3 truncate text-center text-[10px] text-zinc-500" aria-hidden>
-              {index % labelEvery === 0 ? formatDay(day.day) : ''}
-            </p>
-          </div>
-        ))}
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label="What to show">
+        {series.map((item) => {
+          const active = item.key === shown.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setKey(item.key)}
+              className={`rounded-xl px-3 py-2.5 text-left transition-colors duration-150 ${active ? 'bg-raised' : 'hover:bg-raised'}`}
+            >
+              <span
+                className={`block truncate text-xs ${active ? 'text-accent-ink font-medium' : 'text-ink-3'}`}
+              >
+                {item.label}
+              </span>
+              <span
+                className={`mt-1 block text-xl leading-none font-medium tabular-nums ${active ? 'text-ink' : 'text-ink-2'}`}
+              >
+                <CountUp value={days.reduce((sum, day) => sum + (day[item.key] ?? 0), 0)} />
+              </span>
+            </button>
+          );
+        })}
       </div>
+
+      {picked && (
+        <div className="mt-4 mb-2 flex items-center gap-2 text-sm">
+          <button
+            type="button"
+            aria-label="Day before"
+            disabled={at === 0}
+            onClick={() => step(-1)}
+            className={`${button} w-10 px-0! sm:w-9`}
+          >
+            ‹
+          </button>
+          <p className="min-w-0 flex-1 text-center" aria-live="polite">
+            <span className="text-ink-3">{formatDay(picked.day)}</span>{' '}
+            <span className="font-medium tabular-nums">
+              {value.toLocaleString('en-IN')} {shown.label.toLowerCase()}
+            </span>
+            {value > 0 && (
+              <Link
+                href={shown.list(picked.day)}
+                className="text-accent-ink ml-2 inline-block font-medium hover:underline"
+              >
+                See list
+              </Link>
+            )}
+          </p>
+          <button
+            type="button"
+            aria-label="Day after"
+            disabled={at === days.length - 1}
+            onClick={() => step(1)}
+            className={`${button} w-10 px-0! sm:w-9`}
+          >
+            ›
+          </button>
+        </div>
+      )}
+
+      <DayBars
+        points={days.map((day) => ({ day: day.day, value: day[shown.key] ?? 0 }))}
+        unit={shown.label}
+        picked={picked?.day}
+        onPick={setPickedDay}
+      />
     </div>
   );
 }

@@ -15,9 +15,11 @@ import {
   pillRow,
   td,
   th,
+  field,
+  primaryButton,
 } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatDay } from '@/lib/format';
 import type { DailyActivity } from '@/lib/types';
 import { useSetUrlFilters, useUrlFilter } from '@/lib/url-filter';
 
@@ -63,14 +65,6 @@ function Activity() {
   }
 
   const rows = activity.data ?? [];
-  const totals = rows.reduce(
-    (sum, day) => ({
-      signups: sum.signups + day.signups,
-      job_checks: sum.job_checks + day.job_checks,
-      applications: sum.applications + day.applications,
-    }),
-    { signups: 0, job_checks: 0, applications: 0 },
-  );
 
   return (
     <>
@@ -102,36 +96,38 @@ function Activity() {
           if (!rangeProblem) choose(draft.start, draft.end);
         }}
       >
-        <label className="text-sm font-semibold text-zinc-700">
+        <label className="text-ink-2 min-w-0 flex-1 text-sm font-medium sm:flex-none">
           From
           <input
             type="date"
             value={draft.start}
             max={today()}
             onChange={(event) => setDraft({ ...draft, start: event.target.value })}
-            className="mt-1 block rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+            className={`mt-1 block w-full ${field}`}
             required
           />
         </label>
-        <label className="text-sm font-semibold text-zinc-700">
+        <label className="text-ink-2 min-w-0 flex-1 text-sm font-medium sm:flex-none">
           To
           <input
             type="date"
             value={draft.end}
             max={today()}
             onChange={(event) => setDraft({ ...draft, end: event.target.value })}
-            className="mt-1 block rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm"
+            className={`mt-1 block w-full ${field}`}
             required
           />
         </label>
-        <button
-          disabled={rangeProblem !== null}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
-        >
-          Show these dates
-        </button>
+        {(draft.start !== start || draft.end !== end) && (
+          <button
+            disabled={rangeProblem !== null}
+            className={`${primaryButton} animate-rise w-full sm:w-auto`}
+          >
+            Show these dates
+          </button>
+        )}
         {rangeProblem && (
-          <p role="alert" className="w-full text-sm font-medium text-red-700">
+          <p role="alert" className="text-bad w-full text-sm font-medium">
             {rangeProblem}
           </p>
         )}
@@ -148,27 +144,24 @@ function Activity() {
       ) : (
         <div className="space-y-6">
           <Card className="p-5">
-            <h2 className="mb-1 font-semibold">
+            <h2 className="text-ink mb-4 text-[15px] font-medium">
               {formatDate(start)} to {formatDate(end)}{' '}
-              <span className="font-normal text-zinc-500">
+              <span className="text-ink-3 font-normal">
                 ({days} {days === 1 ? 'day' : 'days'})
               </span>
             </h2>
-            <p className="mb-4 text-sm text-zinc-500">
-              {totals.signups} sign-ups · {totals.job_checks} job checks · {totals.applications}{' '}
-              applications
-            </p>
+
             <ActivityChart days={rows} />
           </Card>
 
           <Card>
-            <h2 className="px-4 pt-4 pb-3 font-semibold">Day by day</h2>
+            <h2 className="text-ink px-4 pt-4 pb-3 text-[15px] font-medium">Day by day</h2>
             {rows.length === 0 ? (
               <Empty>No days in this range.</Empty>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="border-y border-zinc-200">
+                  <thead className="border-line border-y">
                     <tr>
                       <th className={th}>Day</th>
                       <th className={th}>Sign-ups</th>
@@ -176,11 +169,12 @@ function Activity() {
                       <th className={th}>Applications</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-100">
+                  <tbody className="divide-line divide-y">
                     {[...rows].reverse().map((day) => (
                       <tr key={day.day}>
-                        <th scope="row" className={`${td} text-left font-semibold`}>
-                          {formatDate(day.day)}
+                        <th scope="row" className={`${td} text-left font-medium whitespace-nowrap`}>
+                          <span className="sm:hidden">{formatDay(day.day)}</span>
+                          <span className="hidden sm:inline">{formatDate(day.day)}</span>
                         </th>
                         <Count value={day.signups} href={`/users?joined_on=${day.day}`} />
                         <Count value={day.job_checks} href={`/job-checks?day=${day.day}`} />
@@ -203,11 +197,11 @@ function Count({ value, href }: { value: number; href: string }) {
   return (
     <td className={`${td} tabular-nums`}>
       {value ? (
-        <Link href={href} className="text-accent-ink font-semibold hover:underline">
+        <Link href={href} className="text-accent-ink font-medium hover:underline">
           {value}
         </Link>
       ) : (
-        <span className="text-zinc-400">0</span>
+        <span className="text-ink-3">0</span>
       )}
     </td>
   );

@@ -3,9 +3,22 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { Card, Empty, ErrorNote, Loading, PageHeader, pillRow, td, th } from '@/components/ui';
+import { BarList, TrendChart } from '@/components/charts';
+import {
+  Card,
+  Empty,
+  ErrorNote,
+  Loading,
+  PageHeader,
+  pillRow,
+  td,
+  th,
+  Metric,
+  MetricRow,
+  pill,
+} from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
-import { formatDay } from '@/lib/format';
+import { formatDateTime, formatDay } from '@/lib/format';
 import type { ExtAnalytics } from '@/lib/types';
 
 const PRESETS = [
@@ -58,15 +71,12 @@ const n = (value: number) => value.toLocaleString();
 const pct = (part: number, whole: number) =>
   whole > 0 ? `${Math.round((part * 100) / whole)}%` : '–';
 
-function Metric({ label, value, note }: { label: string; value: string | number; note?: string }) {
+/** A bar's number, with a quieter second one beside it. */
+function Share({ count, share }: { count: string; share: string }) {
   return (
-    <Card className="p-5">
-      <p className="text-xs font-medium text-zinc-500">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums">
-        {typeof value === 'number' ? n(value) : value}
-      </p>
-      {note && <p className="mt-1 text-xs text-zinc-500">{note}</p>}
-    </Card>
+    <>
+      {count} <span className="text-ink-3 ml-1.5 font-normal">{share}</span>
+    </>
   );
 }
 
@@ -81,19 +91,10 @@ function Section({
 }) {
   return (
     <Card>
-      <h2 className="px-4 pt-4 font-semibold">{title}</h2>
-      <p className="px-4 pb-3 text-sm text-zinc-500">{note}</p>
+      <h2 className="text-ink px-4 pt-4 text-[15px] font-medium">{title}</h2>
+      <p className="text-ink-3 px-4 pb-3 text-sm">{note}</p>
       {children}
     </Card>
-  );
-}
-
-function Bar({ value, max, color = 'bg-accent' }: { value: number; max: number; color?: string }) {
-  const width = max > 0 ? Math.max(2, Math.round((value * 100) / max)) : 0;
-  return (
-    <div className="h-2 flex-1 rounded-full bg-zinc-100" aria-hidden>
-      <div className={`h-2 rounded-full ${color}`} style={{ width: `${width}%` }} />
-    </div>
   );
 }
 
@@ -102,62 +103,75 @@ function Funnel({ steps }: { steps: ExtAnalytics['funnel'] }) {
   if (steps.every((step) => step.users === 0))
     return <Empty>No one has reached a form yet in this period.</Empty>;
   return (
-    <ol className="space-y-3 px-4 pb-4">
-      {steps.map((step, index) => (
-        <li
-          key={step.step}
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:flex-nowrap"
-        >
-          <span className="w-full sm:w-56 sm:shrink-0">
-            {index + 1}. {step.label}
-          </span>
-          <Bar value={step.users} max={first} />
-          <span className="shrink-0 text-right text-zinc-600 tabular-nums sm:w-40">
-            {n(step.users)} people · {pct(step.users, first)}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div className="px-4 pb-5">
+      <BarList
+        unit="people at each step"
+        accent
+        max={first}
+        rows={steps.map((step, index) => ({
+          label: `${index + 1}. ${step.label}`,
+          value: step.users,
+          text: <Share count={`${n(step.users)} people`} share={pct(step.users, first)} />,
+        }))}
+      />
+    </div>
   );
 }
 
 function Daily({ rows }: { rows: ExtAnalytics['daily'] }) {
   if (rows.length === 0) return <Empty>No activity in this period.</Empty>;
-  const top = Math.max(1, ...rows.map((row) => row.active_users));
+  // Newest first in the table; a chart reads left to right.
+  const points = rows
+    .map((row) => ({ day: row.day, value: row.active_users }))
+    .sort((a, b) => a.day.localeCompare(b.day));
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="border-y border-zinc-200">
-          <tr>
-            <th className={th}>Day</th>
-            <th className={th}>Active users</th>
-            <th className={th}>Forms filled</th>
-            <th className={th}>Answers saved</th>
-            <th className={th}>Answers reused</th>
-            <th className={th}>AI answers</th>
-            <th className={th}>Jobs scored</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-zinc-100">
-          {rows.map((row) => (
-            <tr key={row.day}>
-              <td className={td}>{formatDay(row.day)}</td>
-              <td className={td}>
-                <div className="flex items-center gap-2">
-                  <Bar value={row.active_users} max={top} color="bg-zinc-800" />
-                  <span className="w-8 text-right tabular-nums">{n(row.active_users)}</span>
-                </div>
-              </td>
-              <td className={`${td} tabular-nums`}>{n(row.autofill_filled)}</td>
-              <td className={`${td} tabular-nums`}>{n(row.answers_saved)}</td>
-              <td className={`${td} tabular-nums`}>{n(row.suggestions_used)}</td>
-              <td className={`${td} tabular-nums`}>{n(row.ai_answers)}</td>
-              <td className={`${td} tabular-nums`}>{n(row.jobs_scored)}</td>
+    <>
+      <div className="px-4 pb-4">
+        <TrendChart points={points} unit="active users" height={220} />
+      </div>
+      <div className="overflow-x-auto">
+        <table className="stack stack-3 w-full text-sm">
+          <thead className="border-line border-y">
+            <tr>
+              <th className={th}>Day</th>
+              <th className={th}>Active users</th>
+              <th className={th}>Forms filled</th>
+              <th className={th}>Answers saved</th>
+              <th className={th}>Answers reused</th>
+              <th className={th}>AI answers</th>
+              <th className={th}>Jobs scored</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody className="divide-line divide-y">
+            {rows.map((row) => (
+              <tr key={row.day}>
+                <td data-lead data-label="Day" className={td}>
+                  {formatDay(row.day)}
+                </td>
+                <td data-label="Active users" className={`${td} tabular-nums`}>
+                  {n(row.active_users)}
+                </td>
+                <td data-label="Forms filled" className={`${td} tabular-nums`}>
+                  {n(row.autofill_filled)}
+                </td>
+                <td data-label="Answers saved" className={`${td} tabular-nums`}>
+                  {n(row.answers_saved)}
+                </td>
+                <td data-label="Answers reused" className={`${td} tabular-nums`}>
+                  {n(row.suggestions_used)}
+                </td>
+                <td data-label="AI answers" className={`${td} tabular-nums`}>
+                  {n(row.ai_answers)}
+                </td>
+                <td data-label="Jobs scored" className={`${td} tabular-nums`}>
+                  {n(row.jobs_scored)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -187,9 +201,9 @@ function Ai({ ai }: { ai: ExtAnalytics['ai'] }) {
         </div>
       </dl>
       <div className="text-sm">
-        <p className="mb-1 font-semibold">Why it failed</p>
+        <p className="mb-1 font-medium">Why it failed</p>
         {ai.failures.length === 0 ? (
-          <p className="text-zinc-500">No failures.</p>
+          <p className="text-ink-3">No failures.</p>
         ) : (
           <ul className="space-y-1">
             {ai.failures.map((row) => (
@@ -200,7 +214,7 @@ function Ai({ ai }: { ai: ExtAnalytics['ai'] }) {
             ))}
           </ul>
         )}
-        <p className="mt-3 mb-1 font-semibold">Write or improve</p>
+        <p className="mt-3 mb-1 font-medium">Write or improve</p>
         <ul className="space-y-1">
           {ai.by_mode.map((row) => (
             <li key={row.label} className="flex justify-between">
@@ -255,7 +269,6 @@ const LOAD_STATES: Record<string, string> = {
 function Popup({ popup }: { popup: ExtAnalytics['popup'] }) {
   if (popup.opened === 0) return <Empty>No one opened the popup in this period.</Empty>;
   const clicks = new Map(popup.clicks.map((row) => [row.label, row.events]));
-  const top = Math.max(1, ...popup.clicks.map((row) => row.events));
   return (
     <div className="grid gap-6 px-4 pb-4 md:grid-cols-3">
       <dl className="space-y-1 text-sm">
@@ -277,7 +290,7 @@ function Popup({ popup }: { popup: ExtAnalytics['popup'] }) {
             {popup.median_load_ms === null ? '–' : `${n(popup.median_load_ms)} ms`}
           </dd>
         </div>
-        <p className="pt-2 font-semibold">What people saw</p>
+        <p className="pt-2 font-medium">What people saw</p>
         {popup.loads.map((row) => (
           <div key={row.label} className="flex justify-between">
             <dt>{LOAD_STATES[row.label] ?? row.label}</dt>
@@ -285,22 +298,19 @@ function Popup({ popup }: { popup: ExtAnalytics['popup'] }) {
           </div>
         ))}
       </dl>
-      <ul className="space-y-2 text-sm md:col-span-2">
-        {POPUP_TARGETS.map(([target, label]) => {
-          const count = clicks.get(target) ?? 0;
-          return (
-            <li key={target} className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
-              <span className={`w-full sm:w-48 sm:shrink-0 ${count === 0 ? 'text-zinc-400' : ''}`}>
-                {label}
-              </span>
-              <Bar value={count} max={top} color="bg-ink-3" />
-              <span className="shrink-0 text-right tabular-nums sm:w-28">
-                {n(count)} · {pct(count, popup.opened)} of opens
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="md:col-span-2">
+        <BarList
+          unit="times each button was pressed"
+          rows={POPUP_TARGETS.map(([target, label]) => {
+            const count = clicks.get(target) ?? 0;
+            return {
+              label,
+              value: count,
+              text: <Share count={n(count)} share={`${pct(count, popup.opened)} of opens`} />,
+            };
+          })}
+        />
+      </div>
     </div>
   );
 }
@@ -326,17 +336,16 @@ function Reviews({ reviews }: { reviews: ExtAnalytics['reviews'] }) {
         Shown <b className="tabular-nums">{n(reviews.asked)}</b> times to{' '}
         <b className="tabular-nums">{n(reviews.asked_users)}</b> people.
       </p>
-      <ul className="space-y-2">
-        {rows.map(([label, count]) => (
-          <li key={label} className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
-            <span className="w-full sm:w-64 sm:shrink-0">{label}</span>
-            <Bar value={count} max={reviews.asked} color="bg-amber-500" />
-            <span className="shrink-0 text-right tabular-nums sm:w-24">
-              {n(count)} · {pct(count, reviews.asked)}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <BarList
+        unit="answers"
+        max={reviews.asked}
+        rows={rows.map(([label, count], index) => ({
+          label,
+          value: count,
+          lead: index === 0,
+          text: <Share count={n(count)} share={pct(count, reviews.asked)} />,
+        }))}
+      />
     </div>
   );
 }
@@ -345,8 +354,8 @@ function Sites({ rows }: { rows: ExtAnalytics['sites'] }) {
   if (rows.length === 0) return <Empty>No sites in this period.</Empty>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="border-y border-zinc-200">
+      <table className="stack stack-3 w-full text-sm">
+        <thead className="border-line border-y">
           <tr>
             <th className={th}>Site</th>
             <th className={th}>People</th>
@@ -358,21 +367,36 @@ function Sites({ rows }: { rows: ExtAnalytics['sites'] }) {
             <th className={th}>AI answers</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-100">
+        <tbody className="divide-line divide-y">
           {rows.map((row) => (
             <tr key={row.host}>
-              <td className={`${td} font-medium`}>{row.host}</td>
-              <td className={`${td} tabular-nums`}>{n(row.users)}</td>
-              <td className={`${td} tabular-nums`}>{n(row.offered)}</td>
-              <td className={`${td} tabular-nums`}>{n(row.filled)}</td>
-              <td className={`${td} tabular-nums ${row.failed > 0 ? 'text-red-600' : ''}`}>
+              <td data-lead data-label="Site" className={`${td} font-medium`}>
+                {row.host}
+              </td>
+              <td data-label="People" className={`${td} tabular-nums`}>
+                {n(row.users)}
+              </td>
+              <td data-label="Offered" className={`${td} tabular-nums`}>
+                {n(row.offered)}
+              </td>
+              <td data-label="Filled" className={`${td} tabular-nums`}>
+                {n(row.filled)}
+              </td>
+              <td
+                data-label="Failed"
+                className={`${td} tabular-nums ${row.failed > 0 ? 'text-bad' : ''}`}
+              >
                 {n(row.failed)}
               </td>
-              <td className={`${td} tabular-nums`}>
+              <td data-label="Fill rate" className={`${td} tabular-nums`}>
                 {row.offered > 0 ? `${row.fill_rate_pct}%` : '–'}
               </td>
-              <td className={`${td} tabular-nums`}>{n(row.suggestions_used)}</td>
-              <td className={`${td} tabular-nums`}>{n(row.ai_answers)}</td>
+              <td data-label="Answers reused" className={`${td} tabular-nums`}>
+                {n(row.suggestions_used)}
+              </td>
+              <td data-label="AI answers" className={`${td} tabular-nums`}>
+                {n(row.ai_answers)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -383,19 +407,18 @@ function Sites({ rows }: { rows: ExtAnalytics['sites'] }) {
 
 function Features({ rows }: { rows: ExtAnalytics['features'] }) {
   if (rows.length === 0) return <Empty>No events in this period.</Empty>;
-  const top = Math.max(1, ...rows.map((row) => row.events));
   return (
-    <ul className="space-y-2 px-4 pb-4 text-sm">
-      {rows.map((row) => (
-        <li key={row.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
-          <span className="w-full sm:w-56 sm:shrink-0">{EVENT_NAMES[row.name] ?? row.name}</span>
-          <Bar value={row.events} max={top} color="bg-emerald-500" />
-          <span className="shrink-0 text-right text-zinc-600 tabular-nums sm:w-44">
-            {n(row.events)} times · {n(row.users)} people
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="px-4 pb-5">
+      <BarList
+        unit="times each thing happened"
+        rows={rows.map((row, index) => ({
+          label: EVENT_NAMES[row.name] ?? row.name,
+          value: row.events,
+          lead: index === 0,
+          text: <Share count={n(row.events)} share={`${n(row.users)} people`} />,
+        }))}
+      />
+    </div>
   );
 }
 
@@ -418,8 +441,8 @@ function Errors({ rows }: { rows: ExtAnalytics['errors'] }) {
   if (rows.length === 0) return <Empty>No extension errors in this period.</Empty>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="border-y border-zinc-200">
+      <table className="stack w-full text-sm">
+        <thead className="border-line border-y">
           <tr>
             <th className={th}>Where</th>
             <th className={th}>Version</th>
@@ -428,14 +451,24 @@ function Errors({ rows }: { rows: ExtAnalytics['errors'] }) {
             <th className={th}>Last seen</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-100">
+        <tbody className="divide-line divide-y">
           {rows.map((row) => (
             <tr key={`${row.where}-${row.version ?? ''}`}>
-              <td className={td}>{row.where}</td>
-              <td className={`${td} font-mono`}>{row.version ?? '–'}</td>
-              <td className={`${td} tabular-nums`}>{n(row.events)}</td>
-              <td className={`${td} tabular-nums`}>{n(row.users)}</td>
-              <td className={td}>{new Date(row.last_seen).toLocaleString()}</td>
+              <td data-lead data-label="Where" className={td}>
+                {row.where}
+              </td>
+              <td data-label="Version" className={`${td} font-mono`}>
+                {row.version ?? '–'}
+              </td>
+              <td data-label="Times" className={`${td} tabular-nums`}>
+                {n(row.events)}
+              </td>
+              <td data-label="People" className={`${td} tabular-nums`}>
+                {n(row.users)}
+              </td>
+              <td data-label="Last seen" className={td}>
+                {formatDateTime(row.last_seen)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -465,11 +498,7 @@ export default function ExtensionUsagePage() {
               type="button"
               aria-pressed={hours === preset.hours}
               onClick={() => setHours(preset.hours)}
-              className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
-                hours === preset.hours
-                  ? 'bg-zinc-900 text-white'
-                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
-              }`}
+              className={pill(hours === preset.hours)}
             >
               {preset.label}
             </button>
@@ -487,7 +516,7 @@ export default function ExtensionUsagePage() {
         </Card>
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <MetricRow>
             <Metric
               label="Active today"
               value={data.overview.active_1d}
@@ -508,7 +537,7 @@ export default function ExtensionUsagePage() {
               value={data.overview.errors}
               note={`${n(data.overview.updates)} updates · ${n(data.overview.events)} events in all`}
             />
-          </div>
+          </MetricRow>
 
           <Section
             title="From form to reused answer"
@@ -530,7 +559,7 @@ export default function ExtensionUsagePage() {
 
           <Section
             title="Toolbar popup"
-            note="What people see when they open it, and which buttons they press. Grey rows are never pressed."
+            note="What people see when they open it, and which buttons they press. A faded row was never pressed."
           >
             <Popup popup={data.popup} />
           </Section>

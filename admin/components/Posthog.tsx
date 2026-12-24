@@ -20,14 +20,14 @@ export function Recordings({
 }) {
   return (
     <Card>
-      <h2 className="border-line border-b px-4 py-3 font-semibold">
+      <h2 className="border-line text-ink border-b px-4 py-3 text-[15px] font-medium">
         {title} ({recordings.length})
       </h2>
       {recordings.length === 0 ? (
         <Empty>No recordings yet.</Empty>
       ) : (
         <div className="max-h-96 overflow-auto">
-          <table className="w-full text-sm">
+          <table className="stack w-full text-sm">
             <thead className="border-line bg-page sticky top-0 border-b">
               <tr>
                 <th className={th}>When</th>
@@ -42,15 +42,19 @@ export function Recordings({
             <tbody className="divide-line divide-y">
               {recordings.map((recording) => (
                 <tr key={recording.id}>
-                  <td className={`${td} whitespace-nowrap`}>
+                  <td data-label="When" className={`${td} whitespace-nowrap`}>
                     {formatDateTime(recording.start_time)}
                   </td>
-                  <td className={`${td} max-w-56 truncate`}>{recording.person ?? '–'}</td>
-                  <td className={`${td} tabular-nums`}>{duration(recording.duration_seconds)}</td>
-                  <td className={`${td} text-ink-2 max-w-72 truncate`}>
+                  <td data-lead data-label="Who" className={`${td} max-w-56 truncate`}>
+                    {recording.person ?? '–'}
+                  </td>
+                  <td data-label="Length" className={`${td} tabular-nums`}>
+                    {duration(recording.duration_seconds)}
+                  </td>
+                  <td data-label="Started on" className={`${td} text-ink-2 max-w-72 truncate`}>
                     {recording.start_url ?? '–'}
                   </td>
-                  <td className={td}>
+                  <td data-label="Watch" className={td}>
                     <a
                       href={recording.url}
                       target="_blank"
@@ -83,7 +87,7 @@ export function PosthogUserCard({ userId }: { userId: string }) {
 
   const heading = (
     <div className="border-line flex items-center justify-between gap-3 border-b px-4 py-3">
-      <h2 className="font-semibold">Analytics (PostHog)</h2>
+      <h2 className="text-ink text-[15px] font-medium">Analytics (PostHog)</h2>
       {person.data?.person_url && (
         <a
           href={person.data.person_url}

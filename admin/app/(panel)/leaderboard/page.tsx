@@ -4,7 +4,19 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { Badge, Card, Empty, ErrorNote, Loading, PageHeader, pill, pillRow } from '@/components/ui';
+import { BarList } from '@/components/charts';
+import {
+  Badge,
+  Card,
+  Empty,
+  ErrorNote,
+  Loading,
+  Metric,
+  MetricRow,
+  PageHeader,
+  pill,
+  pillRow,
+} from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDate, timeAgo } from '@/lib/format';
 import type { Leaderboard, LeaderFeature, LeaderRow } from '@/lib/types';
@@ -16,23 +28,7 @@ const PERIODS = [
   { label: 'All time', days: null },
 ] as const;
 
-// One colour per feature, so a feature looks the same in every bar and legend.
-const COLORS: Record<string, string> = {
-  job_check: 'bg-sky-500',
-  extension_score: 'bg-emerald-500',
-  autofill: 'bg-teal-400',
-  suggestion_used: 'bg-lime-500',
-  answer_saved: 'bg-green-700',
-  ai_answer: 'bg-violet-500',
-  resume_assistant: 'bg-fuchsia-500',
-  application: 'bg-amber-500',
-  email_tracked: 'bg-orange-400',
-  share: 'bg-rose-400',
-  resume_upload: 'bg-zinc-400',
-};
-const colorOf = (key: string) => COLORS[key] ?? 'bg-zinc-300';
 const n = (value: number) => value.toLocaleString();
-const MEDALS = ['🥇', '🥈', '🥉'];
 
 export default function LeaderboardPage() {
   const [days, setDays] = useState<number | null>(30);
@@ -92,11 +88,12 @@ function Board({
 }) {
   const labels = Object.fromEntries(data.features.map((f) => [f.key, f.label]));
   const totalActions = Object.values(data.totals).reduce((sum, value) => sum + value, 0);
+  const most = Math.max(1, ...data.users.map((user) => user.total_actions));
   const [podium, rest] = [data.users.slice(0, 3), data.users.slice(3)];
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <MetricRow columns={3}>
         <Metric label="Active users" value={n(data.active_users)} />
         <Metric label="Actions" value={n(totalActions)} />
         <Metric
@@ -106,33 +103,34 @@ function Board({
             return top ? (labels[top[0]] ?? top[0]) : '–';
           })()}
         />
-      </div>
+      </MetricRow>
 
       <FeatureMix features={data.features} totals={data.totals} />
 
       <section aria-labelledby="top-three">
-        <h2 id="top-three" className="mb-3 font-semibold">
+        <h2 id="top-three" className="mb-3 font-medium">
           Top users
         </h2>
         <div className="grid gap-4 lg:grid-cols-3">
           {podium.map((user) => (
-            <PodiumCard key={user.user_id} user={user} labels={labels} />
+            <PodiumCard key={user.user_id} user={user} labels={labels} most={most} />
           ))}
         </div>
       </section>
 
       {rest.length > 0 ? (
         <Card>
-          <h2 className="px-4 pt-4 font-semibold">Everyone else</h2>
-          <p className="px-4 pb-3 text-sm text-zinc-500">
-            Click a user to see every feature they used.
+          <h2 className="text-ink px-4 pt-4 text-[15px] font-medium">Everyone else</h2>
+          <p className="text-ink-3 px-4 pb-3 text-sm">
+            Open a person to see every feature they used.
           </p>
-          <ol className="divide-y divide-zinc-100 border-t border-zinc-100">
+          <ol className="divide-line border-line divide-y border-t">
             {rest.map((user) => (
               <UserRow
                 key={user.user_id}
                 user={user}
                 labels={labels}
+                most={most}
                 features={data.features}
                 open={open === user.user_id}
                 onToggle={() => onToggle(user.user_id)}
@@ -145,15 +143,6 @@ function Board({
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <Card className="p-5">
-      <p className="text-xs font-medium text-zinc-500">{label}</p>
-      <p className="mt-1 truncate text-2xl font-semibold tabular-nums">{value}</p>
-    </Card>
-  );
-}
-
 /** What the whole user base used in the period, biggest first. */
 function FeatureMix({
   features,
@@ -163,30 +152,16 @@ function FeatureMix({
   totals: Record<string, number>;
 }) {
   const used = features
-    .map((feature) => ({ ...feature, count: totals[feature.key] ?? 0 }))
-    .filter((feature) => feature.count > 0)
-    .sort((a, b) => b.count - a.count);
-  const max = used[0]?.count ?? 1;
+    .map((feature) => ({ label: feature.label, value: totals[feature.key] ?? 0 }))
+    .filter((feature) => feature.value > 0)
+    .sort((a, b) => b.value - a.value);
   return (
-    <Card className="p-4">
-      <h2 className="font-semibold">Features used by everyone</h2>
-      <ul className="mt-3 space-y-2">
-        {used.map((feature) => (
-          <li
-            key={feature.key}
-            className="grid grid-cols-[10rem_1fr_4rem] items-center gap-3 text-sm"
-          >
-            <span className="truncate">{feature.label}</span>
-            <span className="h-2.5 overflow-hidden rounded-full bg-zinc-100">
-              <span
-                className={`block h-full rounded-full ${colorOf(feature.key)}`}
-                style={{ width: `${Math.max(2, (feature.count / max) * 100)}%` }}
-              />
-            </span>
-            <span className="text-right font-semibold tabular-nums">{n(feature.count)}</span>
-          </li>
-        ))}
-      </ul>
+    <Card className="p-4 sm:p-5">
+      <h2 className="text-ink mb-4 text-[15px] font-medium">Features used by everyone</h2>
+      <BarList
+        unit="times each feature was used"
+        rows={used.map((row, index) => ({ ...row, lead: index === 0 }))}
+      />
     </Card>
   );
 }
@@ -196,7 +171,7 @@ function Avatar({ user, size = 'md' }: { user: LeaderRow; size?: 'md' | 'lg' }) 
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full bg-zinc-900 font-semibold text-white ${size === 'lg' ? 'size-12 text-lg' : 'size-9 text-sm'}`}
+      className={`bg-ink flex shrink-0 items-center justify-center rounded-full font-medium text-white ${size === 'lg' ? 'size-12 text-lg' : 'size-9 text-sm'}`}
     >
       {letter}
     </span>
@@ -214,60 +189,58 @@ function Status({ user }: { user: LeaderRow }) {
   );
 }
 
-/** One user's features as one bar, each part sized by how much it was used. */
-function MixBar({ user, labels }: { user: LeaderRow; labels: Record<string, string> }) {
-  const parts = Object.entries(user.features).sort((a, b) => b[1] - a[1]);
+/** How much this person did next to the most active one. */
+function ActionsBar({ user, most }: { user: LeaderRow; most: number }) {
   return (
-    <span
-      className="flex h-2.5 w-full overflow-hidden rounded-full bg-zinc-100"
-      role="img"
-      aria-label={parts.map(([key, count]) => `${labels[key] ?? key}: ${count}`).join(', ')}
-    >
-      {parts.map(([key, count]) => (
-        <span
-          key={key}
-          className={colorOf(key)}
-          style={{ width: `${(count / user.total_actions) * 100}%` }}
-          title={`${labels[key] ?? key}: ${n(count)}`}
-        />
-      ))}
+    <span className="bg-raised block h-1.5 w-full overflow-hidden rounded-full" aria-hidden>
+      <span
+        className={`animate-grow block h-full origin-left rounded-full ${user.rank === 1 ? 'bg-accent' : 'bg-ink-3'}`}
+        style={{ width: `${Math.min(100, (user.total_actions / Math.max(1, most)) * 100)}%` }}
+      />
     </span>
   );
 }
 
-function TopChips({ user, labels }: { user: LeaderRow; labels: Record<string, string> }) {
+function TopFeatures({ user, labels }: { user: LeaderRow; labels: Record<string, string> }) {
   return (
     <span className="flex flex-wrap gap-1.5">
       {user.top_features.map((key) => (
-        <span
-          key={key}
-          className="inline-flex items-center gap-1.5 rounded-full bg-zinc-50 px-2 py-0.5 text-xs font-medium ring-1 ring-zinc-200"
-        >
-          <span className={`size-2 rounded-full ${colorOf(key)}`} aria-hidden />
-          {labels[key] ?? key} · {n(user.features[key] ?? 0)}
-        </span>
+        <Badge key={key}>
+          {labels[key] ?? key}
+          <span className="text-ink ml-1.5 tabular-nums">{n(user.features[key] ?? 0)}</span>
+        </Badge>
       ))}
     </span>
   );
 }
 
-function PodiumCard({ user, labels }: { user: LeaderRow; labels: Record<string, string> }) {
+function PodiumCard({
+  user,
+  labels,
+  most,
+}: {
+  user: LeaderRow;
+  labels: Record<string, string>;
+  most: number;
+}) {
   return (
-    <Card className={`flex flex-col p-5 ${user.rank === 1 ? 'ring-2 ring-amber-300' : ''}`}>
+    <Card className={`flex flex-col p-5`}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Avatar user={user} size="lg" />
           <div className="min-w-0">
-            <p className="truncate font-semibold">{user.name || user.email.split('@')[0]}</p>
-            <p className="truncate text-xs text-zinc-500">{user.email}</p>
+            <p className="truncate font-medium">{user.name || user.email.split('@')[0]}</p>
+            <p className="text-ink-3 truncate text-xs">{user.email}</p>
           </div>
         </div>
-        <span className="text-2xl" aria-label={`Rank ${user.rank}`}>
-          {MEDALS[user.rank - 1] ?? `#${user.rank}`}
+        <span
+          className={`shrink-0 text-xl font-medium tabular-nums ${user.rank === 1 ? 'text-accent' : 'text-ink-3'}`}
+        >
+          #{user.rank}
         </span>
       </div>
       {user.headline ? (
-        <p className="mt-3 line-clamp-2 text-sm text-zinc-600">{user.headline}</p>
+        <p className="text-ink-2 mt-3 line-clamp-2 text-sm">{user.headline}</p>
       ) : null}
       <div className="mt-3">
         <Status user={user} />
@@ -278,16 +251,16 @@ function PodiumCard({ user, labels }: { user: LeaderRow; labels: Record<string, 
         <Stat label="Last seen" value={timeAgo(user.last_active_at)} />
       </dl>
       <div className="mt-4">
-        <MixBar user={user} labels={labels} />
+        <ActionsBar user={user} most={most} />
       </div>
       <div className="mt-3">
-        <TopChips user={user} labels={labels} />
+        <TopFeatures user={user} labels={labels} />
       </div>
       <Link
         href={`/users/${user.user_id}`}
-        className="text-accent-ink mt-4 text-sm font-semibold hover:underline"
+        className="text-accent-ink mt-4 text-sm font-medium hover:underline"
       >
-        Open profile →
+        Open profile
       </Link>
     </Card>
   );
@@ -295,9 +268,9 @@ function PodiumCard({ user, labels }: { user: LeaderRow; labels: Record<string, 
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-zinc-50 px-2 py-2">
-      <dt className="text-[0.6875rem] font-medium text-zinc-500">{label}</dt>
-      <dd className="mt-0.5 font-semibold tabular-nums">{value}</dd>
+    <div className="bg-raised rounded-lg px-2 py-2">
+      <dt className="text-ink-3 text-[0.6875rem] font-medium">{label}</dt>
+      <dd className="mt-0.5 font-medium tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -305,12 +278,14 @@ function Stat({ label, value }: { label: string; value: string }) {
 function UserRow({
   user,
   labels,
+  most,
   features,
   open,
   onToggle,
 }: {
   user: LeaderRow;
   labels: Record<string, string>;
+  most: number;
   features: LeaderFeature[];
   open: boolean;
   onToggle: () => void;
@@ -321,30 +296,28 @@ function UserRow({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="grid w-full grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-3 text-left hover:bg-zinc-50 md:grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,2fr)_6rem]"
+        className="hover:bg-raised grid w-full grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-3 px-4 py-3 text-left md:grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,2fr)_6rem]"
       >
-        <span className="text-center text-sm font-semibold text-zinc-500 tabular-nums">
+        <span className="text-ink-3 text-center text-sm font-medium tabular-nums">
           #{user.rank}
         </span>
         <span className="flex min-w-0 items-center gap-3">
           <Avatar user={user} />
           <span className="min-w-0">
-            <span className="block truncate font-semibold">
+            <span className="block truncate font-medium">
               {user.name || user.email.split('@')[0]}
             </span>
-            <span className="block truncate text-xs text-zinc-500">
-              {user.headline || user.email}
-            </span>
+            <span className="text-ink-3 block truncate text-xs">{user.headline || user.email}</span>
           </span>
         </span>
         <span className="col-start-2 flex flex-col gap-1.5 md:col-start-auto">
-          <MixBar user={user} labels={labels} />
-          <TopChips user={user} labels={labels} />
+          <ActionsBar user={user} most={most} />
+          <TopFeatures user={user} labels={labels} />
         </span>
         <span className="col-start-2 text-sm md:col-start-auto md:text-right">
-          <span className="font-semibold tabular-nums">{n(user.total_actions)}</span>
-          <span className="text-zinc-500"> actions</span>
-          <span className="block text-xs text-zinc-500">{user.active_days} active days</span>
+          <span className="font-medium tabular-nums">{n(user.total_actions)}</span>
+          <span className="text-ink-3"> actions</span>
+          <span className="text-ink-3 block text-xs">{user.active_days} active days</span>
         </span>
       </button>
       {open ? <UserDetail user={user} features={features} /> : null}
@@ -355,45 +328,24 @@ function UserRow({
 /** Every feature for one user, used ones first, with their profile beside it. */
 function UserDetail({ user, features }: { user: LeaderRow; features: LeaderFeature[] }) {
   const rows = features
-    .map((feature) => ({ ...feature, count: user.features[feature.key] ?? 0 }))
-    .sort((a, b) => b.count - a.count);
-  const max = rows[0]?.count || 1;
+    .map((feature) => ({ label: feature.label, value: user.features[feature.key] ?? 0 }))
+    .sort((a, b) => b.value - a.value);
   return (
-    <div className="grid gap-6 bg-zinc-50/60 px-4 py-5 md:grid-cols-[1fr_2fr] md:pl-16">
+    <div className="bg-raised grid gap-6 px-4 py-5 md:grid-cols-[1fr_2fr] md:pl-16">
       <div className="space-y-2 text-sm">
         <Status user={user} />
-        <p className="text-zinc-700">{user.email}</p>
-        {user.location ? <p className="text-zinc-500">{user.location}</p> : null}
-        <p className="text-zinc-500">Joined {formatDate(user.joined_at)}</p>
-        <p className="text-zinc-500">Last active {timeAgo(user.last_active_at)}</p>
+        <p className="text-ink-2">{user.email}</p>
+        {user.location ? <p className="text-ink-3">{user.location}</p> : null}
+        <p className="text-ink-3">Joined {formatDate(user.joined_at)}</p>
+        <p className="text-ink-3">Last active {timeAgo(user.last_active_at)}</p>
         <Link
           href={`/users/${user.user_id}`}
-          className="text-accent-ink inline-block font-semibold hover:underline"
+          className="text-accent-ink inline-block font-medium hover:underline"
         >
-          Open profile →
+          Open profile
         </Link>
       </div>
-      <ul className="space-y-1.5">
-        {rows.map((feature) => (
-          <li
-            key={feature.key}
-            className={`grid grid-cols-[10rem_1fr_3rem] items-center gap-3 text-sm ${feature.count === 0 ? 'text-zinc-400' : ''}`}
-          >
-            <span className="truncate">{feature.label}</span>
-            <span className="h-2 overflow-hidden rounded-full bg-zinc-100">
-              {feature.count > 0 ? (
-                <span
-                  className={`block h-full rounded-full ${colorOf(feature.key)}`}
-                  style={{ width: `${(feature.count / max) * 100}%` }}
-                />
-              ) : null}
-            </span>
-            <span className="text-right tabular-nums">
-              {feature.count ? n(feature.count) : '–'}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <BarList unit="times each feature was used" rows={rows} />
     </div>
   );
 }

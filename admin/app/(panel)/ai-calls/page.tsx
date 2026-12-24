@@ -15,6 +15,9 @@ import {
   pillRow,
   td,
   th,
+  Metric,
+  MetricRow,
+  pill,
 } from '@/components/ui';
 import { api, ApiError, errorMessage } from '@/lib/api';
 import { PERIODS } from '@/lib/errors';
@@ -53,9 +56,6 @@ function callsError(error: unknown): string {
 const sourceLabel = (name: string) => SOURCES[name]?.label ?? name;
 const count = (value: number) => value.toLocaleString('en-IN');
 
-const pill = (active: boolean) =>
-  `rounded-lg px-3 py-1.5 text-sm font-semibold ${active ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-600 ring-1 ring-zinc-200 hover:text-black'}`;
-
 function Totals({ summary }: { summary: AiCallSummary }) {
   const items = [
     { label: 'Calls', value: count(summary.total) },
@@ -67,13 +67,12 @@ function Totals({ summary }: { summary: AiCallSummary }) {
     },
   ];
   return (
-    <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map((item) => (
-        <Card key={item.label} className="p-4">
-          <p className="text-xs font-medium text-zinc-500">{item.label}</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{item.value}</p>
-        </Card>
-      ))}
+    <div className="mb-6">
+      <MetricRow>
+        {items.map((item) => (
+          <Metric key={item.label} {...item} />
+        ))}
+      </MetricRow>
     </div>
   );
 }
@@ -161,8 +160,8 @@ function AiCalls() {
           <Empty>No AI calls in this period.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b border-zinc-200">
+            <table className="stack w-full text-sm">
+              <thead className="border-line border-b">
                 <tr>
                   <th className={th}>When</th>
                   <th className={th}>Where</th>
@@ -174,38 +173,45 @@ function AiCalls() {
                   <th className={th}>Result</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-line divide-y">
                 {rows.map((call) => (
                   <tr key={call.id}>
-                    <td className={`${td} whitespace-nowrap text-zinc-600`}>
+                    <td data-label="When" className={`${td} text-ink-2 whitespace-nowrap`}>
                       {formatDateTime(call.created_at)}
                     </td>
-                    <td className={`${td} font-semibold whitespace-nowrap`}>
+                    <td
+                      data-lead
+                      data-label="Where"
+                      className={`${td} font-medium whitespace-nowrap`}
+                    >
                       {sourceLabel(call.source)}
                     </td>
-                    <td className={`${td} whitespace-nowrap`}>
+                    <td data-label="For" className={`${td} whitespace-nowrap`}>
                       {PURPOSES[call.purpose] ?? call.purpose}
                     </td>
-                    <td className={td}>
+                    <td data-label="User" className={td}>
                       {call.user_id ? (
                         <Link href={`/users/${call.user_id}`} className="hover:underline">
                           {call.user_email ?? 'Unknown user'}
                         </Link>
                       ) : (
-                        <span className="text-zinc-500">No user</span>
+                        <span className="text-ink-3">No user</span>
                       )}
                     </td>
-                    <td className={td}>
+                    <td data-label="Model" className={td}>
                       <span className="block font-mono text-xs">{call.model ?? '—'}</span>
-                      {call.own_key && <span className="text-xs text-zinc-500">Own key</span>}
+                      {call.own_key && <span className="text-ink-3 text-xs">Own key</span>}
                     </td>
-                    <td className={`${td} whitespace-nowrap tabular-nums`}>
+                    <td
+                      data-label="Tokens in / out"
+                      className={`${td} whitespace-nowrap tabular-nums`}
+                    >
                       {call.input_tokens ?? '—'} / {call.output_tokens ?? '—'}
                     </td>
-                    <td className={`${td} whitespace-nowrap tabular-nums`}>
+                    <td data-label="Took" className={`${td} whitespace-nowrap tabular-nums`}>
                       {(call.duration_ms / 1000).toFixed(1)}s
                     </td>
-                    <td className={td}>
+                    <td data-label="Result" className={td}>
                       {call.ok ? (
                         <Badge tone="green">Answered</Badge>
                       ) : (

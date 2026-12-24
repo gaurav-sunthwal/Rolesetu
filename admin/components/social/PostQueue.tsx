@@ -2,7 +2,18 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
-import { Badge, Card, Empty, ErrorNote, Loading, LoadMore, button } from '@/components/ui';
+import {
+  Badge,
+  Card,
+  Empty,
+  ErrorNote,
+  Loading,
+  LoadMore,
+  button,
+  dangerButton,
+  field,
+  primaryButton,
+} from '@/components/ui';
 import { errorMessage } from '@/lib/api';
 import { formatDateTime, timeAgo } from '@/lib/format';
 import {
@@ -29,9 +40,6 @@ const STATUS: Record<
   partly_posted: { label: 'Partly posted', tone: 'amber' },
   failed: { label: 'Failed', tone: 'red' },
 };
-
-const primary =
-  'rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-black disabled:opacity-50';
 
 /** A datetime-local value in the admin's own timezone. */
 function localInput(date: Date): string {
@@ -60,10 +68,10 @@ function ApproveControls({ post, onClose }: { post: SocialPost; onClose: () => v
   }
 
   return (
-    <div className="mt-3 space-y-3 rounded-lg bg-zinc-50 p-3 ring-1 ring-zinc-200">
+    <div className="bg-raised ring-line mt-3 space-y-3 rounded-lg p-3 ring-1">
       <div className="flex flex-wrap items-end gap-2">
         <div>
-          <label htmlFor={timeId} className="block text-xs font-semibold text-zinc-500">
+          <label htmlFor={timeId} className="text-ink-3 block text-xs font-medium">
             Post at (your time)
           </label>
           <input
@@ -71,13 +79,13 @@ function ApproveControls({ post, onClose }: { post: SocialPost; onClose: () => v
             type="datetime-local"
             value={when}
             onChange={(event) => setWhen(event.target.value)}
-            className="mt-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm"
+            className={`mt-1 ${field}`}
           />
         </div>
         <button
           onClick={() => approve(new Date(when).toISOString())}
           disabled={!when || schedule.isPending}
-          className={primary}
+          className={primaryButton}
         >
           {moving ? 'Save new time' : 'Approve for this time'}
         </button>
@@ -85,7 +93,11 @@ function ApproveControls({ post, onClose }: { post: SocialPost; onClose: () => v
           <span className="flex items-center gap-2 text-sm">
             Publish to {post.targets.length} {post.targets.length === 1 ? 'account' : 'accounts'}{' '}
             now? It waits if another post went up in the last 3 hours.
-            <button onClick={() => approve(null)} disabled={schedule.isPending} className={primary}>
+            <button
+              onClick={() => approve(null)}
+              disabled={schedule.isPending}
+              className={primaryButton}
+            >
               {schedule.isPending ? 'Approving…' : 'Yes, post now'}
             </button>
           </span>
@@ -99,7 +111,7 @@ function ApproveControls({ post, onClose }: { post: SocialPost; onClose: () => v
         </button>
       </div>
       {schedule.isError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-bad text-sm">
           {errorMessage(schedule.error)}
         </p>
       )}
@@ -119,14 +131,14 @@ const NUMBERS: { key: keyof SocialTarget; label: string }[] = [
 /** A posted target's numbers, with watch time first: it decides whether a reel spreads. */
 function TargetNumbers({ target }: { target: SocialTarget }) {
   if (!target.metrics_at) {
-    return <span className="text-xs text-zinc-400">numbers in a few hours</span>;
+    return <span className="text-ink-3 text-xs">numbers in a few hours</span>;
   }
   const watch = target.avg_watch_ms === null ? null : target.avg_watch_ms / 1000;
   return (
-    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-600">
+    <span className="text-ink-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
       {watch !== null && (
         <span
-          className={`rounded px-1.5 py-0.5 font-semibold ${watch >= 6 ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}
+          className={`rounded px-1.5 py-0.5 font-medium ${watch >= 6 ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}
           title="Average watch time per view. Above 6 seconds is the goal."
         >
           {watch.toFixed(1)}s watched
@@ -136,7 +148,7 @@ function TargetNumbers({ target }: { target: SocialTarget }) {
         const value = target[key];
         return typeof value === 'number' ? (
           <span key={key}>
-            <b className="text-zinc-900">{value.toLocaleString()}</b> {label}
+            <b className="text-ink">{value.toLocaleString()}</b> {label}
           </span>
         ) : null;
       })}
@@ -171,10 +183,10 @@ export function UploadNow({ post, dark = false }: { post: SocialPost; dark?: boo
   if (post.status === 'publishing' || missing.length + addable.length === 0) return null;
 
   const go = dark
-    ? 'rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black hover:bg-zinc-200 disabled:opacity-60'
-    : primary;
+    ? 'rounded-lg bg-card px-3 py-1.5 text-sm font-medium text-ink hover:bg-line disabled:opacity-60'
+    : primaryButton;
   const quiet = dark
-    ? 'rounded-lg px-3 py-1.5 text-sm font-semibold text-zinc-300 ring-1 ring-white/30 hover:bg-white/10'
+    ? 'rounded-lg px-3 py-1.5 text-sm font-medium text-ink-3 ring-1 ring-white/30 hover:bg-card/10'
     : button;
   const nameOf = (choice: SocialPlatform | 'all') =>
     choice === 'all'
@@ -222,7 +234,7 @@ export function UploadNow({ post, dark = false }: { post: SocialPost; dark?: boo
         </p>
       )}
       {upload.error && (
-        <p role="alert" className={`text-sm ${dark ? 'text-red-300' : 'text-red-700'}`}>
+        <p role="alert" className={`text-sm ${dark ? 'text-red-300' : 'text-bad'}`}>
           {errorMessage(upload.error)}
         </p>
       )}
@@ -240,7 +252,7 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
 
   return (
     <li className="px-4 py-4">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+      <div className="text-ink-3 flex flex-wrap items-center gap-2 text-xs">
         <Badge tone={status.tone}>{status.label}</Badge>
         {post.status === 'scheduled' && post.scheduled_at && (
           <span>goes out {formatDateTime(post.scheduled_at)}</span>
@@ -257,7 +269,7 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
             src={post.video_url}
             controls
             preload="none"
-            className="h-32 w-[72px] shrink-0 rounded-lg bg-black object-cover ring-1 ring-zinc-200"
+            className="ring-line h-32 w-[72px] shrink-0 rounded-lg bg-black object-cover ring-1"
           />
         )}
         {post.image_url && (
@@ -265,12 +277,12 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
           <img
             src={post.image_url}
             alt=""
-            className="h-16 w-16 shrink-0 rounded-lg object-cover ring-1 ring-zinc-200"
+            className="ring-line h-16 w-16 shrink-0 rounded-lg object-cover ring-1"
           />
         )}
         <div className="min-w-0">
           {post.youtube_title && (
-            <p className="text-sm font-semibold">YouTube: {post.youtube_title}</p>
+            <p className="text-sm font-medium">YouTube: {post.youtube_title}</p>
           )}
           <p className="line-clamp-4 text-sm whitespace-pre-wrap">{post.text}</p>
         </div>
@@ -279,8 +291,8 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
       <ul className="mt-3 space-y-1">
         {post.targets.map((target) => (
           <li key={target.id} className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-semibold">{target.account_name}</span>
-            <span className="text-zinc-500">{PLATFORM_NAMES[target.platform]}</span>
+            <span className="font-medium">{target.account_name}</span>
+            <span className="text-ink-3">{PLATFORM_NAMES[target.platform]}</span>
             {target.status === 'posted' ? (
               <>
                 {target.external_url ? (
@@ -288,7 +300,7 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
                     href={target.external_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-accent-ink font-semibold underline-offset-2 hover:underline"
+                    className="text-accent-ink font-medium underline-offset-2 hover:underline"
                   >
                     View post
                   </a>
@@ -298,7 +310,7 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
                 <TargetNumbers target={target} />
               </>
             ) : target.status === 'failed' ? (
-              <span className="text-red-700">{target.error ?? 'Failed'}</span>
+              <span className="text-bad">{target.error ?? 'Failed'}</span>
             ) : target.status === 'publishing' ? (
               <span className="text-amber-700">Publishing…</span>
             ) : target.error ? (
@@ -312,7 +324,7 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
         <UploadNow post={post} />
         {post.status === 'draft' && !approving && (
           <>
-            <button onClick={() => setApproving(true)} className={primary}>
+            <button onClick={() => setApproving(true)} className={primaryButton}>
               Approve…
             </button>
             <button onClick={() => onEdit(post)} className={button}>
@@ -355,7 +367,7 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
               <button
                 onClick={() => remove.mutate(post.id)}
                 disabled={remove.isPending}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                className={dangerButton}
               >
                 {remove.isPending ? 'Deleting…' : 'Delete'}
               </button>
@@ -371,7 +383,7 @@ function PostItem({ post, onEdit }: { post: SocialPost; onEdit: (post: SocialPos
       </div>
       {approving && <ApproveControls post={post} onClose={() => setApproving(false)} />}
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-700">
+        <p role="alert" className="text-bad mt-2 text-sm">
           {errorMessage(error)}
         </p>
       )}
@@ -414,14 +426,14 @@ export function Chips({ post }: { post: SocialPost }) {
           target.status === 'posted'
             ? ['bg-emerald-50 text-emerald-800', `${short} ✓`]
             : target.status === 'failed'
-              ? ['bg-red-50 text-red-700', `${short} failed`]
+              ? ['bg-red-50 text-bad', `${short} failed`]
               : target.status === 'publishing'
                 ? ['bg-amber-50 text-amber-800', `${short} …`]
-                : ['bg-zinc-100 text-zinc-600', short];
+                : ['bg-raised text-ink-2', short];
         return (
           <span
             key={target.id}
-            className={`rounded-md px-2 py-0.5 text-xs font-semibold ${tone}`}
+            className={`rounded-md px-2 py-0.5 text-xs font-medium ${tone}`}
             title={target.error ?? undefined}
           >
             {text}
@@ -477,11 +489,11 @@ function FeedItem({
         className="aspect-[9/16] h-[70dvh] max-w-full shrink-0 rounded-2xl bg-black object-contain md:h-[90dvh]"
       />
       <div className="w-full max-w-sm space-y-3 text-white md:max-h-[90dvh] md:overflow-y-auto">
-        <p className="text-accent-ink text-sm font-semibold">{whenOf(post)}</p>
+        <p className="text-accent-ink text-sm font-medium">{whenOf(post)}</p>
         {post.youtube_title && (
-          <p className="text-lg leading-snug font-semibold">{post.youtube_title}</p>
+          <p className="text-lg leading-snug font-medium">{post.youtube_title}</p>
         )}
-        <p className="line-clamp-6 text-sm whitespace-pre-wrap text-zinc-300 md:line-clamp-none">
+        <p className="text-ink-3 line-clamp-6 text-sm whitespace-pre-wrap md:line-clamp-none">
           {post.text}
         </p>
         <Chips post={post} />
@@ -556,7 +568,7 @@ export function PreviewFeed({
   }, [active, go]);
 
   const round =
-    'flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-xl font-semibold text-white hover:bg-white/30 disabled:opacity-30';
+    'flex h-12 w-12 items-center justify-center rounded-full bg-card/15 text-xl font-medium text-white hover:bg-card/30 disabled:opacity-30';
 
   return (
     <dialog
@@ -580,7 +592,7 @@ export function PreviewFeed({
         ))}
       </div>
       <div className="fixed top-4 right-4 flex items-center gap-3">
-        <span className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold text-white tabular-nums">
+        <span className="bg-card/15 rounded-full px-3 py-1.5 text-sm font-medium text-white tabular-nums">
           {active + 1} / {posts.length}
         </span>
         <button
@@ -652,7 +664,7 @@ function ReelCard({
         drag?.setOver(false);
         drag?.onDrop();
       }}
-      className={`relative flex flex-col overflow-hidden rounded-xl bg-white ring-1 transition ${selected ? 'ring-accent ring-2' : 'ring-zinc-200 hover:ring-zinc-400'} ${drag?.over ? 'translate-y-1 ring-2 ring-orange-300' : ''} ${drag ? 'cursor-grab active:cursor-grabbing' : ''}`}
+      className={`bg-card relative flex flex-col overflow-hidden rounded-xl ring-1 transition ${selected ? 'ring-accent ring-2' : 'ring-line hover:ring-field'} ${drag?.over ? 'ring-accent translate-y-1 ring-2' : ''} ${drag ? 'cursor-grab active:cursor-grabbing' : ''}`}
     >
       <button
         type="button"
@@ -661,7 +673,7 @@ function ReelCard({
         aria-label={`${titleOf(post)}: show its controls`}
         className="flex flex-1 flex-col text-left"
       >
-        <div className="relative aspect-[9/16] w-full bg-zinc-200">
+        <div className="bg-line relative aspect-[9/16] w-full">
           {picture ? (
             // eslint-disable-next-line @next/next/no-img-element -- served by the API
             <img
@@ -672,20 +684,20 @@ function ReelCard({
               className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-zinc-200 to-zinc-300 text-3xl text-zinc-400">
+            <div className="text-ink-3 from-line to-field absolute inset-0 flex items-center justify-center bg-gradient-to-b text-3xl">
               ▶
             </div>
           )}
           {views !== null && (
-            <span className="absolute bottom-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-sm font-semibold text-white">
+            <span className="absolute bottom-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-sm font-medium text-white">
               ▶ {views.toLocaleString()}
             </span>
           )}
         </div>
         <div className="flex flex-1 flex-col gap-1 p-3">
-          <span className="text-accent-ink text-sm font-semibold">{whenOf(post)}</span>
-          <span className="line-clamp-2 text-sm leading-snug font-semibold">{titleOf(post)}</span>
-          <span className="truncate text-xs text-zinc-500">{accounts}</span>
+          <span className="text-accent-ink text-sm font-medium">{whenOf(post)}</span>
+          <span className="line-clamp-2 text-sm leading-snug font-medium">{titleOf(post)}</span>
+          <span className="text-ink-3 truncate text-xs">{accounts}</span>
           <span className="mt-auto pt-1">
             <Chips post={post} />
           </span>
@@ -695,7 +707,7 @@ function ReelCard({
         <button
           type="button"
           onClick={onPreview}
-          className="absolute top-2 right-2 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white hover:bg-black focus-visible:outline-2 focus-visible:outline-orange-400"
+          className="hover:bg-ink/85 focus-visible:outline-accent absolute top-2 right-2 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white focus-visible:outline-2"
           aria-label={`Preview ${titleOf(post)}`}
         >
           ▶ Preview
@@ -721,11 +733,11 @@ function Section({
   return (
     <section className="space-y-3">
       <h2 className="flex flex-wrap items-center gap-3">
-        <span className="text-sm font-medium text-zinc-500">{title}</span>
+        <span className="text-ink-3 text-sm font-medium">{title}</span>
         {count !== null && (
-          <span className="rounded-md bg-zinc-200 px-2 py-0.5 text-xs font-semibold">{count}</span>
+          <span className="bg-line rounded-md px-2 py-0.5 text-xs font-medium">{count}</span>
         )}
-        <span className="text-sm font-normal text-zinc-500">{note}</span>
+        <span className="text-ink-3 text-sm font-normal">{note}</span>
       </h2>
       {children}
     </section>
@@ -798,7 +810,7 @@ export function PostQueue({ onEdit }: { onEdit: (post: SocialPost) => void }) {
         <PostItem post={selected} onEdit={onEdit} />
       </ul>
       {position >= 0 && order.length > 1 && (
-        <div className="flex flex-wrap gap-2 border-t border-zinc-100 px-4 py-3">
+        <div className="border-line flex flex-wrap gap-2 border-t px-4 py-3">
           <button
             onClick={() => shift(-1)}
             disabled={position === 0 || reorder.isPending}
@@ -862,7 +874,7 @@ export function PostQueue({ onEdit }: { onEdit: (post: SocialPost) => void }) {
         ) : queue.isError ? (
           <ErrorNote message={errorMessage(queue.error)} onRetry={() => queue.refetch()} />
         ) : scheduled.length === 0 ? (
-          <p className="text-zinc-500">Nothing waiting. Make reels on the Mac, then use Upload.</p>
+          <p className="text-ink-3">Nothing waiting. Make reels on the Mac, then use Upload.</p>
         ) : (
           <div className={grid}>
             {scheduled.map((post) => (
@@ -883,7 +895,7 @@ export function PostQueue({ onEdit }: { onEdit: (post: SocialPost) => void }) {
           </div>
         )}
         {reorder.isError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-bad text-sm">
             {errorMessage(reorder.error)}
           </p>
         )}

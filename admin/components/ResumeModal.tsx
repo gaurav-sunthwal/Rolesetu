@@ -41,10 +41,10 @@ export function ResumeModal({
         if (event.target === ref.current) onClose();
       }}
       aria-labelledby="resume-modal-title"
-      className="m-auto w-[min(960px,calc(100vw-2rem))] overflow-hidden rounded-xl bg-white p-0 shadow-2xl backdrop:bg-zinc-950/60"
+      className="bg-card m-auto w-[min(960px,calc(100vw-2rem))] overflow-hidden rounded-xl p-0 shadow-2xl backdrop:bg-black/60"
     >
-      <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3">
-        <h2 id="resume-modal-title" className="min-w-0 flex-1 truncate font-semibold">
+      <div className="border-line flex items-center gap-3 border-b px-4 py-3">
+        <h2 id="resume-modal-title" className="min-w-0 flex-1 truncate font-medium">
           {filename}
         </h2>
         <button onClick={onClose} className={button} autoFocus>

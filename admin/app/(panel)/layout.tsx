@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { signOut } from 'firebase/auth';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { BottomTabs, NavGrid, NavLinks, useCurrentPageLabel } from '@/components/NavLinks';
@@ -20,6 +20,7 @@ import { useAdmin, useApiTarget, useGoogleAccount } from '@/lib/session';
  */
 export default function PanelLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const account = useGoogleAccount();
   const admin = useAdmin(account?.uid ?? null);
@@ -49,17 +50,17 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
     </p>
   );
   const signOutButton = (
-    <button onClick={leave} className={`${button} h-8 shrink-0 px-3 text-xs`}>
+    <button onClick={leave} className={`${button} shrink-0`}>
       Sign out
     </button>
   );
 
   return (
-    <div className="min-h-dvh md:flex">
-      <aside className="border-line bg-page hidden shrink-0 flex-col gap-8 overflow-y-auto border-r px-3 py-5 md:sticky md:top-0 md:flex md:h-dvh md:w-60">
+    <div className="min-h-dvh lg:flex">
+      <aside className="border-line bg-page hidden shrink-0 flex-col gap-8 overflow-y-auto border-r px-3 py-5 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60">
         <div className="flex h-8 items-center gap-2.5 px-2">
           <BrandMark />
-          <p className="text-base font-semibold">Rolesetu</p>
+          <p className="text-base font-medium">Rolesetu</p>
           <span className="text-ink-3 text-sm">Admin</span>
         </div>
         <NavLinks />
@@ -75,14 +76,22 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="border-line bg-page sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] md:hidden">
+        <header className="border-line bg-page sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] lg:hidden">
           <div className="flex h-14 items-center gap-2.5 px-4">
             <BrandMark />
-            <p className="min-w-0 flex-1 truncate font-medium">{pageLabel}</p>
+            <p className="grid min-w-0 flex-1 font-medium *:[grid-area:1/1]">
+              <span className="bar-brand" aria-hidden>
+                Rolesetu <span className="text-ink-3 font-normal">Admin</span>
+              </span>
+              <span className="bar-title truncate">{pageLabel}</span>
+            </p>
             {apiTarget.data?.local && <Badge tone="amber">Local</Badge>}
           </div>
         </header>
-        <main className="animate-rise mx-auto max-w-[1440px] px-4 pt-6 pb-28 md:px-8 md:py-8">
+        <main
+          key={pathname}
+          className="animate-rise mx-auto max-w-[1440px] px-4 pt-5 pb-[calc(env(safe-area-inset-bottom)+6rem)] sm:px-6 lg:px-8 lg:py-8"
+        >
           {children}
         </main>
       </div>
@@ -145,7 +154,7 @@ function MenuSheet({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="bg-page open:animate-rise m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-[20px] p-0 shadow-[0_-8px_24px_rgb(0_0_0/0.08)] backdrop:bg-black/30 md:hidden"
+      className="sheet bg-page m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-[20px] p-0 shadow-[0_-8px_24px_rgb(0_0_0/0.08)] lg:hidden"
     >
       <div className="flex max-h-[88dvh] flex-col">
         <div className="relative flex items-center justify-between px-5 pt-5 pb-3">
@@ -154,11 +163,11 @@ function MenuSheet({
             aria-hidden
           />
           <p className="text-base font-medium">All pages</p>
-          <button type="button" onClick={onClose} className={`${button} h-8 px-3 text-xs`}>
+          <button type="button" onClick={onClose} className={button}>
             Close
           </button>
         </div>
-        <div className="overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
+        <div className="overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
           {children}
         </div>
       </div>

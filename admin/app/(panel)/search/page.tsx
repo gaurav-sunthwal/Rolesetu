@@ -20,6 +20,8 @@ import {
   Tabs,
   td,
   th,
+  Metric,
+  MetricRow,
 } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime, formatDay } from '@/lib/format';
@@ -56,48 +58,38 @@ const n = (value: number) => value.toLocaleString('en-IN');
 const percent = (part: number, whole: number) =>
   whole ? `${Math.round((part / whole) * 100)}%` : '—';
 
-function Stat({ label, value, note }: { label: string; value: string; note: string }) {
-  return (
-    <Card className="p-4 sm:p-5">
-      <p className="text-ink-2 text-sm">{label}</p>
-      <p className="text-ink mt-2 text-[28px] leading-none font-medium tabular-nums">{value}</p>
-      <p className="text-ink-3 mt-3 text-xs">{note}</p>
-    </Card>
-  );
-}
-
 /** How much of the site is on Google, and what was added today. */
 function IndexCounts({ index }: { index: IndexSummary }) {
   const performance = useSearchPerformance();
   const bing = performance.data?.bing;
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-      <Stat
+    <MetricRow columns={5}>
+      <Metric
         label="Pages on Google"
         value={n(index.indexed)}
         note={`of ${n(index.checked)} checked · the site has ${n(index.pages)}`}
       />
-      <Stat
+      <Metric
         label="New on Google today"
         value={n(index.indexed_today)}
         note="Were not there at the check before"
       />
-      <Stat
+      <Metric
         label="Sent to Google today"
         value={n(index.sent_to_google_today)}
         note="New and changed job pages, 200 a day at most"
       />
-      <Stat
+      <Metric
         label="Sent to Bing today"
         value={n(index.sent_to_bing_today)}
         note="New and changed pages of every sort"
       />
-      <Stat
+      <Metric
         label="Pages on Bing"
         value={bing?.in_index == null ? '—' : n(bing.in_index)}
         note={bing?.connected === false ? 'Not connected yet' : 'Bing’s own count'}
       />
-    </div>
+    </MetricRow>
   );
 }
 
@@ -171,7 +163,7 @@ function WhatWorks({ index }: { index: IndexSummary }) {
         up to more than the total above.
       </p>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="stack stack-3 w-full text-sm">
           <thead>
             <tr>
               <th className={th}>Pages</th>
@@ -184,13 +176,22 @@ function WhatWorks({ index }: { index: IndexSummary }) {
           <tbody>
             {rows.map((row) => (
               <tr key={row.kind} className="border-line border-t">
-                <td className={`${td} text-ink min-w-40`}>{KINDS[row.kind] ?? row.kind}</td>
-                <td className={`${td} text-right tabular-nums`}>{known ? n(row.clicks) : '—'}</td>
-                <td className={`${td} text-right tabular-nums`}>{known ? n(row.shown) : '—'}</td>
-                <td className={`${td} text-right whitespace-nowrap tabular-nums`}>
+                <td data-lead data-label="Pages" className={`${td} text-ink min-w-40`}>
+                  {KINDS[row.kind] ?? row.kind}
+                </td>
+                <td data-label="Clicks" className={`${td} text-right tabular-nums`}>
+                  {known ? n(row.clicks) : '—'}
+                </td>
+                <td data-label="Shown" className={`${td} text-right tabular-nums`}>
+                  {known ? n(row.shown) : '—'}
+                </td>
+                <td
+                  data-label="On Google"
+                  className={`${td} text-right whitespace-nowrap tabular-nums`}
+                >
                   {n(row.indexed)} <span className="text-ink-3">of {n(row.checked)} checked</span>
                 </td>
-                <td className={`${td} text-right tabular-nums`}>
+                <td data-label="Share" className={`${td} text-right tabular-nums`}>
                   {percent(row.indexed, row.checked)}
                 </td>
               </tr>
@@ -294,7 +295,7 @@ function PageList() {
           <Empty>No pages here.</Empty>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="stack w-full text-sm">
               <thead>
                 <tr>
                   <th className={th}>Page</th>
@@ -306,7 +307,7 @@ function PageList() {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.url} className="border-line border-t">
-                    <td className={`${td} max-w-md min-w-56`}>
+                    <td data-lead data-label="Page" className={`${td} max-w-md min-w-56`}>
                       <a
                         href={row.url}
                         target="_blank"
@@ -316,7 +317,7 @@ function PageList() {
                         {new URL(row.url).pathname}
                       </a>
                     </td>
-                    <td className={`${td} min-w-48`}>
+                    <td data-label="On Google" className={`${td} min-w-48`}>
                       {row.indexed ? (
                         <Badge tone="green">
                           {row.indexed_on ? `Since ${formatDay(row.indexed_on)}` : 'Yes'}
@@ -329,10 +330,13 @@ function PageList() {
                         <span className="text-ink-3">Not checked yet</span>
                       )}
                     </td>
-                    <td className={`${td} text-ink-2 whitespace-nowrap`}>
+                    <td
+                      data-label="Google last read it"
+                      className={`${td} text-ink-2 whitespace-nowrap`}
+                    >
                       {row.last_crawled ? formatDateTime(row.last_crawled) : 'Never'}
                     </td>
-                    <td className={`${td} text-ink-2 whitespace-nowrap`}>
+                    <td data-label="Checked" className={`${td} text-ink-2 whitespace-nowrap`}>
                       {row.checked_at ? formatDateTime(row.checked_at) : '—'}
                     </td>
                   </tr>

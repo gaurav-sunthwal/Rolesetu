@@ -4,7 +4,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 
-import { Badge, Card, ErrorNote, Loading, PageHeader, button } from '@/components/ui';
+import {
+  Badge,
+  Card,
+  ErrorNote,
+  Loading,
+  PageHeader,
+  button,
+  dangerButton,
+  primaryButton,
+} from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import type { ConnectUrl, SenderStatus, TestSent } from '@/lib/types';
@@ -100,16 +109,16 @@ function Sender() {
           </p>
         )}
         {finish.isError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-bad text-sm">
             {errorMessage(finish.error)}
           </p>
         )}
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm text-zinc-500">Sending from</p>
-            <p className="text-lg font-semibold break-all">{status.address ?? 'Nobody'}</p>
-            <p className="text-xs text-zinc-500">
+            <p className="text-ink-3 text-sm">Sending from</p>
+            <p className="text-lg font-medium break-all">{status.address ?? 'Nobody'}</p>
+            <p className="text-ink-3 text-xs">
               {status.source === 'admin'
                 ? `Connected by ${status.connected_by} on ${formatDateTime(status.connected_at ?? '')}`
                 : status.source === 'server'
@@ -126,18 +135,14 @@ function Sender() {
           )}
         </div>
         {status.last_error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-bad text-sm">
             {status.last_error} Press Connect Gmail and sign in again. If this keeps happening every
             week, publish the app on Google Cloud&apos;s OAuth consent screen.
           </p>
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={connect}
-            disabled={opening}
-            className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-black disabled:opacity-50"
-          >
+          <button onClick={connect} disabled={opening} className={primaryButton}>
             {opening ? 'Opening…' : status.source === 'admin' ? 'Change account' : 'Connect Gmail'}
           </button>
           {status.source !== 'none' && (
@@ -154,7 +159,7 @@ function Sender() {
                     disconnect.mutate(undefined, { onSettled: () => setConfirming(false) })
                   }
                   disabled={disconnect.isPending}
-                  className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                  className={dangerButton}
                 >
                   {disconnect.isPending ? 'Disconnecting…' : 'Disconnect'}
                 </button>
@@ -169,12 +174,12 @@ function Sender() {
             ))}
         </div>
         {openError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-bad text-sm">
             {openError}
           </p>
         )}
         {disconnect.isError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-bad text-sm">
             {errorMessage(disconnect.error)}
           </p>
         )}
@@ -184,11 +189,11 @@ function Sender() {
           </p>
         )}
         {test.isError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-bad text-sm">
             {errorMessage(test.error)}
           </p>
         )}
-        <p className="text-xs text-zinc-500">
+        <p className="text-ink-3 text-xs">
           On Google&apos;s screen, sign in as the account emails should come from and allow
           &ldquo;Send email on your behalf&rdquo;. An older Gmail account reaches inboxes more often
           than a brand-new one.

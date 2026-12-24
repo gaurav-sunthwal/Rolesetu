@@ -71,7 +71,10 @@ function SocialSection() {
         <ConnectResult />
       </Suspense>
       <Dashboard />
-      <nav aria-label="Reels sections" className="flex gap-6 border-b border-zinc-200">
+      <nav
+        aria-label="Reels sections"
+        className="border-line flex justify-between gap-2 border-b sm:justify-start sm:gap-6"
+      >
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -80,7 +83,7 @@ function SocialSection() {
               if (item.id !== 'upload') setEditing(null);
             }}
             aria-current={tab === item.id ? 'page' : undefined}
-            className={`-mb-px border-b-2 px-1 pb-3 text-sm font-semibold ${tab === item.id ? 'border-accent text-zinc-900' : 'border-transparent text-zinc-500 hover:text-zinc-900'}`}
+            className={`-mb-px border-b-2 px-1 pt-2 pb-3 text-sm font-medium whitespace-nowrap ${tab === item.id ? 'border-accent text-ink' : 'text-ink-3 hover:text-ink border-transparent'}`}
           >
             {item.id === 'upload' && editing ? 'Edit post' : item.label}
           </button>
