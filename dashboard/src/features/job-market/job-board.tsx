@@ -209,7 +209,7 @@ export function JobBoard({
         <>
           <ul
             className={cn(
-              'mt-4 grid gap-4 transition-opacity motion-reduce:transition-none md:grid-cols-2',
+              'mt-4 grid grid-cols-1 gap-4 transition-opacity motion-reduce:transition-none md:grid-cols-2',
               updating && 'opacity-60',
             )}
             aria-busy={updating}

@@ -72,7 +72,7 @@ export function SkillTable({ skills, total }: { skills: SkillCount[]; total: num
 /** Jobs, each opening its own page on this site. */
 export function JobList({ jobs }: { jobs: MarketJob[] }) {
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {jobs.map((job) => (
         <li key={job.key}>
           <JobCard job={job} />
