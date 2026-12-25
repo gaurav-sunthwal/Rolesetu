@@ -105,6 +105,7 @@ const GROUPS: NavGroup[] = [
     title: 'Growth',
     links: [
       { href: '/traffic', label: 'Traffic', icon: 'trend' },
+      { href: '/start-page', label: 'Start page (ads)', icon: 'megaphone' },
       { href: '/analytics', label: 'Product analytics', icon: 'chart' },
       { href: '/search', label: 'Google & Bing', icon: 'search' },
       { href: '/features', label: 'Features', icon: 'chart' },

@@ -74,6 +74,10 @@ _SEARCH = re.compile(
 PRUNE_CHANCE = 0.01
 
 
+def is_bot(user_agent: str) -> bool:
+    return not user_agent or bool(_BOT.search(user_agent))
+
+
 def visitor_key(day: str, client_ip: str, user_agent: str) -> str:
     secret = (get_settings().encryption_key or "rolesetu-visits").encode()
     return hmac.new(secret, f"{day}|{client_ip}|{user_agent}".encode(), hashlib.sha256).hexdigest()
@@ -124,7 +128,7 @@ async def record_visit(
     now: datetime | None = None,
 ) -> bool:
     """Counts the visit. False when it was not counted (a bot)."""
-    if not user_agent or _BOT.search(user_agent):
+    if is_bot(user_agent):
         return False
     now = now or datetime.now(UTC)
     channel, source = classify(referrer, utm_source)

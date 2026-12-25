@@ -2,7 +2,8 @@
 
 Removes everything stored about the person: the user row takes every table
 linked to it, and what lives elsewhere (resume files, ATS checker uploads, the
-Gmail grant at Google, the waitlist entry, the Firebase sign-in) is removed here.
+Gmail grant at Google, the waitlist entry, emailed extension links, the Firebase
+sign-in) is removed here.
 Payment records are the one exception: kept for tax, with the link to the person
 emptied.
 """
@@ -18,6 +19,7 @@ from backend.modules.ats_check.models import AtsUpload
 from backend.modules.billing import subscriptions as billing_subscriptions
 from backend.modules.inbox import service as inbox_service
 from backend.modules.resumes.models import ResumeFile
+from backend.modules.start_page.models import ExtensionLinkEmail
 from backend.modules.users.models import User
 from backend.modules.waitlist.models import WaitlistEntry
 
@@ -49,6 +51,9 @@ async def delete_account(db: AsyncSession, user: User) -> str:
             logger.exception("account delete: could not remove a resume file user=%s", user.id)
     await db.execute(
         delete(WaitlistEntry).where(func.lower(WaitlistEntry.email) == user.email.lower())
+    )
+    await db.execute(
+        delete(ExtensionLinkEmail).where(ExtensionLinkEmail.email == user.email.lower())
     )
     firebase_uid = user.firebase_uid
     await db.delete(user)

@@ -3152,6 +3152,87 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/public/start-page/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Event
+     * @description Something a visitor did on /start. Only listed actions, and no address is kept.
+     */
+    post: operations['record_event_api_v1_public_start_page_events_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/public/start-page/email-link': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Email Link
+     * @description No sign-in: emails the extension's link to the address typed in and keeps the
+     *     address. Asked again within two minutes, it is not sent twice.
+     */
+    post: operations['email_link_api_v1_public_start_page_email_link_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/start-page': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Report
+     * @description The Start page: visitors, everything they did, and what became of the emails.
+     */
+    get: operations['read_report_api_v1_admin_start_page_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/start-page/emails': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Emails
+     * @description Everyone who asked for the extension link by email, newest first.
+     */
+    get: operations['list_emails_api_v1_admin_start_page_emails_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/health': {
     parameters: {
       query?: never;
@@ -6103,6 +6184,56 @@ export interface components {
       /** Uri */
       uri: string;
     };
+    /** LinkEmailCounts */
+    LinkEmailCounts: {
+      /** Added */
+      added: number;
+      /** People */
+      people: number;
+      /** Sent */
+      sent: number;
+      /** Failed */
+      failed: number;
+      /** Opened */
+      opened: number;
+      /** Clicked */
+      clicked: number;
+    };
+    /** LinkEmailIn */
+    LinkEmailIn: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /** Source */
+      source?: string | null;
+    };
+    /** LinkEmailRow */
+    LinkEmailRow: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Email */
+      email: string;
+      /** Source */
+      source: string | null;
+      /** Device */
+      device: string;
+      /** Status */
+      status: string;
+      /** Opened At */
+      opened_at: string | null;
+      /** Clicked At */
+      clicked_at: string | null;
+    };
     /** Links */
     Links: {
       /** Linkedin */
@@ -6590,6 +6721,13 @@ export interface components {
     Page_EmailRead_: {
       /** Items */
       items: components['schemas']['EmailRead'][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[LinkEmailRow] */
+    Page_LinkEmailRow_: {
+      /** Items */
+      items: components['schemas']['LinkEmailRow'][];
       /** Next Cursor */
       next_cursor: string | null;
     };
@@ -7942,6 +8080,92 @@ export interface components {
       label: string | null;
       /** Users */
       users: number;
+    };
+    /** StartActionCount */
+    StartActionCount: {
+      /** Action */
+      action: string;
+      /** Detail */
+      detail: string | null;
+      /** Times */
+      times: number;
+      /** People */
+      people: number;
+    };
+    /** StartDeviceCount */
+    StartDeviceCount: {
+      /** Device */
+      device: string;
+      /** Visitors */
+      visitors: number;
+    };
+    /** StartPageDay */
+    StartPageDay: {
+      /**
+       * Day
+       * Format: date
+       */
+      day: string;
+      /**
+       * Visitors
+       * @default 0
+       */
+      visitors: number;
+      /**
+       * Emails
+       * @default 0
+       */
+      emails: number;
+    };
+    /** StartPageEventIn */
+    StartPageEventIn: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action:
+        | 'view'
+        | 'section'
+        | 'play_video'
+        | 'play_sound'
+        | 'add_to_chrome'
+        | 'see_jobs'
+        | 'get_started'
+        | 'email_open'
+        | 'share_link'
+        | 'copy_link'
+        | 'demo_autofill'
+        | 'demo_ai'
+        | 'demo_restart'
+        | 'faq'
+        | 'link';
+      /** Detail */
+      detail?: string | null;
+      /** Source */
+      source?: string | null;
+    };
+    /** StartPageReport */
+    StartPageReport: {
+      /** Visitors */
+      visitors: number;
+      emails: components['schemas']['LinkEmailCounts'];
+      /** Actions */
+      actions: components['schemas']['StartActionCount'][];
+      /** Sources */
+      sources: components['schemas']['StartSourceCount'][];
+      /** Devices */
+      devices: components['schemas']['StartDeviceCount'][];
+      /** Days */
+      days: components['schemas']['StartPageDay'][];
+    };
+    /** StartSourceCount */
+    StartSourceCount: {
+      /** Source */
+      source: string | null;
+      /** Visitors */
+      visitors: number;
+      /** Emails */
+      emails: number;
     };
     /** Streaks */
     Streaks: {
@@ -13657,6 +13881,134 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  record_event_api_v1_public_start_page_events_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartPageEventIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  email_link_api_v1_public_start_page_email_link_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LinkEmailIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  read_report_api_v1_admin_start_page_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StartPageReport'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_emails_api_v1_admin_start_page_emails_get: {
+    parameters: {
+      query?: {
+        outcome?: ('clicked' | 'opened' | 'unopened' | 'failed') | null;
+        cursor?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Page_LinkEmailRow_'];
+        };
       };
       /** @description Validation Error */
       422: {

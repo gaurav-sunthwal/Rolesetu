@@ -30,6 +30,8 @@ from backend.modules.resumes.router import router as resumes_router
 from backend.modules.saved_answers.router import router as saved_answers_router
 from backend.modules.shares.router import router as shares_router
 from backend.modules.social.router import router as social_router
+from backend.modules.start_page.router import admin_router as start_page_admin_router
+from backend.modules.start_page.router import router as start_page_router
 from backend.modules.tailoring.router import router as tailoring_router
 from backend.modules.throttle.service import limit_writes_by_ip
 from backend.modules.users.router import router as users_router
@@ -70,3 +72,5 @@ api_router.include_router(admin_router)
 api_router.include_router(social_router)
 api_router.include_router(email_sender_router)
 api_router.include_router(job_alerts_router)
+api_router.include_router(start_page_router)
+api_router.include_router(start_page_admin_router)

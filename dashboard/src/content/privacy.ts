@@ -44,6 +44,13 @@ export const PRIVACY_SECTIONS: PolicySection[] = [
     ],
   },
   {
+    title: 'The start page',
+    paragraphs: [
+      'On rolesetu.tech/start we count what visitors do: the buttons, links and questions they press, how far down the page they get, whether they are on a phone or a laptop, and which ad or website they came from. These records use the same one-day code described under “Counting visitors”, never your name or IP address, and are deleted after 90 days. The video on that page is hosted by YouTube and starts by itself, without sound, so YouTube is contacted when the page opens.',
+      'If you ask us to email you the extension’s link, we keep the address you type, when you asked, and whether that email was sent, opened and its link pressed. We send that one email and add you to no list. To have the address removed, write to the address below; deleting your account removes it too.',
+    ],
+  },
+  {
     title: 'The extension waiting list',
     paragraphs: [
       'If you ask to be told when the browser extension is released, we keep the email address you give us. We use it to confirm that you are on the list, and to send that one announcement. It is not added to any other list. To be taken off, write to the address below. A video on the home page is hosted by YouTube; nothing is loaded from YouTube until you press play.',

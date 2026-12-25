@@ -105,3 +105,6 @@ export type DroppedUser = Schemas['DroppedUser'];
 export type SenderStatus = Schemas['SenderStatus'];
 export type TestSent = Schemas['TestSent'];
 export type JobAlertReport = Schemas['JobAlertReport'];
+export type StartPageReport = Schemas['StartPageReport'];
+export type LinkEmailPage = Schemas['Page_LinkEmailRow_'];
+export type LinkEmailRow = Schemas['LinkEmailRow'];

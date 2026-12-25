@@ -5,7 +5,7 @@ import { AddToChrome } from '@/components/landing/add-to-chrome';
 import { Reveal } from '@/components/landing/reveal';
 import { VideoPlayer } from '@/components/landing/video-player';
 
-const VIDEO = {
+export const EXTENSION_VIDEO = {
   id: '8BgRPZmmg9w',
   title: 'Rolesetu: check your resume against a job on Naukri, LinkedIn and Indeed',
 };
@@ -46,7 +46,7 @@ export function ExtensionSection() {
         </div>
       </Reveal>
       <Reveal delay={120}>
-        <VideoPlayer videoId={VIDEO.id} title={VIDEO.title} />
+        <VideoPlayer videoId={EXTENSION_VIDEO.id} title={EXTENSION_VIDEO.title} />
       </Reveal>
     </div>
   );

@@ -41,6 +41,7 @@ from backend.modules.saved_answers import models as saved_answers_models  # noqa
 from backend.modules.search_indexing import models as search_indexing_models  # noqa: F401
 from backend.modules.shares import models as shares_models  # noqa: F401
 from backend.modules.social import models as social_models  # noqa: F401
+from backend.modules.start_page import models as start_page_models  # noqa: F401
 from backend.modules.throttle import models as throttle_models  # noqa: F401
 from backend.modules.users import models as users_models  # noqa: F401
 from backend.modules.visits import models as visits_models  # noqa: F401
